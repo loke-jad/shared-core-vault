@@ -1,0 +1,157 @@
+{
+  "manual": "coding/javascript",
+  "domain_key": "javascript",
+  "title": "JavaScript (Node.js) primer and error decoder",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "javascript.run",
+      "domain_key": "javascript",
+      "section": "primer",
+      "title": "Running and reading errors",
+      "text": "Run with node file.js. In a Node stack trace the first line names the error (e.g. ReferenceError, TypeError, AssertionError); frames under node:internal belong to Node itself and can be ignored. For AssertionError, read the 'actual' and 'expected' fields.",
+      "tags": [
+        "stack",
+        "node",
+        "assertion",
+        "error"
+      ],
+      "source": "Node.js docs: Errors",
+      "diagnostic": {
+        "symptom": "AssertionError with actual and expected",
+        "check": "Which field or element differs between actual and expected?",
+        "fix": "Trace that value back to the line that produced it; fix the rule for that case"
+      }
+    },
+    {
+      "id": "javascript.equality",
+      "domain_key": "javascript",
+      "section": "primer",
+      "title": "Equality and types",
+      "text": "Use === and !== (strict). typeof null is 'object'; Array.isArray(x) tests arrays. NaN !== NaN; use Number.isNaN. Falsy values: false, 0, '', null, undefined, NaN.",
+      "tags": [
+        "equality",
+        "typeof",
+        "isarray",
+        "nan"
+      ],
+      "source": "MDN: Equality comparisons"
+    },
+    {
+      "id": "javascript.arrays",
+      "domain_key": "javascript",
+      "section": "idiom",
+      "title": "Array methods",
+      "text": "map, filter, reduce, find, some, every return new values; sort and reverse mutate in place, so copy first with arr.slice() or [...arr] when the input must not change. Default sort converts to strings: [10, 9].sort() gives [10, 9]; pass (a, b) => a - b for numbers.",
+      "tags": [
+        "array",
+        "sort",
+        "slice",
+        "mutate",
+        "comparator"
+      ],
+      "source": "MDN: Array",
+      "diagnostic": {
+        "symptom": "Numbers sorted as text, or input array changed",
+        "check": "Is default sort used, or is the input sorted in place?",
+        "fix": "Pass a numeric comparator and sort a copy"
+      }
+    },
+    {
+      "id": "javascript.natural",
+      "domain_key": "javascript",
+      "section": "idiom",
+      "title": "Natural (human) ordering of strings",
+      "text": "'a2' vs 'a10': split into text and digit chunks and compare digit chunks numerically. For ties, define a deterministic tie-breaker such as case or leading zeros, and keep it consistent.",
+      "tags": [
+        "natural",
+        "sort",
+        "chunks",
+        "tie"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Strings with numbers sorted in dictionary order",
+        "check": "Are digit runs compared as numbers?",
+        "fix": "Split on digit runs, compare numeric chunks by value, then apply the tie-break rule"
+      }
+    },
+    {
+      "id": "javascript.objects",
+      "domain_key": "javascript",
+      "section": "idiom",
+      "title": "Objects and maps",
+      "text": "Object.keys/values/entries iterate own enumerable keys. Use Object.hasOwn(obj, k) or k in obj. Map keeps insertion order and allows any key type. Copy shallowly with {...obj}; nested objects are shared, so deep operations must recurse.",
+      "tags": [
+        "object",
+        "map",
+        "keys",
+        "copy",
+        "merge"
+      ],
+      "source": "MDN: Object, Map",
+      "diagnostic": {
+        "symptom": "Merging nested objects overwrites or shares references",
+        "check": "Are arrays and null handled as values rather than merged objects?",
+        "fix": "Recurse only when both sides are plain objects; otherwise replace; decide array behaviour explicitly"
+      }
+    },
+    {
+      "id": "javascript.scope",
+      "domain_key": "javascript",
+      "section": "error-decoder",
+      "title": "ReferenceError and scope",
+      "text": "ReferenceError: x is not defined means x was never declared in scope (typo, missing declaration, or declared inside another block or class). Declare with const/let before use; inside methods use this.field.",
+      "tags": [
+        "referenceerror",
+        "scope",
+        "defined"
+      ],
+      "source": "MDN: ReferenceError",
+      "diagnostic": {
+        "symptom": "ReferenceError: <name> is not defined",
+        "check": "Is the name declared in this scope, or is it a property that needs this.?",
+        "fix": "Declare it with let/const, fix the spelling, or access it through its object"
+      }
+    },
+    {
+      "id": "javascript.strings",
+      "domain_key": "javascript",
+      "section": "idiom",
+      "title": "Strings and parsing",
+      "text": "split, slice, trim, includes, startsWith, replace/replaceAll, padStart. decodeURIComponent decodes percent-escapes but leaves '+' as '+'; handle '+' separately when a format uses it for spaces. Repeated keys may need arrays.",
+      "tags": [
+        "string",
+        "parse",
+        "decodeuricomponent",
+        "split"
+      ],
+      "source": "MDN: String"
+    },
+    {
+      "id": "javascript.json",
+      "domain_key": "javascript",
+      "section": "idiom",
+      "title": "JSON",
+      "text": "JSON.parse throws SyntaxError on invalid input; JSON.stringify(value, null, 2) pretty prints. undefined, functions and symbols are dropped from objects when stringified.",
+      "tags": [
+        "json",
+        "parse",
+        "stringify"
+      ],
+      "source": "MDN: JSON"
+    },
+    {
+      "id": "javascript.checklist",
+      "domain_key": "javascript",
+      "section": "checklist",
+      "title": "Self-test checklist",
+      "text": "Test empty input, single item, duplicates, null/undefined values, and that inputs are not mutated unless allowed. Ensure every declared variable is used and defined.",
+      "tags": [
+        "tests",
+        "edge"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

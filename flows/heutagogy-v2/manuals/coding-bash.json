@@ -1,0 +1,152 @@
+{
+  "manual": "coding/bash",
+  "domain_key": "bash",
+  "title": "Bash primer and error decoder",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "bash.read",
+      "domain_key": "bash",
+      "section": "primer",
+      "title": "Reading input safely",
+      "text": "Read lines with: while IFS= read -r line; do ...; done < file. -r keeps backslashes; setting IFS= keeps leading and trailing whitespace. Quote every variable expansion.",
+      "tags": [
+        "read",
+        "ifs",
+        "quote",
+        "line"
+      ],
+      "source": "Bash manual: read",
+      "diagnostic": {
+        "symptom": "Lines lose spaces or backslashes",
+        "check": "Is read used without -r or without IFS=?",
+        "fix": "Use while IFS= read -r line"
+      }
+    },
+    {
+      "id": "bash.split",
+      "domain_key": "bash",
+      "section": "idiom",
+      "title": "Splitting key/value lines",
+      "text": "For key=value where the value may contain '=', use the %% and # parameter expansions: key is the part before the first '=', value is everything after it. Skip comment lines and blank lines explicitly.",
+      "tags": [
+        "parameter",
+        "expansion",
+        "split",
+        "key",
+        "value"
+      ],
+      "source": "Bash manual: Shell Parameter Expansion",
+      "diagnostic": {
+        "symptom": "Values containing the separator get cut",
+        "check": "Was the split limited to the first separator?",
+        "fix": "Use prefix/suffix removal so everything after the first separator is kept"
+      }
+    },
+    {
+      "id": "bash.numbers",
+      "domain_key": "bash",
+      "section": "idiom",
+      "title": "Arithmetic",
+      "text": "Arithmetic expansion does math. A leading zero means octal, so 08 fails; use the 10# prefix to force base 10. Compare numbers with -eq/-lt or inside arithmetic evaluation.",
+      "tags": [
+        "arithmetic",
+        "base",
+        "octal",
+        "integer"
+      ],
+      "source": "Bash manual: Shell Arithmetic",
+      "diagnostic": {
+        "symptom": "invalid integer constant or value too great for base",
+        "check": "Does the number have a leading zero?",
+        "fix": "Prefix with 10# inside arithmetic expansion"
+      }
+    },
+    {
+      "id": "bash.find",
+      "domain_key": "bash",
+      "section": "idiom",
+      "title": "Finding files",
+      "text": "find DIR -type f -name '*.log' -print0 piped to a read loop with -d '' handles spaces and newlines in names. -size with a byte suffix compares file sizes.",
+      "tags": [
+        "find",
+        "print0",
+        "spaces",
+        "size"
+      ],
+      "source": "man 1 find",
+      "diagnostic": {
+        "symptom": "File names with spaces break the loop",
+        "check": "Is the output separated by newlines instead of NUL?",
+        "fix": "Use -print0 and read -d ''"
+      }
+    },
+    {
+      "id": "bash.pipes",
+      "domain_key": "bash",
+      "section": "idiom",
+      "title": "Pipelines and subshells",
+      "text": "Each part of a pipeline runs in a subshell, so variables set inside a piped while loop are lost afterwards. Use process substitution or accumulate output.",
+      "tags": [
+        "pipeline",
+        "subshell",
+        "variable"
+      ],
+      "source": "Bash manual: Pipelines",
+      "diagnostic": {
+        "symptom": "Counter or variable is empty after a loop",
+        "check": "Is the loop fed by a pipe?",
+        "fix": "Use process substitution or write results to output directly"
+      }
+    },
+    {
+      "id": "bash.output",
+      "domain_key": "bash",
+      "section": "idiom",
+      "title": "Producing output",
+      "text": "A script prints results to stdout; comments and debug text pollute it. If a verifier compares exact output, check trailing newlines and sort order (LC_ALL=C sort for byte order).",
+      "tags": [
+        "stdout",
+        "sort",
+        "newline"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Output empty although the logic looks right",
+        "check": "Is a pipe written as || instead of |, or is output redirected away?",
+        "fix": "Check each pipe symbol and print intermediate values to stderr"
+      }
+    },
+    {
+      "id": "bash.errors",
+      "domain_key": "bash",
+      "section": "error-decoder",
+      "title": "Syntax errors decoded",
+      "text": "unexpected EOF while looking for matching quote: a quote is unbalanced. syntax error near unexpected token: often a missing then/do/fi/done or bad spacing around [[ ]]. command not found: missing program or stray text executed as a command.",
+      "tags": [
+        "syntax",
+        "quote",
+        "eof",
+        "token"
+      ],
+      "source": "general decoder",
+      "diagnostic": {
+        "symptom": "unexpected end of file or matching quote",
+        "check": "Which quote, bracket or block keyword is unclosed?",
+        "fix": "Balance quotes and close if/for/while blocks; run bash -n script.sh"
+      }
+    },
+    {
+      "id": "bash.checklist",
+      "domain_key": "bash",
+      "section": "checklist",
+      "title": "Self-test checklist",
+      "text": "Run bash -n for syntax. Test empty files, spaces in names, comment lines, and values with separators. Quote expansions.",
+      "tags": [
+        "tests",
+        "syntax check"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

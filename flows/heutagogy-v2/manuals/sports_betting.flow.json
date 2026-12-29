@@ -1,0 +1,103 @@
+{
+  "format": "flow/2",
+  "name": "Manual sports_betting",
+  "start": "sports_betting_start",
+  "nodes": [
+    {
+      "id": "sports_betting_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key sports_betting"
+    },
+    {
+      "id": "sports_betting_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "sports_betting_symptom",
+      "type": "decision",
+      "text": "Which symptom best matches the verifier error or the learner query?",
+      "branches": [
+        "Converted odds far from expected",
+        "Fair probability equals raw implied probability",
+        "EV sign or magnitude wrong",
+        "Kelly fraction off by a factor",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "sports_betting_c0",
+      "type": "step",
+      "text": "Check: Was the sign of the American odds handled with the right formula?",
+      "parent": "sports_betting_symptom",
+      "branch": 0
+    },
+    {
+      "id": "sports_betting_f0",
+      "type": "step",
+      "text": "Apply: Apply the positive or negative formula according to the sign (card sports_betting.convert: Odds conversions)",
+      "parent": "sports_betting_symptom",
+      "branch": 0
+    },
+    {
+      "id": "sports_betting_c1",
+      "type": "step",
+      "text": "Check: Was the overround removed by dividing by the sum of implied probabilities?",
+      "parent": "sports_betting_symptom",
+      "branch": 1
+    },
+    {
+      "id": "sports_betting_f1",
+      "type": "step",
+      "text": "Apply: Normalize by the total implied probability (card sports_betting.margin: Bookmaker margin and fair odds)",
+      "parent": "sports_betting_symptom",
+      "branch": 1
+    },
+    {
+      "id": "sports_betting_c2",
+      "type": "step",
+      "text": "Check: Is p the fair probability and is the offered decimal price used?",
+      "parent": "sports_betting_symptom",
+      "branch": 2
+    },
+    {
+      "id": "sports_betting_f2",
+      "type": "step",
+      "text": "Apply: Recompute p * decimal - 1 (card sports_betting.ev: Expected value)",
+      "parent": "sports_betting_symptom",
+      "branch": 2
+    },
+    {
+      "id": "sports_betting_c3",
+      "type": "step",
+      "text": "Check: Was full Kelly returned where fractional Kelly was requested, or the reverse?",
+      "parent": "sports_betting_symptom",
+      "branch": 3
+    },
+    {
+      "id": "sports_betting_f3",
+      "type": "step",
+      "text": "Apply: Apply the requested fraction and then the cap (card sports_betting.kelly: Kelly staking)",
+      "parent": "sports_betting_symptom",
+      "branch": 3
+    },
+    {
+      "id": "sports_betting_bm25",
+      "type": "step",
+      "text": "Search all sports_betting cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "sports_betting_symptom",
+      "branch": 4
+    },
+    {
+      "id": "sports_betting_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "sports_betting_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

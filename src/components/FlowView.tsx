@@ -2,14 +2,17 @@
 
 type Flow = {
   name?: string;
+  format?: string;
   nodes?: { id: string; type: string; text: string }[];
   edges?: { from: string; to: string; type: string; label?: string }[];
+  flows?: Flow[];
 };
 
-export function FlowView({ flow }: { flow: Flow | null }) {
+function OneFlow({ flow }: { flow: Flow }) {
   if (!flow?.nodes) return <p className="muted">No flow attached.</p>;
   return (
     <div className="flow">
+      {flow.name ? <h3>{flow.name}</h3> : null}
       {flow.nodes.map((node) => {
         const outs = (flow.edges || []).filter((e) => e.from === node.id);
         return (
@@ -28,4 +31,18 @@ export function FlowView({ flow }: { flow: Flow | null }) {
       })}
     </div>
   );
+}
+
+export function FlowView({ flow }: { flow: Flow | null }) {
+  if (flow?.format === "flow-set/1" && Array.isArray(flow.flows)) {
+    return (
+      <div className="stack">
+        {flow.flows.map((item, index) => (
+          <OneFlow key={`${item.name || "flow"}-${index}`} flow={item} />
+        ))}
+      </div>
+    );
+  }
+  if (!flow?.nodes) return <p className="muted">No flow attached.</p>;
+  return <OneFlow flow={flow} />;
 }

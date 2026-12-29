@@ -1,0 +1,103 @@
+{
+  "format": "flow/2",
+  "name": "Manual logic",
+  "start": "logic_start",
+  "nodes": [
+    {
+      "id": "logic_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key logic"
+    },
+    {
+      "id": "logic_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "logic_symptom",
+      "type": "decision",
+      "text": "Which symptom best matches the verifier error or the learner query?",
+      "branches": [
+        "Answer contradicts a clue",
+        "Order mismatch",
+        "Wrong liar or role identified",
+        "Could not parse valid JSON object from output",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "logic_c0",
+      "type": "step",
+      "text": "Check: Which clue is violated by the current assignment?",
+      "parent": "logic_symptom",
+      "branch": 0
+    },
+    {
+      "id": "logic_f0",
+      "type": "step",
+      "text": "Apply: Re-check that clue and propagate its consequences before continuing (card logic.method: General method)",
+      "parent": "logic_symptom",
+      "branch": 0
+    },
+    {
+      "id": "logic_c1",
+      "type": "step",
+      "text": "Check: Which pair is in the wrong relative order?",
+      "parent": "logic_symptom",
+      "branch": 1
+    },
+    {
+      "id": "logic_f1",
+      "type": "step",
+      "text": "Apply: Find the violated precedence clue and reorder (card logic.ordering: Ordering and ranking)",
+      "parent": "logic_symptom",
+      "branch": 1
+    },
+    {
+      "id": "logic_c2",
+      "type": "step",
+      "text": "Check: Does the chosen assignment make every statement consistent with the rules?",
+      "parent": "logic_symptom",
+      "branch": 2
+    },
+    {
+      "id": "logic_f2",
+      "type": "step",
+      "text": "Apply: Enumerate each candidate assignment and eliminate inconsistent ones (card logic.truth: Truth-tellers and liars)",
+      "parent": "logic_symptom",
+      "branch": 2
+    },
+    {
+      "id": "logic_c3",
+      "type": "step",
+      "text": "Check: Is there extra commentary, single quotes, or trailing commas?",
+      "parent": "logic_symptom",
+      "branch": 3
+    },
+    {
+      "id": "logic_f3",
+      "type": "step",
+      "text": "Apply: Output only the JSON object with double quotes (card logic.output: Output format)",
+      "parent": "logic_symptom",
+      "branch": 3
+    },
+    {
+      "id": "logic_bm25",
+      "type": "step",
+      "text": "Search all logic cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "logic_symptom",
+      "branch": 4
+    },
+    {
+      "id": "logic_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "logic_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

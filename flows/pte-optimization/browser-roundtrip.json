@@ -1,0 +1,76 @@
+[
+ {
+  "file": "flows/pte-optimization/pte-optimization.flow.json",
+  "import_note": "Opened 7 flows. Tap the flow name to switch between them.",
+  "flows_in_app": [
+   "PTE 1 BF16 Adapters and MMU Switching",
+   "PTE 2 CPU Quantization to G1_int8",
+   "PTE 3 Late-Layer Patch and Slot Prototypes",
+   "PTE 4 Multidomain Critic and Regimes",
+   "PTE 5 Closed-Loop Learner Rounds",
+   "Next: Strix Halo plan",
+   "Untitled flow",
+   "PTE Optimization as Run (Qwen3-8B)"
+  ],
+  "per": [
+   {
+    "flow": "PTE Optimization as Run (Qwen3-8B)",
+    "nodes": 8,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "PTE 1 BF16 Adapters and MMU Switching",
+    "nodes": 21,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": [
+     "warn 1 step could run by itself |  | extract_backing.py rebuilt the read-only 0444 backing locally from shards 2-4: qwen3_8b_wg_8layers.bin, 805,306,368 bytes, SHA-256 b39561f7...6816e. (Claude) |  | Mark as automated"
+    ]
+   },
+   {
+    "flow": "PTE 2 CPU Quantization to G1_int8",
+    "nodes": 24,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "PTE 3 Late-Layer Patch and Slot Prototypes",
+    "nodes": 24,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "PTE 4 Multidomain Critic and Regimes",
+    "nodes": 17,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "PTE 5 Closed-Loop Learner Rounds",
+    "nodes": 31,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Next: Strix Halo plan",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ }
+]

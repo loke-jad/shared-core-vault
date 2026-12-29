@@ -1,0 +1,1078 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Manual coding/python",
+      "start": "python_start",
+      "nodes": [
+        {
+          "id": "python_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key coding/python"
+        },
+        {
+          "id": "python_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "python_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "Program crashes with a traceback",
+            "Nested structure loses or misplaces empty containers",
+            "TypeError about an unexpected keyword argument in sort",
+            "Division result off by one for negative numbers",
+            "AttributeError: 'NoneType' object has no attribute",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "python_c0",
+          "type": "step",
+          "text": "Check: Read the last line of the traceback: which exception type and message?",
+          "parent": "python_symptom",
+          "branch": 0
+        },
+        {
+          "id": "python_f0",
+          "type": "step",
+          "text": "Apply: Fix the line named in the last frame; rerun until no traceback remains (card python.run: Running and reading errors)",
+          "parent": "python_symptom",
+          "branch": 0
+        },
+        {
+          "id": "python_c1",
+          "type": "step",
+          "text": "Check: Is an empty container treated as a leaf or descended into?",
+          "parent": "python_symptom",
+          "branch": 1
+        },
+        {
+          "id": "python_f1",
+          "type": "step",
+          "text": "Apply: Check the task rule for empty containers and test the recursion base case explicitly (card python.recursion: Recursion over nested structures)",
+          "parent": "python_symptom",
+          "branch": 1
+        },
+        {
+          "id": "python_c2",
+          "type": "step",
+          "text": "Check: Was a comparator passed as cmp=?",
+          "parent": "python_symptom",
+          "branch": 2
+        },
+        {
+          "id": "python_f2",
+          "type": "step",
+          "text": "Apply: Replace it with key=functools.cmp_to_key(comparator) (card python.sort: Sorting with keys)",
+          "parent": "python_symptom",
+          "branch": 2
+        },
+        {
+          "id": "python_c3",
+          "type": "step",
+          "text": "Check: Does the task want truncation toward zero or floor?",
+          "parent": "python_symptom",
+          "branch": 3
+        },
+        {
+          "id": "python_f3",
+          "type": "step",
+          "text": "Apply: Use int(a / b) or a sign-aware correction when truncation toward zero is required (card python.numbers: Integer division and rounding)",
+          "parent": "python_symptom",
+          "branch": 3
+        },
+        {
+          "id": "python_c4",
+          "type": "step",
+          "text": "Check: Which call returned None (a mutating method such as list.sort returns None)?",
+          "parent": "python_symptom",
+          "branch": 4
+        },
+        {
+          "id": "python_f4",
+          "type": "step",
+          "text": "Apply: Use the function that returns a new object (sorted) or assign before using the value (card python.errors: Common exceptions decoded)",
+          "parent": "python_symptom",
+          "branch": 4
+        },
+        {
+          "id": "python_bm25",
+          "type": "step",
+          "text": "Search all coding/python cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "python_symptom",
+          "branch": 5
+        },
+        {
+          "id": "python_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "python_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual coding/javascript",
+      "start": "javascript_start",
+      "nodes": [
+        {
+          "id": "javascript_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key coding/javascript"
+        },
+        {
+          "id": "javascript_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "javascript_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "AssertionError with actual and expected",
+            "Numbers sorted as text, or input array changed",
+            "Strings with numbers sorted in dictionary order",
+            "Merging nested objects overwrites or shares references",
+            "ReferenceError: <name> is not defined",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "javascript_c0",
+          "type": "step",
+          "text": "Check: Which field or element differs between actual and expected?",
+          "parent": "javascript_symptom",
+          "branch": 0
+        },
+        {
+          "id": "javascript_f0",
+          "type": "step",
+          "text": "Apply: Trace that value back to the line that produced it; fix the rule for that case (card javascript.run: Running and reading errors)",
+          "parent": "javascript_symptom",
+          "branch": 0
+        },
+        {
+          "id": "javascript_c1",
+          "type": "step",
+          "text": "Check: Is default sort used, or is the input sorted in place?",
+          "parent": "javascript_symptom",
+          "branch": 1
+        },
+        {
+          "id": "javascript_f1",
+          "type": "step",
+          "text": "Apply: Pass a numeric comparator and sort a copy (card javascript.arrays: Array methods)",
+          "parent": "javascript_symptom",
+          "branch": 1
+        },
+        {
+          "id": "javascript_c2",
+          "type": "step",
+          "text": "Check: Are digit runs compared as numbers?",
+          "parent": "javascript_symptom",
+          "branch": 2
+        },
+        {
+          "id": "javascript_f2",
+          "type": "step",
+          "text": "Apply: Split on digit runs, compare numeric chunks by value, then apply the tie-break rule (card javascript.natural: Natural (human) ordering of strings)",
+          "parent": "javascript_symptom",
+          "branch": 2
+        },
+        {
+          "id": "javascript_c3",
+          "type": "step",
+          "text": "Check: Are arrays and null handled as values rather than merged objects?",
+          "parent": "javascript_symptom",
+          "branch": 3
+        },
+        {
+          "id": "javascript_f3",
+          "type": "step",
+          "text": "Apply: Recurse only when both sides are plain objects; otherwise replace; decide array behaviour explicitly (card javascript.objects: Objects and maps)",
+          "parent": "javascript_symptom",
+          "branch": 3
+        },
+        {
+          "id": "javascript_c4",
+          "type": "step",
+          "text": "Check: Is the name declared in this scope, or is it a property that needs this.?",
+          "parent": "javascript_symptom",
+          "branch": 4
+        },
+        {
+          "id": "javascript_f4",
+          "type": "step",
+          "text": "Apply: Declare it with let/const, fix the spelling, or access it through its object (card javascript.scope: ReferenceError and scope)",
+          "parent": "javascript_symptom",
+          "branch": 4
+        },
+        {
+          "id": "javascript_bm25",
+          "type": "step",
+          "text": "Search all coding/javascript cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "javascript_symptom",
+          "branch": 5
+        },
+        {
+          "id": "javascript_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "javascript_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual coding/c",
+      "start": "c_start",
+      "nodes": [
+        {
+          "id": "c_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key coding/c"
+        },
+        {
+          "id": "c_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "c_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "warning: implicit declaration of function",
+            "Output truncated or garbage at the end",
+            "Empty fields disappear when splitting",
+            "Overflow value accepted as valid",
+            "Segmentation fault",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "c_c0",
+          "type": "step",
+          "text": "Check: Which header declares it, and does it need a feature-test macro?",
+          "parent": "c_symptom",
+          "branch": 0
+        },
+        {
+          "id": "c_f0",
+          "type": "step",
+          "text": "Apply: Include the right header and define the feature-test macro before any #include (card c.compile: Compiling and reading errors)",
+          "parent": "c_symptom",
+          "branch": 0
+        },
+        {
+          "id": "c_c1",
+          "type": "step",
+          "text": "Check: Is there room for the terminating '\u0000', and is it written?",
+          "parent": "c_symptom",
+          "branch": 1
+        },
+        {
+          "id": "c_f1",
+          "type": "step",
+          "text": "Apply: Size the buffer to length + 1 and write the terminator (card c.strings: C strings)",
+          "parent": "c_symptom",
+          "branch": 1
+        },
+        {
+          "id": "c_c2",
+          "type": "step",
+          "text": "Check: Does the splitter merge consecutive delimiters?",
+          "parent": "c_symptom",
+          "branch": 2
+        },
+        {
+          "id": "c_f2",
+          "type": "step",
+          "text": "Apply: Scan character by character or track positions to keep empty fields (card c.tokenize: Tokenizing)",
+          "parent": "c_symptom",
+          "branch": 2
+        },
+        {
+          "id": "c_c3",
+          "type": "step",
+          "text": "Check: Are range and trailing characters checked after conversion?",
+          "parent": "c_symptom",
+          "branch": 3
+        },
+        {
+          "id": "c_f3",
+          "type": "step",
+          "text": "Apply: Use strtol, test errno and end pointer, and compare against INT_MIN/INT_MAX (card c.numbers: Parsing numbers)",
+          "parent": "c_symptom",
+          "branch": 3
+        },
+        {
+          "id": "c_c4",
+          "type": "step",
+          "text": "Check: Which pointer could be NULL or out of bounds at that line?",
+          "parent": "c_symptom",
+          "branch": 4
+        },
+        {
+          "id": "c_f4",
+          "type": "step",
+          "text": "Apply: Add bounds and NULL checks; verify string termination (card c.runtime: Runtime faults decoded)",
+          "parent": "c_symptom",
+          "branch": 4
+        },
+        {
+          "id": "c_bm25",
+          "type": "step",
+          "text": "Search all coding/c cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "c_symptom",
+          "branch": 5
+        },
+        {
+          "id": "c_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "c_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual coding/bash",
+      "start": "bash_start",
+      "nodes": [
+        {
+          "id": "bash_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key coding/bash"
+        },
+        {
+          "id": "bash_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "bash_group",
+          "type": "decision",
+          "text": "Which group best matches the symptom?",
+          "branches": [
+            "Group A: Lines lose spaces or backslashes; Values containing the separator get cut; inv",
+            "Group B: Counter or variable is empty after a loop; Output empty although the logic loo"
+          ]
+        },
+        {
+          "id": "bash_symptom_a",
+          "type": "decision",
+          "text": "Which symptom in group A matches?",
+          "parent": "bash_group",
+          "branch": 0,
+          "branches": [
+            "Lines lose spaces or backslashes",
+            "Values containing the separator get cut",
+            "invalid integer constant or value too great for base",
+            "File names with spaces break the loop",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "bash_c0",
+          "type": "step",
+          "text": "Check: Is read used without -r or without IFS=?",
+          "parent": "bash_symptom_a",
+          "branch": 0
+        },
+        {
+          "id": "bash_f0",
+          "type": "step",
+          "text": "Apply: Use while IFS= read -r line (card bash.read: Reading input safely)",
+          "parent": "bash_symptom_a",
+          "branch": 0
+        },
+        {
+          "id": "bash_c1",
+          "type": "step",
+          "text": "Check: Was the split limited to the first separator?",
+          "parent": "bash_symptom_a",
+          "branch": 1
+        },
+        {
+          "id": "bash_f1",
+          "type": "step",
+          "text": "Apply: Use prefix/suffix removal so everything after the first separator is kept (card bash.split: Splitting key/value lines)",
+          "parent": "bash_symptom_a",
+          "branch": 1
+        },
+        {
+          "id": "bash_c2",
+          "type": "step",
+          "text": "Check: Does the number have a leading zero?",
+          "parent": "bash_symptom_a",
+          "branch": 2
+        },
+        {
+          "id": "bash_f2",
+          "type": "step",
+          "text": "Apply: Prefix with 10# inside arithmetic expansion (card bash.numbers: Arithmetic)",
+          "parent": "bash_symptom_a",
+          "branch": 2
+        },
+        {
+          "id": "bash_c3",
+          "type": "step",
+          "text": "Check: Is the output separated by newlines instead of NUL?",
+          "parent": "bash_symptom_a",
+          "branch": 3
+        },
+        {
+          "id": "bash_f3",
+          "type": "step",
+          "text": "Apply: Use -print0 and read -d '' (card bash.find: Finding files)",
+          "parent": "bash_symptom_a",
+          "branch": 3
+        },
+        {
+          "id": "bash_bm25",
+          "type": "step",
+          "text": "Search all coding/bash cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "bash_symptom_a",
+          "branch": 4
+        },
+        {
+          "id": "bash_symptom_b",
+          "type": "decision",
+          "text": "Which symptom in group B matches?",
+          "parent": "bash_group",
+          "branch": 1,
+          "branches": [
+            "Counter or variable is empty after a loop",
+            "Output empty although the logic looks right",
+            "unexpected end of file or matching quote",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "bash_c4",
+          "type": "step",
+          "text": "Check: Is the loop fed by a pipe?",
+          "parent": "bash_symptom_b",
+          "branch": 0
+        },
+        {
+          "id": "bash_f4",
+          "type": "step",
+          "text": "Apply: Use process substitution or write results to output directly (card bash.pipes: Pipelines and subshells)",
+          "parent": "bash_symptom_b",
+          "branch": 0
+        },
+        {
+          "id": "bash_c5",
+          "type": "step",
+          "text": "Check: Is a pipe written as || instead of |, or is output redirected away?",
+          "parent": "bash_symptom_b",
+          "branch": 1
+        },
+        {
+          "id": "bash_f5",
+          "type": "step",
+          "text": "Apply: Check each pipe symbol and print intermediate values to stderr (card bash.output: Producing output)",
+          "parent": "bash_symptom_b",
+          "branch": 1
+        },
+        {
+          "id": "bash_c6",
+          "type": "step",
+          "text": "Check: Which quote, bracket or block keyword is unclosed?",
+          "parent": "bash_symptom_b",
+          "branch": 2
+        },
+        {
+          "id": "bash_f6",
+          "type": "step",
+          "text": "Apply: Balance quotes and close if/for/while blocks; run bash -n script.sh (card bash.errors: Syntax errors decoded)",
+          "parent": "bash_symptom_b",
+          "branch": 2
+        },
+        {
+          "id": "bash_bm25_b",
+          "type": "step",
+          "text": "Search all coding/bash cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "bash_symptom_b",
+          "branch": 3
+        },
+        {
+          "id": "bash_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "bash_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual sysadmin",
+      "start": "sysadmin_start",
+      "nodes": [
+        {
+          "id": "sysadmin_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key sysadmin"
+        },
+        {
+          "id": "sysadmin_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "sysadmin_group",
+          "type": "decision",
+          "text": "Which group best matches the symptom?",
+          "branches": [
+            "Group A: Checker reports a missing requirement; Proxy works but client scheme or addres",
+            "Group B: Schedule runs at the wrong time; A rule never matches; Verifier says output is"
+          ]
+        },
+        {
+          "id": "sysadmin_symptom_a",
+          "type": "decision",
+          "text": "Which symptom in group A matches?",
+          "parent": "sysadmin_group",
+          "branch": 0,
+          "branches": [
+            "Checker reports a missing requirement",
+            "Proxy works but client scheme or address is lost",
+            "Unit fails to start",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "sysadmin_c0",
+          "type": "step",
+          "text": "Check: Which requirement in the task has no matching directive?",
+          "parent": "sysadmin_symptom_a",
+          "branch": 0
+        },
+        {
+          "id": "sysadmin_f0",
+          "type": "step",
+          "text": "Apply: Add the missing directive in the correct block and rerun the checker (card sysadmin.method: Configuration method)",
+          "parent": "sysadmin_symptom_a",
+          "branch": 0
+        },
+        {
+          "id": "sysadmin_c1",
+          "type": "step",
+          "text": "Check: Are forwarding headers set on the proxy?",
+          "parent": "sysadmin_symptom_a",
+          "branch": 1
+        },
+        {
+          "id": "sysadmin_f1",
+          "type": "step",
+          "text": "Apply: Add the forwarding headers the backend expects (card sysadmin.web: Web servers and proxies)",
+          "parent": "sysadmin_symptom_a",
+          "branch": 1
+        },
+        {
+          "id": "sysadmin_c2",
+          "type": "step",
+          "text": "Check: Is ExecStart an absolute path and are sections named correctly?",
+          "parent": "sysadmin_symptom_a",
+          "branch": 2
+        },
+        {
+          "id": "sysadmin_f2",
+          "type": "step",
+          "text": "Apply: Fix the path or section, run systemctl daemon-reload, then check journalctl -u name (card sysadmin.services: systemd units)",
+          "parent": "sysadmin_symptom_a",
+          "branch": 2
+        },
+        {
+          "id": "sysadmin_bm25",
+          "type": "step",
+          "text": "Search all sysadmin cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "sysadmin_symptom_a",
+          "branch": 3
+        },
+        {
+          "id": "sysadmin_symptom_b",
+          "type": "decision",
+          "text": "Which symptom in group B matches?",
+          "parent": "sysadmin_group",
+          "branch": 1,
+          "branches": [
+            "Schedule runs at the wrong time",
+            "A rule never matches",
+            "Verifier says output is not valid JSON",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "sysadmin_c3",
+          "type": "step",
+          "text": "Check: Are the five cron fields in the right order?",
+          "parent": "sysadmin_symptom_b",
+          "branch": 0
+        },
+        {
+          "id": "sysadmin_f3",
+          "type": "step",
+          "text": "Apply: Rewrite the fields minute to day-of-week and test with a cron parser (card sysadmin.schedule: cron and log rotation)",
+          "parent": "sysadmin_symptom_b",
+          "branch": 0
+        },
+        {
+          "id": "sysadmin_c4",
+          "type": "step",
+          "text": "Check: Is an earlier, broader rule matching first?",
+          "parent": "sysadmin_symptom_b",
+          "branch": 1
+        },
+        {
+          "id": "sysadmin_f4",
+          "type": "step",
+          "text": "Apply: Reorder so specific rules come before general ones (card sysadmin.firewall: Firewall rules)",
+          "parent": "sysadmin_symptom_b",
+          "branch": 1
+        },
+        {
+          "id": "sysadmin_c5",
+          "type": "step",
+          "text": "Check: Are all keys and string values in double quotes, with no trailing commas?",
+          "parent": "sysadmin_symptom_b",
+          "branch": 2
+        },
+        {
+          "id": "sysadmin_f5",
+          "type": "step",
+          "text": "Apply: Emit JSON with a serializer such as jq -n or python -m json.tool (card sysadmin.logs: Log triage)",
+          "parent": "sysadmin_symptom_b",
+          "branch": 2
+        },
+        {
+          "id": "sysadmin_bm25_b",
+          "type": "step",
+          "text": "Search all sysadmin cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "sysadmin_symptom_b",
+          "branch": 3
+        },
+        {
+          "id": "sysadmin_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "sysadmin_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual logic",
+      "start": "logic_start",
+      "nodes": [
+        {
+          "id": "logic_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key logic"
+        },
+        {
+          "id": "logic_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "logic_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "Answer contradicts a clue",
+            "Order mismatch",
+            "Wrong liar or role identified",
+            "Could not parse valid JSON object from output",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "logic_c0",
+          "type": "step",
+          "text": "Check: Which clue is violated by the current assignment?",
+          "parent": "logic_symptom",
+          "branch": 0
+        },
+        {
+          "id": "logic_f0",
+          "type": "step",
+          "text": "Apply: Re-check that clue and propagate its consequences before continuing (card logic.method: General method)",
+          "parent": "logic_symptom",
+          "branch": 0
+        },
+        {
+          "id": "logic_c1",
+          "type": "step",
+          "text": "Check: Which pair is in the wrong relative order?",
+          "parent": "logic_symptom",
+          "branch": 1
+        },
+        {
+          "id": "logic_f1",
+          "type": "step",
+          "text": "Apply: Find the violated precedence clue and reorder (card logic.ordering: Ordering and ranking)",
+          "parent": "logic_symptom",
+          "branch": 1
+        },
+        {
+          "id": "logic_c2",
+          "type": "step",
+          "text": "Check: Does the chosen assignment make every statement consistent with the rules?",
+          "parent": "logic_symptom",
+          "branch": 2
+        },
+        {
+          "id": "logic_f2",
+          "type": "step",
+          "text": "Apply: Enumerate each candidate assignment and eliminate inconsistent ones (card logic.truth: Truth-tellers and liars)",
+          "parent": "logic_symptom",
+          "branch": 2
+        },
+        {
+          "id": "logic_c3",
+          "type": "step",
+          "text": "Check: Is there extra commentary, single quotes, or trailing commas?",
+          "parent": "logic_symptom",
+          "branch": 3
+        },
+        {
+          "id": "logic_f3",
+          "type": "step",
+          "text": "Apply: Output only the JSON object with double quotes (card logic.output: Output format)",
+          "parent": "logic_symptom",
+          "branch": 3
+        },
+        {
+          "id": "logic_bm25",
+          "type": "step",
+          "text": "Search all logic cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "logic_symptom",
+          "branch": 4
+        },
+        {
+          "id": "logic_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "logic_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual extrapolation",
+      "start": "extrapolation_start",
+      "nodes": [
+        {
+          "id": "extrapolation_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key extrapolation"
+        },
+        {
+          "id": "extrapolation_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "extrapolation_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "Verifier says the spec lacks substantive detail",
+            "Spec misses critical hazards",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "extrapolation_c0",
+          "type": "step",
+          "text": "Check: Which required topic is missing or only named without detail?",
+          "parent": "extrapolation_symptom",
+          "branch": 0
+        },
+        {
+          "id": "extrapolation_f0",
+          "type": "step",
+          "text": "Apply: Add concrete mechanisms, data fields and failure handling for that topic (card extrapolation.method: Turning a vague brief into a spec)",
+          "parent": "extrapolation_symptom",
+          "branch": 0
+        },
+        {
+          "id": "extrapolation_c1",
+          "type": "step",
+          "text": "Check: Are retries, duplicates, timeouts and poison messages addressed?",
+          "parent": "extrapolation_symptom",
+          "branch": 1
+        },
+        {
+          "id": "extrapolation_f1",
+          "type": "step",
+          "text": "Apply: Add a hazards section naming each risk and its mitigation (card extrapolation.reliability: Reliability hazards to consider)",
+          "parent": "extrapolation_symptom",
+          "branch": 1
+        },
+        {
+          "id": "extrapolation_bm25",
+          "type": "step",
+          "text": "Search all extrapolation cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "extrapolation_symptom",
+          "branch": 2
+        },
+        {
+          "id": "extrapolation_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "extrapolation_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual organization",
+      "start": "organization_start",
+      "nodes": [
+        {
+          "id": "organization_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key organization"
+        },
+        {
+          "id": "organization_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "organization_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "Verifier reports a value out of bounds or a violated constraint",
+            "Dependency violation or cycle",
+            "Priority order mismatch",
+            "Expected JSON object",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "organization_c0",
+          "type": "step",
+          "text": "Check: Which constraint is broken and by how much?",
+          "parent": "organization_symptom",
+          "branch": 0
+        },
+        {
+          "id": "organization_f0",
+          "type": "step",
+          "text": "Apply: Adjust the allocation to satisfy that constraint, then re-check all others (card organization.method: General method)",
+          "parent": "organization_symptom",
+          "branch": 0
+        },
+        {
+          "id": "organization_c1",
+          "type": "step",
+          "text": "Check: Does any item appear before its prerequisite?",
+          "parent": "organization_symptom",
+          "branch": 1
+        },
+        {
+          "id": "organization_f1",
+          "type": "step",
+          "text": "Apply: Recompute the topological order and regroup stages (card organization.dag: Dependencies and ordering)",
+          "parent": "organization_symptom",
+          "branch": 1
+        },
+        {
+          "id": "organization_c2",
+          "type": "step",
+          "text": "Check: Which tie-break or priority rule was applied differently?",
+          "parent": "organization_symptom",
+          "branch": 2
+        },
+        {
+          "id": "organization_f2",
+          "type": "step",
+          "text": "Apply: Re-sort by the stated priority keys in order (card organization.routing: Queue and ticket routing)",
+          "parent": "organization_symptom",
+          "branch": 2
+        },
+        {
+          "id": "organization_c3",
+          "type": "step",
+          "text": "Check: Is the output wrapped in commentary or formatted as a list instead of an object?",
+          "parent": "organization_symptom",
+          "branch": 3
+        },
+        {
+          "id": "organization_f3",
+          "type": "step",
+          "text": "Apply: Output only the JSON object in the requested shape (card organization.output: Output format)",
+          "parent": "organization_symptom",
+          "branch": 3
+        },
+        {
+          "id": "organization_bm25",
+          "type": "step",
+          "text": "Search all organization cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "organization_symptom",
+          "branch": 4
+        },
+        {
+          "id": "organization_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "organization_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Manual sports_betting",
+      "start": "sports_betting_start",
+      "nodes": [
+        {
+          "id": "sports_betting_start",
+          "type": "trigger",
+          "text": "When consult_manual is called for domain key sports_betting"
+        },
+        {
+          "id": "sports_betting_budget",
+          "type": "step",
+          "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+        },
+        {
+          "id": "sports_betting_symptom",
+          "type": "decision",
+          "text": "Which symptom best matches the verifier error or the learner query?",
+          "branches": [
+            "Converted odds far from expected",
+            "Fair probability equals raw implied probability",
+            "EV sign or magnitude wrong",
+            "Kelly fraction off by a factor",
+            "No matching symptom"
+          ]
+        },
+        {
+          "id": "sports_betting_c0",
+          "type": "step",
+          "text": "Check: Was the sign of the American odds handled with the right formula?",
+          "parent": "sports_betting_symptom",
+          "branch": 0
+        },
+        {
+          "id": "sports_betting_f0",
+          "type": "step",
+          "text": "Apply: Apply the positive or negative formula according to the sign (card sports_betting.convert: Odds conversions)",
+          "parent": "sports_betting_symptom",
+          "branch": 0
+        },
+        {
+          "id": "sports_betting_c1",
+          "type": "step",
+          "text": "Check: Was the overround removed by dividing by the sum of implied probabilities?",
+          "parent": "sports_betting_symptom",
+          "branch": 1
+        },
+        {
+          "id": "sports_betting_f1",
+          "type": "step",
+          "text": "Apply: Normalize by the total implied probability (card sports_betting.margin: Bookmaker margin and fair odds)",
+          "parent": "sports_betting_symptom",
+          "branch": 1
+        },
+        {
+          "id": "sports_betting_c2",
+          "type": "step",
+          "text": "Check: Is p the fair probability and is the offered decimal price used?",
+          "parent": "sports_betting_symptom",
+          "branch": 2
+        },
+        {
+          "id": "sports_betting_f2",
+          "type": "step",
+          "text": "Apply: Recompute p * decimal - 1 (card sports_betting.ev: Expected value)",
+          "parent": "sports_betting_symptom",
+          "branch": 2
+        },
+        {
+          "id": "sports_betting_c3",
+          "type": "step",
+          "text": "Check: Was full Kelly returned where fractional Kelly was requested, or the reverse?",
+          "parent": "sports_betting_symptom",
+          "branch": 3
+        },
+        {
+          "id": "sports_betting_f3",
+          "type": "step",
+          "text": "Apply: Apply the requested fraction and then the cap (card sports_betting.kelly: Kelly staking)",
+          "parent": "sports_betting_symptom",
+          "branch": 3
+        },
+        {
+          "id": "sports_betting_bm25",
+          "type": "step",
+          "text": "Search all sports_betting cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+          "parent": "sports_betting_symptom",
+          "branch": 4
+        },
+        {
+          "id": "sports_betting_return",
+          "type": "step",
+          "text": "Return the selected card text as Reference (manual) and log entry_ids"
+        },
+        {
+          "id": "sports_betting_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    }
+  ]
+}

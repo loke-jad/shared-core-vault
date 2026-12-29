@@ -14,6 +14,7 @@ const LINKS = [
   ["/inbox", "Inbox"],
   ["/settings", "Settings"],
   ["/docs", "API docs"],
+  ["/flow-builder", "Flow Builder"],
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -62,11 +63,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>Read the core. Keep a private overlay.</span>
         </div>
         <nav className="nav stack">
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className={pathname === href ? "active" : ""} onClick={() => setOpen(false)}>
-              {label}
-            </Link>
-          ))}
+          {LINKS.map(([href, label]) =>
+            href === "/flow-builder" ? (
+              <a key={href} href={href} className={pathname === href ? "active" : ""} onClick={() => setOpen(false)}>
+                {label}
+              </a>
+            ) : (
+              <Link key={href} href={href} className={pathname === href ? "active" : ""} onClick={() => setOpen(false)}>
+                {label}
+              </Link>
+            ),
+          )}
           {me?.role === "admin" || me?.role === "reviewer" ? (
             <Link href="/admin" className={pathname.startsWith("/admin") ? "active" : ""} onClick={() => setOpen(false)}>
               Control panel

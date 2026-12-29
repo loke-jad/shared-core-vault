@@ -34,12 +34,17 @@ describe("shared core vault", () => {
     expect(wrong.status).toBe(401);
   });
 
-  it("seeds twelve staged playbooks and keeps hashes honest", async () => {
+  it("seeds staged playbooks, the v2 flows, and keeps hashes honest", async () => {
     const alice = await createTestUser({ identity_sub: "alice", name: "Alice", role: "admin" });
     const token = (await issueTokenForTests(alice, ["read", "write", "admin"])).token;
     const vault = await (await call("vault", token)).json();
-    expect(vault.core).toHaveLength(12);
+    expect(vault.version).toBe("v2");
+    expect(vault.core).toHaveLength(24);
     expect(vault.core.every((n: { status: string }) => n.status === "staged")).toBe(true);
+    expect(vault.core.map((n: { id: string }) => n.id)).toEqual(
+      expect.arrayContaining(["heutagogy-v2-loop", "pte-optimization", "manual-coding-python", "heutagogy-manuals-all"]),
+    );
+    expect(vault.bundles).toHaveLength(3);
     const release = await currentRelease();
     for (const [name, expected] of Object.entries(release.manifest.files)) {
       expect(sha256(release.files[name])).toBe(expected);
@@ -48,6 +53,24 @@ describe("shared core vault", () => {
     const flow = await readFile("releases/v1/_Attachments/flows/obsidian-agentic-second-brain.flow.json", "utf8");
     expect(md).not.toMatch(/the owner|the organization|your own server/);
     expect(flow).not.toMatch(/the owner|your own server|your own computers/);
+    const loop = await readFile("releases/v2/_Attachments/flows/heutagogy-v2-loop.flow.json", "utf8");
+    const pte = await readFile("releases/v2/_Attachments/flows/pte-optimization.flow.json", "utf8");
+    expect(loop).not.toMatch(/the owner/);
+    expect(pte).not.toMatch(/the owner/);
+    const ptePage = await readFile("releases/v2/Core/pte-optimization/pte-optimization.md", "utf8");
+    const pythonPage = await readFile("releases/v2/Core/heutagogy-v2/manual-coding-python.md", "utf8");
+    expect(ptePage).toMatch(/91\.67%/);
+    expect(ptePage).not.toMatch(/the owner|the organization/);
+    expect(pythonPage).toMatch(/python\.run/);
+    expect(pythonPage).not.toMatch(/the owner|the organization/);
+    const consult = await (await call("manuals/consult?domain_key=coding/python&q=traceback", token)).json();
+    expect(consult.cards[0].id).toBe("python.run");
+    const bundle = await call("bundles/all-10-playbooks.flow.json", token);
+    expect(bundle.status).toBe(200);
+    const flows = await call("admin/housekeeping", token, { method: "POST", body: JSON.stringify({ kind: "flows" }) });
+    expect(flows.status).toBe(200);
+    const report = await flows.json();
+    expect(report.findings.filter((f: { check: string }) => f.check === "flow")).toEqual([]);
   });
 
   it("isolates personal notes, annotations, tokens, and search", async () => {
@@ -113,25 +136,25 @@ describe("shared core vault", () => {
     const updated = `${release.files[path]}\nUpdated in v2.\n`;
     const hash = sha256(updated);
     const manifest = structuredClone(release.manifest);
-    manifest.version = "v2";
+    manifest.version = "v-review";
     manifest.files[path] = hash;
-    await sql(`INSERT INTO core_releases (version, manifest) VALUES ($1, $2::jsonb)`, ["v2", JSON.stringify(manifest)]);
+    await sql(`INSERT INTO core_releases (version, manifest) VALUES ($1, $2::jsonb)`, ["v-review", JSON.stringify(manifest)]);
     for (const [filePath, content] of Object.entries(release.files)) {
       const body = filePath === path ? updated : content;
       await sql(`INSERT INTO core_files (version, path, content, sha256) VALUES ($1, $2, $3, $4)`, [
-        "v2",
+        "v-review",
         filePath,
         body,
         manifest.files[filePath] || sha256(body),
       ]);
     }
-    await publishRelease("v2");
+    await publishRelease("v-review");
     const after = await (await call(`annotations/${created.id}`, token)).json();
     expect(after.body).toBe("Keep this");
     expect(after.review).toBe("changed");
 
     delete manifest.notes["app-release"];
-    await sql(`UPDATE core_releases SET manifest = $2::jsonb WHERE version = $1`, ["v2", JSON.stringify(manifest)]);
+    await sql(`UPDATE core_releases SET manifest = $2::jsonb WHERE version = $1`, ["v-review", JSON.stringify(manifest)]);
     invalidateCoreCache();
     const missing = await (await call(`annotations/${created.id}`, token)).json();
     expect(missing.review).toBe("missing");

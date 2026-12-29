@@ -1,0 +1,357 @@
+{
+  "format": "flow/2",
+  "name": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Tax year ends (Jan 1) or quarterly estimated tax deadline approaches (Apr 15, Jun 15, Sep 15, Jan 15) (https://www.irs.gov/filing/individuals/how-to-file)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "parallel",
+      "text": "Collect all income statements, business ledgers, and deduction proofs in parallel",
+      "branches": [
+        "Wage & 1099 Forms",
+        "LLC / Schedule C Ledger",
+        "Deductions & Prior Return"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Download W-2s, 1099-NEC, 1099-K, 1099-INT/DIV/B, and Schedule K-1s; reconcile totals against bank deposits and IRS Wage & Income Transcript (https://www.irs.gov/publications/p17)",
+      "parent": "s2",
+      "branch": 0
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Reconcile business gross receipts, categorized ordinary/necessary expenses, home-office square footage, and mileage log for Schedule C (Form 1040) (https://www.irs.gov/forms-pubs/about-schedule-c-form-1040)",
+      "parent": "s2",
+      "branch": 1
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Pull prior-year AGI, 1098 mortgage/tuition statements, HSA/IRA contributions, charitable receipts, and quarterly estimated payments already made (https://www.irs.gov/taxtopics/tc305)",
+      "parent": "s2",
+      "branch": 2
+    },
+    {
+      "id": "s6",
+      "type": "decision",
+      "text": "Are all expected W-2, 1099, K-1, and expense records received and reconciled?",
+      "branches": [
+        "Complete",
+        "Missing forms (chase or extend)"
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Determine filing status, compare Standard Deduction vs Itemized Deductions (Schedule A), and compute self-employment tax (Schedule SE) plus QBI deduction (https://www.irs.gov/publications/p17)",
+      "parent": "s6",
+      "branch": 0
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Contact issuer for missing W-2/1099 or estimate tax due and file Form 4868 by April 15 (note: extension to FILE until Oct 15, NOT an extension to PAY) (https://www.irs.gov/forms-pubs/about-form-4868 | https://www.ftb.ca.gov/file/when-to-file/extension-to-file.html)",
+      "parent": "s6",
+      "branch": 1
+    },
+    {
+      "id": "s9",
+      "type": "goto",
+      "text": "Go back to document gathering once missing forms arrive (up to 3 rounds before Oct 15 deadline)",
+      "parent": "s6",
+      "branch": 1,
+      "goto": "s2"
+    },
+    {
+      "id": "s10",
+      "type": "decision",
+      "text": "Which filing channel fits your income level and return complexity?",
+      "branches": [
+        "IRS Free File / Fillable Forms",
+        "Commercial Tax Software",
+        "CPA / Enrolled Agent"
+      ]
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Check AGI eligibility for IRS Free File guided software or use Free File Fillable Forms for self-prepared federal returns (https://www.irs.gov/Freefile | https://www.irs.gov/filing/free-file-most-commonly-filed-federal-forms-are-available)",
+      "parent": "s10",
+      "branch": 0
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Import 1099s and Schedule C categories into vetted tax software supporting both Federal Form 1040 and State returns (e.g., CA Form 540 + LLC Form 568) (https://www.ftb.ca.gov/file/personal/index.html | https://www.ftb.ca.gov/forms/2025/2025-568-booklet.html)",
+      "parent": "s10",
+      "branch": 1
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Deliver reconciled P&L, balance sheet, 1099s, and prior returns to a licensed CPA or Enrolled Agent via encrypted portal and review draft return before signing Form 8879",
+      "parent": "s10",
+      "branch": 2
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Verify SSNs/EIN, bank routing/account numbers, IRS IP PIN (if enrolled), Schedule C totals, and state LLC annual $800 franchise tax (CA Form 3522/568) before e-filing (https://www.ftb.ca.gov/file/when-to-file/due-dates-business.html)"
+    },
+    {
+      "id": "s15",
+      "type": "parallel",
+      "text": "Submit Federal and State returns and settle balances or set up quarterly estimated payments in parallel",
+      "branches": [
+        "Federal E-File & Pay",
+        "State E-File & Pay (CA FTB)",
+        "Next-Year Quarterly 1040-ES"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "E-file Federal Form 1040, save the IRS acceptance confirmation PDF, and pay any balance via IRS Direct Pay or EFTPS by the filing deadline (https://www.irs.gov/payments)",
+      "parent": "s15",
+      "branch": 0
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "E-file State return (e.g., CA Form 540 and LLC Form 568 if applicable), save acceptance confirmation, and pay via state Web Pay (https://www.ftb.ca.gov/file/personal/index.html)",
+      "parent": "s15",
+      "branch": 1
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Calculate safe-harbor quarterly estimated tax vouchers (Form 1040-ES + state equivalents) if expected tax owed exceeds $1,000, and calendar Apr/Jun/Sep/Jan dates (https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes)",
+      "parent": "s15",
+      "branch": 2
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "Confirm e-file acceptance (not just submission), track refund via IRS Where's My Refund, and verify bank debit/credit cleared (https://www.irs.gov/refunds/about-wheres-my-refund)"
+    },
+    {
+      "id": "s20",
+      "type": "decision",
+      "text": "Did the e-file reject, an IRS/state notice arrive, or a late corrected 1099 reveal an error?",
+      "branches": [
+        "Accepted & clean",
+        "E-file rejected",
+        "Notice or error after acceptance"
+      ]
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Archive signed Federal + State PDFs, e-file receipts, and all supporting receipts in encrypted cloud + offline backup for 3 to 7 years (7 years for bad debt/worthless securities) (https://www.irs.gov/newsroom/good-recordkeeping-year-round-helps-taxpayers-avoid-tax-time-frustration)",
+      "parent": "s20",
+      "branch": 0
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "Read the IRS rejection code (usually prior-year AGI mismatch or missing IP PIN), correct the field, and re-transmit e-file within the 5-day perfection window",
+      "parent": "s20",
+      "branch": 1
+    },
+    {
+      "id": "s23",
+      "type": "goto",
+      "text": "Go back to pre-submit audit and re-file (up to 3 rounds before mailing paper return via Certified Mail)",
+      "parent": "s20",
+      "branch": 1,
+      "goto": "s14"
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "text": "Read the IRS notice letter code and response deadline, gather documentation, and file Form 1040-X (Amended Return) plus corresponding state amendment if numbers changed (https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter | https://www.irs.gov/faqs/irs-procedures/amended-returns-form-1040x)",
+      "parent": "s20",
+      "branch": 2
+    },
+    {
+      "id": "s25",
+      "type": "goto",
+      "text": "Go back to tracking until IRS confirms notice resolution or Form 1040-X processing (up to 3 rounds before Taxpayer Advocate escalation)",
+      "parent": "s20",
+      "branch": 2,
+      "goto": "s19"
+    },
+    {
+      "id": "s26",
+      "type": "end",
+      "text": "US Federal and State taxes filed, settled, archived for 3–7 years, and quarterly estimated dates calendared"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "parallel",
+      "label": "Wage & 1099 Forms"
+    },
+    {
+      "from": "s2",
+      "to": "s4",
+      "type": "parallel",
+      "label": "LLC / Schedule C Ledger"
+    },
+    {
+      "from": "s2",
+      "to": "s5",
+      "type": "parallel",
+      "label": "Deductions & Prior Return"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "branch",
+      "label": "Complete"
+    },
+    {
+      "from": "s6",
+      "to": "s8",
+      "type": "branch",
+      "label": "Missing forms (chase or extend)"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "branch",
+      "label": "IRS Free File / Fillable Forms"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "branch",
+      "label": "Commercial Tax Software"
+    },
+    {
+      "from": "s10",
+      "to": "s13",
+      "type": "branch",
+      "label": "CPA / Enrolled Agent"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "parallel",
+      "label": "Federal E-File & Pay"
+    },
+    {
+      "from": "s15",
+      "to": "s17",
+      "type": "parallel",
+      "label": "State E-File & Pay (CA FTB)"
+    },
+    {
+      "from": "s15",
+      "to": "s18",
+      "type": "parallel",
+      "label": "Next-Year Quarterly 1040-ES"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "branch",
+      "label": "Accepted & clean"
+    },
+    {
+      "from": "s20",
+      "to": "s22",
+      "type": "branch",
+      "label": "E-file rejected"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s24",
+      "type": "branch",
+      "label": "Notice or error after acceptance"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s2",
+      "type": "loop"
+    },
+    {
+      "from": "s23",
+      "to": "s14",
+      "type": "loop"
+    },
+    {
+      "from": "s25",
+      "to": "s19",
+      "type": "loop"
+    }
+  ]
+}

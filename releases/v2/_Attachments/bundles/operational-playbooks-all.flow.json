@@ -1,0 +1,1308 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Releasing an App (End-to-End Playbook)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Release candidate requested on main branch for target version (SemVer 2.0.0: https://semver.org/)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Cut release branch, freeze scope, lock dependency hashes, and generate changelog + migration notes (https://semver.org/)"
+        },
+        {
+          "id": "s3",
+          "type": "parallel",
+          "text": "Run pre-flight build, supply-chain security, and telemetry checks in parallel",
+          "branches": [
+            "Build & SBOM",
+            "Security & Privacy",
+            "Telemetry & Perf"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "parent": "s3",
+          "branch": 0,
+          "text": "Produce reproducible builds, CycloneDX/SPDX SBOM, and SLSA provenance attestations (https://slsa.dev/spec/v1.0/ | https://owasp.org/blog/2025/02/24/advisory-on-implementation-of-software-bill-of-materials-for-vulnerability-management.html)"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "parent": "s3",
+          "branch": 1,
+          "text": "Run SAST/DAST, secret scan, and OWASP MAS checks; verify zero critical CVEs (https://cheatsheetseries.owasp.org/cheatsheets/Mobile_Application_Security_Cheat_Sheet.html)"
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "parent": "s3",
+          "branch": 2,
+          "text": "Upload debug symbols/dSYMs/source maps and verify Sentry Release Health + crash/ANR beacons (https://docs.sentry.io/product/releases/health/)"
+        },
+        {
+          "id": "s7",
+          "type": "decision",
+          "text": "Do all pre-flight builds, SBOM, security scans, and symbol uploads pass?",
+          "branches": [
+            "Pass",
+            "Fail (fix & retry)"
+          ]
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "parent": "s7",
+          "branch": 0,
+          "text": "Tag verified release candidate and archive immutable build artifacts with SHA-256 checksums"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "parent": "s7",
+          "branch": 1,
+          "text": "Patch failing tests, vulnerable dependencies, or missing symbols on the release branch"
+        },
+        {
+          "id": "s10",
+          "type": "goto",
+          "parent": "s7",
+          "branch": 1,
+          "text": "Go back to pre-flight checks (up to 3 rounds before aborting release)",
+          "goto": "s3"
+        },
+        {
+          "id": "s11",
+          "type": "parallel",
+          "text": "Sign, notarize, and prepare platform compliance packages in parallel",
+          "branches": [
+            "Apple iOS / macOS",
+            "Google Play Android",
+            "Web / Desktop"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "parent": "s11",
+          "branch": 0,
+          "text": "Code-sign with hardened runtime, notarize macOS binaries, and update PrivacyInfo.xcprivacy + App Privacy labels (https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution | https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)"
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "parent": "s11",
+          "branch": 1,
+          "text": "Sign AAB with Play App Signing, verify Play Integrity API, and update Data Safety declarations (https://developer.android.com/privacy-and-security/declare-data-use | https://developer.android.com/google/play/integrity/overview)"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "parent": "s11",
+          "branch": 2,
+          "text": "Sign desktop auto-update manifests (Electron/Sparkle) and stage immutable CDN/PWA bundles with rollback pointers (https://www.electronjs.org/docs/latest/tutorial/updates)"
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Deploy to Internal & Beta tracks (TestFlight + Play Closed Testing + Staging web) and run smoke tests (https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | https://developer.android.com/distribute/best-practices/launch/test-tracks)"
+        },
+        {
+          "id": "s16",
+          "type": "wait",
+          "text": "Wait 24 hours to soak beta builds across real devices and OS versions",
+          "wait": {
+            "amount": 24,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Does beta soak hit >=99.5% crash-free sessions with zero P0/P1 blockers?",
+          "branches": [
+            "Yes - submit",
+            "No - fix regression"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "parent": "s17",
+          "branch": 0,
+          "text": "Submit store binaries with demo credentials, release notes, and review checklist (https://developer.apple.com/app-store/review/guidelines/ | https://developer.android.com/distribute/console)"
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "parent": "s17",
+          "branch": 1,
+          "text": "Triage beta crashes/ANRs, cherry-pick fix, and increment build number"
+        },
+        {
+          "id": "s20",
+          "type": "goto",
+          "parent": "s17",
+          "branch": 1,
+          "text": "Go back to pre-flight checks for new RC build (up to 3 rounds)",
+          "goto": "s3"
+        },
+        {
+          "id": "s21",
+          "type": "decision",
+          "text": "Did Apple App Review and Google Play review approve the release?",
+          "branches": [
+            "Approved",
+            "Rejected"
+          ]
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "parent": "s21",
+          "branch": 0,
+          "text": "Start staged rollout: Apple 7-day Phased Release (1%->100%) and Google Play 5%->20%->50%->100% (https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/)"
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "parent": "s21",
+          "branch": 1,
+          "text": "Address reviewer citation (metadata, privacy label, or binary fix) and appeal or resubmit (https://developer.apple.com/app-store/user-privacy-and-data-use/)"
+        },
+        {
+          "id": "s24",
+          "type": "goto",
+          "parent": "s21",
+          "branch": 1,
+          "text": "Go back to beta & store submission after fix (up to 2 rounds)",
+          "goto": "s15"
+        },
+        {
+          "id": "s25",
+          "type": "wait",
+          "text": "Wait 24 hours at each rollout ring while monitoring Android Vitals, Sentry Release Health, and SRE error budget",
+          "wait": {
+            "amount": 24,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "s26",
+          "type": "decision",
+          "text": "Are crash rate <1.09%, ANR <0.47%, and error budget healthy at current rollout ring?",
+          "branches": [
+            "Healthy - advance to 100%",
+            "Degraded - halt & hotfix"
+          ]
+        },
+        {
+          "id": "s27",
+          "type": "step",
+          "parent": "s26",
+          "branch": 0,
+          "text": "Promote rollout to 100%, publish release notes, and archive live metrics snapshot (https://developer.android.com/google/play/vitals/crash | https://sre.google/workbook/error-budget-policy/)"
+        },
+        {
+          "id": "s28",
+          "type": "step",
+          "parent": "s26",
+          "branch": 1,
+          "text": "Halt staged rollout, flip server kill-switches, cut hotfix, and request Apple Expedited Review if critical (https://developer.apple.com/help/app-review/after-submitting-for-review/request-expedited-review/)"
+        },
+        {
+          "id": "s29",
+          "type": "goto",
+          "parent": "s26",
+          "branch": 1,
+          "text": "Go back to pre-flight checks for hotfix build (up to 2 rounds)",
+          "goto": "s3"
+        },
+        {
+          "id": "s30",
+          "type": "step",
+          "text": "Run blameless post-release retro: log review friction, crash diffs, and update release checklist (https://sre.google/sre-book/postmortem-culture/)"
+        },
+        {
+          "id": "s31",
+          "type": "end",
+          "text": "Release complete at 100% with post-release learnings captured"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s25",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s26",
+          "to": "s30",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "parallel",
+          "label": "Build & SBOM"
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "type": "parallel",
+          "label": "Security & Privacy"
+        },
+        {
+          "from": "s3",
+          "to": "s6",
+          "type": "parallel",
+          "label": "Telemetry & Perf"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "type": "branch",
+          "label": "Fail (fix & retry)"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "parallel",
+          "label": "Apple iOS / macOS"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Google Play Android"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Web / Desktop"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "Yes - submit"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "branch",
+          "label": "No - fix regression"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "branch",
+          "label": "Approved"
+        },
+        {
+          "from": "s21",
+          "to": "s23",
+          "type": "branch",
+          "label": "Rejected"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "branch",
+          "label": "Healthy - advance to 100%"
+        },
+        {
+          "from": "s26",
+          "to": "s28",
+          "type": "branch",
+          "label": "Degraded - halt & hotfix"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s20",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s24",
+          "to": "s15",
+          "type": "loop"
+        },
+        {
+          "from": "s29",
+          "to": "s3",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Running a Successful Marketing Campaign",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "New product launch, major release, or growth campaign initiated",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Define target ICP, competitive alternatives, unique value, and single primary conversion goal (https://review.firstround.com/Positioning-Your-Startup-is-Vital-Heres-How-to-Do-It-Right/)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Draft positioning doc & messaging hierarchy: 1-line hook, 3 proof pillars, and objection map (https://review.firstround.com/positioning-playbook-for-ai-products/)"
+        },
+        {
+          "id": "s4",
+          "type": "decision",
+          "text": "Do >=5 target ICP interviews validate the hook and value claim without confusion?",
+          "branches": [
+            "Validated",
+            "Unclear - sharpen copy"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "parent": "s4",
+          "branch": 0,
+          "text": "Lock canonical messaging brief and channel-specific copy variants"
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "parent": "s4",
+          "branch": 1,
+          "text": "Rewrite value proposition using exact customer language and re-test with 3-5 prospects"
+        },
+        {
+          "id": "s7",
+          "type": "goto",
+          "parent": "s4",
+          "branch": 1,
+          "text": "Go back to messaging hierarchy (up to 3 rounds)",
+          "goto": "s3"
+        },
+        {
+          "id": "s8",
+          "type": "parallel",
+          "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel",
+          "branches": [
+            "Attribution & Funnel",
+            "Landing Page & Proof",
+            "Email & Creator Kit"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "parent": "s8",
+          "branch": 0,
+          "text": "Standardize UTM taxonomy (source/medium/campaign/content) and instrument PostHog funnel + activation events (https://ga-dev-tools.google/campaign-url-builder/ | https://posthog.com/docs/data/utm-segmentation)"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "parent": "s8",
+          "branch": 1,
+          "text": "Ship conversion landing page with interactive demo, social proof, and Core Web Vitals green (LCP <2.5s) (https://web.dev/articles/vitals)"
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "parent": "s8",
+          "branch": 2,
+          "text": "Verify SPF/DKIM/DMARC email auth, warm sending domain, and assemble press/creator media kit (https://dmarc.org/overview/ | https://www.cloudflare.com/learning/dns/dns-records/dns-spf-record/)"
+        },
+        {
+          "id": "s12",
+          "type": "decision",
+          "text": "Do end-to-end test clicks record clean UTMs, funnel events, and inbox delivery?",
+          "branches": [
+            "Verified",
+            "Broken tracking or deliverability"
+          ]
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "parent": "s12",
+          "branch": 0,
+          "text": "Freeze campaign URLs, OG meta tags, and launch-day runbook with owner roster"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "parent": "s12",
+          "branch": 1,
+          "text": "Debug dropped UTMs, redirect stripping, or DNS auth failures (https://posthog.com/docs/web-analytics/campaign-attribution-troubleshooting)"
+        },
+        {
+          "id": "s15",
+          "type": "goto",
+          "parent": "s12",
+          "branch": 1,
+          "text": "Go back to infrastructure build and re-verify (up to 3 rounds)",
+          "goto": "s8"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Seed pre-launch waitlist, beta champions, and partner/creator embargoes 7 days ahead (https://review.firstround.com/how-to-launch-your-startup-out-of-stealth/)"
+        },
+        {
+          "id": "s17",
+          "type": "parallel",
+          "text": "Execute sequenced launch-day wave across owned, community, and social channels",
+          "branches": [
+            "Owned (Email & Blog)",
+            "Communities (HN & PH)",
+            "Social & Partners"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "parent": "s17",
+          "branch": 0,
+          "text": "Publish launch post, send segmented waitlist/newsletter emails, and activate in-app banner"
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "parent": "s17",
+          "branch": 1,
+          "text": "Post Show HN (substantive maker comment, no hype) and Product Hunt launch (https://news.ycombinator.com/showhn.html | https://www.producthunt.com/p/producthunt/the-new-product-hunt-launch-guide-is-live)"
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "parent": "s17",
+          "branch": 2,
+          "text": "Publish native short-video/thread demos, partner cross-posts, and small capped paid tests (https://posthog.com/tutorials/performance-marketing)"
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Run live launch-day triage: reply to every technical comment within 15m, fix onboarding bugs, and log objections"
+        },
+        {
+          "id": "s22",
+          "type": "wait",
+          "text": "Wait 48 hours to accumulate initial traffic, signup, and activation cohort signal",
+          "wait": {
+            "amount": 48,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "s23",
+          "type": "decision",
+          "text": "48h Gate: Are landing conversion and Day-1 activation above baseline targets?",
+          "branches": [
+            "On target - continue",
+            "Below target - diagnose"
+          ]
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "parent": "s23",
+          "branch": 0,
+          "text": "Double down on top-converting channel/creative and publish follow-up customer proof (https://posthog.com/docs/web-analytics/marketing-analytics)"
+        },
+        {
+          "id": "s25",
+          "type": "step",
+          "parent": "s23",
+          "branch": 1,
+          "text": "Pause underperforming spend, inspect drop-off step (hero vs signup vs activation), and ship rapid landing/onboarding fix (https://posthog.com/product-engineers/activation-metrics)"
+        },
+        {
+          "id": "s26",
+          "type": "goto",
+          "parent": "s23",
+          "branch": 1,
+          "text": "Go back to 48h measurement window after landing/copy fix (up to 2 rounds)",
+          "goto": "s22"
+        },
+        {
+          "id": "s27",
+          "type": "wait",
+          "text": "Wait 7 days to evaluate cohort retention, CAC payback, and channel quality",
+          "wait": {
+            "amount": 7,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "s28",
+          "type": "decision",
+          "text": "7d/30d Gate: Does channel cohort meet retention & unit-economics bar (D7/D30 retention, CAC)?",
+          "branches": [
+            "Scale winners",
+            "Iterate messaging/channel",
+            "Kill channel"
+          ]
+        },
+        {
+          "id": "s29",
+          "type": "step",
+          "parent": "s28",
+          "branch": 0,
+          "text": "Increase budget/cadence on winning channels and build programmatic/SEO evergreen pages (https://posthog.com/docs/new-to-posthog/retention | https://www.ycombinator.com/library/KT-consumer-startup-metrics)"
+        },
+        {
+          "id": "s30",
+          "type": "goto",
+          "parent": "s28",
+          "branch": 1,
+          "text": "Go back to positioning & messaging for next campaign sprint (up to 2 rounds)",
+          "goto": "s3"
+        },
+        {
+          "id": "s31",
+          "type": "step",
+          "parent": "s28",
+          "branch": 2,
+          "text": "Sunset negative-ROI channel, archive creative learnings, and reallocate budget to organic/evergreen"
+        },
+        {
+          "id": "s32",
+          "type": "step",
+          "text": "Capture compounding assets: turn top questions into docs/FAQ, publish post-mortem, and feed objections back to product"
+        },
+        {
+          "id": "s33",
+          "type": "end",
+          "text": "Campaign closed with winning evergreen loops active"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s27",
+          "type": "next"
+        },
+        {
+          "from": "s27",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s32",
+          "type": "next"
+        },
+        {
+          "from": "s32",
+          "to": "s33",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "branch",
+          "label": "Validated"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "branch",
+          "label": "Unclear - sharpen copy"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "parallel",
+          "label": "Attribution & Funnel"
+        },
+        {
+          "from": "s8",
+          "to": "s10",
+          "type": "parallel",
+          "label": "Landing Page & Proof"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "parallel",
+          "label": "Email & Creator Kit"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "branch",
+          "label": "Verified"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "branch",
+          "label": "Broken tracking or deliverability"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "parallel",
+          "label": "Owned (Email & Blog)"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "parallel",
+          "label": "Communities (HN & PH)"
+        },
+        {
+          "from": "s17",
+          "to": "s20",
+          "type": "parallel",
+          "label": "Social & Partners"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "branch",
+          "label": "On target - continue"
+        },
+        {
+          "from": "s23",
+          "to": "s25",
+          "type": "branch",
+          "label": "Below target - diagnose"
+        },
+        {
+          "from": "s25",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "branch",
+          "label": "Scale winners"
+        },
+        {
+          "from": "s28",
+          "to": "s30",
+          "type": "branch",
+          "label": "Iterate messaging/channel"
+        },
+        {
+          "from": "s28",
+          "to": "s31",
+          "type": "branch",
+          "label": "Kill channel"
+        },
+        {
+          "from": "s7",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s15",
+          "to": "s8",
+          "type": "loop"
+        },
+        {
+          "from": "s26",
+          "to": "s22",
+          "type": "loop"
+        },
+        {
+          "from": "s30",
+          "to": "s3",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Adapting an App Between Different Surfaces",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Expansion to a new client surface requested (Web, iOS, Android, Desktop, CLI, or Extension)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Audit Jobs-to-be-Done per surface: classify flows as Core-Parity, Surface-Native, or Deliberately-Omitted (avoid blind 1:1 port)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Define architecture boundary: extract platform-agnostic domain logic, schema, and sync engine into shared core; keep UI shell native"
+        },
+        {
+          "id": "s4",
+          "type": "decision",
+          "text": "Are domain contracts, API versioning, and offline conflict rules cleanly separated from UI?",
+          "branches": [
+            "Clean separation",
+            "Coupled - refactor core"
+          ]
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "parent": "s4",
+          "branch": 0,
+          "text": "Freeze shared state schema, typed API/SDK contracts, and golden cross-surface test fixtures"
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "parent": "s4",
+          "branch": 1,
+          "text": "Extract business rules, validation, and local cache adapters out of view components into shared package"
+        },
+        {
+          "id": "s7",
+          "type": "goto",
+          "parent": "s4",
+          "branch": 1,
+          "text": "Go back to architecture boundary check (up to 3 rounds)",
+          "goto": "s3"
+        },
+        {
+          "id": "s8",
+          "type": "parallel",
+          "text": "Adapt layout, navigation, and input ergonomics per target surface in parallel",
+          "branches": [
+            "Layout & Navigation",
+            "Input Modalities",
+            "Design System Tokens"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "parent": "s8",
+          "branch": 0,
+          "text": "Map responsive breakpoints & canonical layouts: bottom tabs (mobile), nav rail (tablet), split/multi-window (desktop) (https://m3.material.io/foundations/layout/canonical-layouts | https://developer.apple.com/design/human-interface-guidelines/windows)"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "parent": "s8",
+          "branch": 1,
+          "text": "Implement native inputs: >=44pt touch targets & swipe gestures on mobile; hover, right-click, and full keyboard shortcuts on desktop (https://developer.apple.com/design/human-interface-guidelines/inputs | https://developer.apple.com/design/human-interface-guidelines/keyboards)"
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "parent": "s8",
+          "branch": 2,
+          "text": "Align semantic tokens (spacing, typography, dark/light, dynamic type) with Apple HIG & Material 3 (https://developer.apple.com/design/human-interface-guidelines/layout | https://m3.material.io/foundations/layout/applying-layout)"
+        },
+        {
+          "id": "s12",
+          "type": "parallel",
+          "text": "Wire native platform capabilities, deep linking, and offline resilience in parallel",
+          "branches": [
+            "Deep & Universal Links",
+            "Offline & Sync",
+            "Notifications & Share"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "parent": "s12",
+          "branch": 0,
+          "text": "Configure Apple Universal Links (AASA), Android App Links (assetlinks.json), and canonical web fallback URLs (https://developer.apple.com/ios/universal-links/ | https://developer.android.com/training/app-links/about)"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "parent": "s12",
+          "branch": 1,
+          "text": "Implement local-first queue, Service Worker caching (PWA), background sync, and graceful degraded states (https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)"
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "parent": "s12",
+          "branch": 2,
+          "text": "Wire progressive permission prompts, Push API/APNs/FCM, Web App Manifest, and native Share Sheets (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps | https://developer.mozilla.org/en-US/docs/Web/API/Push_API)"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Run accessibility & inclusion parity audit: WCAG 2.2 AA contrast, focus order, VoiceOver/TalkBack, reduced motion, and 200% text scaling (https://www.w3.org/TR/WCAG22/ | https://developer.apple.com/design/human-interface-guidelines/accessibility)"
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Does every core user journey pass WCAG 2.2 AA and native screen-reader/keyboard navigation?",
+          "branches": [
+            "Passes parity",
+            "Accessibility gaps found"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "parent": "s17",
+          "branch": 0,
+          "text": "Lock accessibility regression tests into CI across all target surfaces"
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "parent": "s17",
+          "branch": 1,
+          "text": "Fix missing ARIA/accessibility labels, focus traps, touch-target sizes, or gesture-only actions (https://developer.apple.com/design/human-interface-guidelines/gestures)"
+        },
+        {
+          "id": "s20",
+          "type": "goto",
+          "parent": "s17",
+          "branch": 1,
+          "text": "Go back to accessibility parity audit (up to 3 rounds)",
+          "goto": "s16"
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Execute cross-surface QA matrix: real devices, viewports, offline->online sync, deep-link handoffs, and state continuity across surfaces (https://developer.apple.com/documentation/technotes/tn3155-debugging-universal-links)"
+        },
+        {
+          "id": "s22",
+          "type": "decision",
+          "text": "Does cross-surface state stay consistent with zero link breakage or layout overflow?",
+          "branches": [
+            "Consistent",
+            "Sync or link regressions"
+          ]
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "parent": "s22",
+          "branch": 0,
+          "text": "Sign off surface readiness with compatibility matrix (min OS, browser, API schema version)"
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "parent": "s22",
+          "branch": 1,
+          "text": "Resolve AASA/assetlinks caching, schema skew, or responsive layout defects (https://m3.material.io/components/navigation-rail/guidelines)"
+        },
+        {
+          "id": "s25",
+          "type": "goto",
+          "parent": "s22",
+          "branch": 1,
+          "text": "Go back to cross-surface QA matrix (up to 3 rounds)",
+          "goto": "s21"
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "Coordinate multi-surface release: deploy backward-compatible backend first, then store binaries, then feature-flag activation across surfaces"
+        },
+        {
+          "id": "s27",
+          "type": "wait",
+          "text": "Wait 48 hours to compare per-surface crash rates, task completion, and handoff funnels",
+          "wait": {
+            "amount": 48,
+            "unit": "hours"
+          }
+        },
+        {
+          "id": "s28",
+          "type": "decision",
+          "text": "Are per-surface engagement, performance, and sync error rates within target bounds?",
+          "branches": [
+            "Healthy across surfaces",
+            "Surface-specific anomaly"
+          ]
+        },
+        {
+          "id": "s29",
+          "type": "step",
+          "parent": "s28",
+          "branch": 0,
+          "text": "Graduate new surface to GA and add it to the shared CI/CD and design-system governance cadence"
+        },
+        {
+          "id": "s30",
+          "type": "step",
+          "parent": "s28",
+          "branch": 1,
+          "text": "Gate degraded surface feature via remote flag, patch surface-specific bug, and re-verify handoffs"
+        },
+        {
+          "id": "s31",
+          "type": "goto",
+          "parent": "s28",
+          "branch": 1,
+          "text": "Go back to cross-surface QA matrix for targeted fix (up to 2 rounds)",
+          "goto": "s21"
+        },
+        {
+          "id": "s32",
+          "type": "end",
+          "text": "Multi-surface adaptation live with unified core and native UX parity"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "next"
+        },
+        {
+          "from": "s27",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s32",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "branch",
+          "label": "Clean separation"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "branch",
+          "label": "Coupled - refactor core"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "parallel",
+          "label": "Layout & Navigation"
+        },
+        {
+          "from": "s8",
+          "to": "s10",
+          "type": "parallel",
+          "label": "Input Modalities"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "parallel",
+          "label": "Design System Tokens"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Deep & Universal Links"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Offline & Sync"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "parallel",
+          "label": "Notifications & Share"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "Passes parity"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "branch",
+          "label": "Accessibility gaps found"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "branch",
+          "label": "Consistent"
+        },
+        {
+          "from": "s22",
+          "to": "s24",
+          "type": "branch",
+          "label": "Sync or link regressions"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "branch",
+          "label": "Healthy across surfaces"
+        },
+        {
+          "from": "s28",
+          "to": "s30",
+          "type": "branch",
+          "label": "Surface-specific anomaly"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s20",
+          "to": "s16",
+          "type": "loop"
+        },
+        {
+          "from": "s25",
+          "to": "s21",
+          "type": "loop"
+        },
+        {
+          "from": "s31",
+          "to": "s21",
+          "type": "loop"
+        }
+      ]
+    }
+  ]
+}

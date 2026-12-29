@@ -1,0 +1,2290 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "How to Supabase (Local Dev to Production)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "New application backend or schema milestone initiated on Supabase with local Docker engine running (https://supabase.com/docs/guides/local-development/overview)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Install Supabase CLI, run `supabase init` in repo root, and start local Postgres, Auth, Storage, and Studio via `supabase start` (https://supabase.com/docs/guides/local-development/cli/getting-started)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Author declarative schema changes and generate a timestamped SQL migration with `supabase db diff -f <name>` or `supabase migration new` (https://supabase.com/docs/guides/deployment/database-migrations)"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Write deterministic `supabase/seed.sql` test fixtures and run `supabase db reset` to verify clean replay from migration 0001 (https://supabase.com/docs/guides/local-development/overview)"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Enable `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` on every public schema table and write explicit SELECT, INSERT, UPDATE, and DELETE policies using `auth.uid()` and JWT claims (https://supabase.com/docs/guides/database/postgres/row-level-security)"
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Write pgTAP test suites verifying allowed and denied rows for `anon`, `authenticated`, and cross-tenant users, then execute `supabase test db` (https://supabase.com/docs/guides/database/postgres/testing-row-level-security)"
+        },
+        {
+          "id": "s7",
+          "type": "decision",
+          "text": "Do all `supabase db reset` migrations and pgTAP RLS isolation tests pass with zero cross-tenant leaks?",
+          "branches": [
+            "Pass",
+            "Fail (fix & retry)"
+          ]
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Commit verified SQL migrations, RLS policies, and pgTAP tests to Git and generate TypeScript DB types via `supabase gen types`",
+          "parent": "s7",
+          "branch": 0
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Inspect failing SQL assertions or missing RLS predicates, patch the migration or policy, and add a regression test",
+          "parent": "s7",
+          "branch": 1
+        },
+        {
+          "id": "s10",
+          "type": "goto",
+          "text": "Go back to `supabase db reset` and RLS testing (up to 3 rounds before redesigning schema)",
+          "parent": "s7",
+          "branch": 1,
+          "goto": "s4"
+        },
+        {
+          "id": "s11",
+          "type": "parallel",
+          "text": "Configure Auth, Storage policies, and Edge Functions in parallel",
+          "branches": [
+            "Auth & JWT",
+            "Storage Buckets",
+            "Edge Functions"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Configure OAuth providers, strict Site URL and Redirect URL allowlists, asymmetric JWT signing keys, and custom email templates (https://supabase.com/docs/guides/auth/redirect-urls | https://supabase.com/docs/guides/auth/signing-keys | https://supabase.com/docs/guides/local-development/customizing-email-templates)",
+          "parent": "s11",
+          "branch": 0
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Create private/public Storage buckets with file-size and MIME restrictions, and write `storage.objects` RLS policies scoped to `auth.uid()` prefixes (https://supabase.com/docs/guides/storage/security/access-control)",
+          "parent": "s11",
+          "branch": 1
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Scaffold Deno Edge Functions (`supabase functions new`), test locally with `supabase functions serve`, and bind runtime secrets via `supabase secrets set` (https://supabase.com/docs/guides/functions/development-environment | https://supabase.com/docs/guides/functions/secrets)",
+          "parent": "s11",
+          "branch": 2
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Open a pull request to spin up a Supabase Preview Branch (or push to a dedicated staging project via `supabase link && supabase db push`) and run end-to-end integration tests (https://supabase.com/docs/guides/deployment/branching)"
+        },
+        {
+          "id": "s16",
+          "type": "decision",
+          "text": "Do Auth callbacks, Storage signed URLs, Edge Functions, and staging migrations pass all integration checks?",
+          "branches": [
+            "Pass",
+            "Fail (patch & retest)"
+          ]
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Complete the Going Into Prod checklist: enable SSL enforcement, verify connection pooler (Supavisor), review Security Advisor, and confirm spend caps (https://supabase.com/docs/guides/deployment/going-into-prod)",
+          "parent": "s16",
+          "branch": 0
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Fix broken redirect URLs, missing secrets, CORS headers, or failing Edge Function logic on the feature branch",
+          "parent": "s16",
+          "branch": 1
+        },
+        {
+          "id": "s19",
+          "type": "goto",
+          "text": "Go back to staging verification (up to 3 rounds before halting release)",
+          "parent": "s16",
+          "branch": 1,
+          "goto": "s15"
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Confirm Point-in-Time Recovery (PITR) or a fresh logical backup snapshot is active before touching the production database (https://supabase.com/docs/guides/platform/backups | https://supabase.com/docs/guides/platform/manage-your-usage/point-in-time-recovery)"
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Promote via CI/CD pipeline: run `supabase db push` against production, deploy Edge Functions (`supabase functions deploy`), and verify live health probes (https://supabase.com/docs/guides/deployment/database-migrations)"
+        },
+        {
+          "id": "s22",
+          "type": "decision",
+          "text": "Are production error rates, slow-query latency, and auth/storage checks nominal after deployment?",
+          "branches": [
+            "Healthy",
+            "Degraded (rollback)"
+          ]
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "text": "Tag the production release in Git, record migration version IDs, and monitor Postgres CPU, disk IO, and auth logs for 24 hours",
+          "parent": "s22",
+          "branch": 0
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Pause writes if schema corrupted, apply a forward-fix revert migration or restore via PITR / backup snapshot, and redeploy prior Edge Function commit (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)",
+          "parent": "s22",
+          "branch": 1
+        },
+        {
+          "id": "s25",
+          "type": "goto",
+          "text": "Go back to staging verification with the fix (up to 2 attempts before incident freeze)",
+          "parent": "s22",
+          "branch": 1,
+          "goto": "s15"
+        },
+        {
+          "id": "s26",
+          "type": "end",
+          "text": "Supabase backend deployed, RLS-verified, backed up with PITR, and monitored in production"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "type": "branch",
+          "label": "Fail (fix & retry)"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "parallel",
+          "label": "Auth & JWT"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Storage Buckets"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Edge Functions"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "s16",
+          "to": "s18",
+          "type": "branch",
+          "label": "Fail (patch & retest)"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "branch",
+          "label": "Healthy"
+        },
+        {
+          "from": "s22",
+          "to": "s24",
+          "type": "branch",
+          "label": "Degraded (rollback)"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s4",
+          "type": "loop"
+        },
+        {
+          "from": "s19",
+          "to": "s15",
+          "type": "loop"
+        },
+        {
+          "from": "s25",
+          "to": "s15",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "How to Notion (Workspace, Databases, API & Hygiene)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "New Notion workspace or team knowledge system initiated (or quarterly architecture overhaul scheduled) (https://www.notion.com/help/workspace-settings)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Configure workspace-level security: restrict public page publishing, guest invites, and workspace export permissions to admins (https://www.notion.com/help/workspace-settings)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Partition the workspace into Teamspaces (Default, Open, Closed, Private) mapped to departments or workstreams and assign Teamspace Owners (https://www.notion.com/help/manage-teamspaces)"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Set explicit page-level and database-level sharing groups (Can edit content vs Can edit structure), and restrict external guests to specific pages only (https://www.notion.com/help/sharing-and-permissions | https://www.notion.com/help/database-property-access)"
+        },
+        {
+          "id": "s5",
+          "type": "decision",
+          "text": "Does a permission audit with a test member and test guest confirm zero unintended access to private teamspaces or sensitive properties?",
+          "branches": [
+            "Verified",
+            "Leak found (tighten)"
+          ]
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Document the Teamspace & Role matrix on a locked Workspace Governance hub page",
+          "parent": "s5",
+          "branch": 0
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Revoke overly broad Everyone/Member inheritance, tighten database property access rules, and remove stale guest invites",
+          "parent": "s5",
+          "branch": 1
+        },
+        {
+          "id": "s8",
+          "type": "goto",
+          "text": "Go back to sharing and permission verification (up to 3 rounds before locking workspace)",
+          "parent": "s5",
+          "branch": 1,
+          "goto": "s4"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Create canonical source-of-truth databases inside a dedicated locked Data Hub page (e.g., Projects, Tasks, People, Documents) with strict property naming conventions (https://www.notion.com/help/views-filters-and-sorts)"
+        },
+        {
+          "id": "s10",
+          "type": "parallel",
+          "text": "Build relational schema, computed logic, and reusable templates in parallel",
+          "branches": [
+            "Relations & Rollups",
+            "Formulas",
+            "Database Templates"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Link core databases with two-way Relation properties and add Rollups to aggregate completion rates, owners, and due dates without duplicating data (https://www.notion.com/help/guides/using-relation-and-rollup-properties)",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Write Formula 2.0 properties for SLA status badges, overdue flags, and cross-relation summaries using `map()`, `filter()`, and `let()` (https://www.notion.com/help/formulas)",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Create default Database Templates with pre-structured page bodies, checklists, and self-referencing filtered linked views (https://www.notion.com/help/guides/using-database-templates)",
+          "parent": "s10",
+          "branch": 2
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Build role-based operational dashboards using Linked Views of source databases with saved filters (`Me`, `Active`, `Blocked`), groupings, and locked views (https://www.notion.com/help/views-filters-and-sorts)"
+        },
+        {
+          "id": "s15",
+          "type": "parallel",
+          "text": "Wire native database automations alongside Notion API integrations and webhooks",
+          "branches": [
+            "Native Automations",
+            "Internal Integration",
+            "Webhooks"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Configure native Notion Database Automations and Buttons for status transitions, auto-stamping timestamps, and Slack notifications (https://www.notion.com/help/guides/create-streamlined-project-management-workflow-using-database-automations)",
+          "parent": "s15",
+          "branch": 0
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and explicitly share target databases via Connections (https://developers.notion.com/docs/create-a-notion-integration | https://developers.notion.com/guides/get-started/internal-integrations | https://developers.notion.com/docs/authorization)",
+          "parent": "s15",
+          "branch": 1
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 `X-Notion-Signature` header on every delivery, and enqueue idempotent workers for 3 req/s API rate limits (https://developers.notion.com/reference/webhooks | https://developers.notion.com/reference/webhooks-events-delivery)",
+          "parent": "s15",
+          "branch": 2
+        },
+        {
+          "id": "s19",
+          "type": "decision",
+          "text": "Do API integration calls, webhook signature verifications, and native automations execute cleanly with zero 401/403/429 errors?",
+          "branches": [
+            "Pass",
+            "Fail (debug & retry)"
+          ]
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Record integration token rotation dates and webhook endpoint health alerts in the Governance hub",
+          "parent": "s19",
+          "branch": 0
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Confirm the target database has the Integration added under Connections, add exponential backoff on HTTP 429, and re-verify webhook signing secret",
+          "parent": "s19",
+          "branch": 1
+        },
+        {
+          "id": "s22",
+          "type": "goto",
+          "text": "Go back to integration and webhook verification (up to 3 rounds before disabling failing automation)",
+          "parent": "s19",
+          "branch": 1,
+          "goto": "s15"
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "text": "Run a scheduled workspace export (Markdown & CSV with subpages + files) or automated API JSON backup to off-platform encrypted storage (S3/Drive/Git) (https://www.notion.com/help/back-up-your-data)"
+        },
+        {
+          "id": "s24",
+          "type": "decision",
+          "text": "Is the monthly hygiene review complete (orphaned pages archived, stale relations pruned, backup archive verified)?",
+          "branches": [
+            "Clean & backed up",
+            "Clutter or broken export"
+          ]
+        },
+        {
+          "id": "s25",
+          "type": "step",
+          "text": "Log the verified backup checksum and date, and schedule the next 30-day workspace hygiene pass",
+          "parent": "s24",
+          "branch": 0
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "Move stale drafts to an Archive database, delete duplicate views, and re-run the workspace export until the archive unpacks cleanly",
+          "parent": "s24",
+          "branch": 1
+        },
+        {
+          "id": "s27",
+          "type": "goto",
+          "text": "Go back to backup and hygiene verification (up to 2 rounds before escalating to workspace admin)",
+          "parent": "s24",
+          "branch": 1,
+          "goto": "s23"
+        },
+        {
+          "id": "s28",
+          "type": "end",
+          "text": "Notion workspace structured, permission-locked, automated via API/webhooks, and continuously backed up"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "branch",
+          "label": "Verified"
+        },
+        {
+          "from": "s5",
+          "to": "s7",
+          "type": "branch",
+          "label": "Leak found (tighten)"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "parallel",
+          "label": "Relations & Rollups"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "parallel",
+          "label": "Formulas"
+        },
+        {
+          "from": "s10",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Database Templates"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "parallel",
+          "label": "Native Automations"
+        },
+        {
+          "from": "s15",
+          "to": "s17",
+          "type": "parallel",
+          "label": "Internal Integration"
+        },
+        {
+          "from": "s15",
+          "to": "s18",
+          "type": "parallel",
+          "label": "Webhooks"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "s19",
+          "to": "s21",
+          "type": "branch",
+          "label": "Fail (debug & retry)"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "branch",
+          "label": "Clean & backed up"
+        },
+        {
+          "from": "s24",
+          "to": "s26",
+          "type": "branch",
+          "label": "Clutter or broken export"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s4",
+          "type": "loop"
+        },
+        {
+          "from": "s22",
+          "to": "s15",
+          "type": "loop"
+        },
+        {
+          "from": "s27",
+          "to": "s23",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "New Google Cloud workload or environment requested (dev, staging, or production) (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Create Resource Hierarchy (Organization -> Folders by environment/team -> isolated Projects) and enable only required APIs per project (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Attach Cloud Billing account and immediately create Budget Alerts at 50%, 80%, and 100% spend routed to email and a Pub/Sub topic before provisioning compute (https://cloud.google.com/billing/docs/how-to/budgets)"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Assign least-privilege IAM roles to Google Groups (never primitive Owner/Editor roles on humans) and create dedicated per-workload Service Accounts (https://docs.cloud.google.com/docs/security/security-best-practices-catalog/recommended-iam-groups)"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Configure Workload Identity Federation (OIDC from GitHub Actions/external IdPs) and disable service account key creation via Org Policy to eliminate static JSON keys (https://docs.cloud.google.com/iam/docs/workload-identity-federation)"
+        },
+        {
+          "id": "s6",
+          "type": "decision",
+          "text": "Are billing budgets active, zero static service-account JSON keys present, and IAM bindings least-privilege?",
+          "branches": [
+            "Compliant",
+            "Gap found (remediate)"
+          ]
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Lock baseline IAM and Org Policy constraints in Infrastructure as Code (Terraform/OpenTofu)",
+          "parent": "s6",
+          "branch": 0
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Revoke over-broad IAM bindings, delete any downloaded JSON keys, and finish configuring budget alert recipients",
+          "parent": "s6",
+          "branch": 1
+        },
+        {
+          "id": "s9",
+          "type": "goto",
+          "text": "Go back to billing and IAM verification (up to 3 rounds before halting provisioning)",
+          "parent": "s6",
+          "branch": 1,
+          "goto": "s3"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "text": "Provision a custom-mode VPC with regional subnets, Private Google Access, deny-by-default ingress firewall rules, and Cloud NAT for private egress without public IPs (https://cloud.google.com/vpc/docs/vpc | https://cloud.google.com/nat/docs/overview)"
+        },
+        {
+          "id": "s11",
+          "type": "parallel",
+          "text": "Provision secrets, data stores, and compute services in parallel",
+          "branches": [
+            "Secret Manager",
+            "Cloud SQL & GCS",
+            "Cloud Run / GCE"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Store all API keys, DB credentials, and certificates in Secret Manager with per-secret IAM bindings and automatic rotation reminders (https://docs.cloud.google.com/secret-manager/docs/overview | https://docs.cloud.google.com/secret-manager/docs/best-practices)",
+          "parent": "s11",
+          "branch": 0
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Create Cloud SQL instance on private VPC IP with automated backups/PITR, and GCS buckets with Uniform Bucket-Level Access and Public Access Prevention (https://cloud.google.com/sql/docs | https://cloud.google.com/storage/docs)",
+          "parent": "s11",
+          "branch": 1
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Deploy containerized service to Cloud Run (or hardened GCE) with dedicated Service Account, Direct VPC Egress, min/max instance caps, and Secret Manager env mounts (https://docs.cloud.google.com/run/docs/securing/security | https://docs.cloud.google.com/run/docs/configuring/networking-best-practices)",
+          "parent": "s11",
+          "branch": 2
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Configure structured JSON logs to Cloud Logging, uptime checks and SLO alert policies in Cloud Monitoring, and stack-trace grouping in Error Reporting (https://cloud.google.com/products/observability | https://cloud.google.com/logging/docs | https://cloud.google.com/monitoring/docs | https://cloud.google.com/error-reporting/docs)"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Roll out new Cloud Run revision with 10% canary traffic split and inspect latency, 5xx error rates, DB connection counts, and real-time billing burn (https://docs.cloud.google.com/run/docs/tips/services-cost-optimization)"
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Are error rates, latency SLOs, API quotas, and hourly spend within defined thresholds?",
+          "branches": [
+            "Nominal (promote 100%)",
+            "Quota hit",
+            "Error or cost spike (rollback)"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Shift 100% of traffic to the verified revision and archive the deployment SHA and Terraform state snapshot",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Inspect Cloud Quotas console for exhausted regional CPU, IP, or API rate limits, throttle concurrency, and submit a targeted quota increase request (https://cloud.google.com/docs/quotas/overview)",
+          "parent": "s17",
+          "branch": 1
+        },
+        {
+          "id": "s20",
+          "type": "goto",
+          "text": "Go back to canary verification after quota adjustment (up to 3 rounds before shifting regions)",
+          "parent": "s17",
+          "branch": 1,
+          "goto": "s16"
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Immediately route 100% traffic back to the previous stable Cloud Run revision, cap max-instances or pause runaway jobs, and inspect Cloud Logging traces",
+          "parent": "s17",
+          "branch": 2
+        },
+        {
+          "id": "s22",
+          "type": "goto",
+          "text": "Go back to workload configuration after root-cause patch (up to 2 rounds before freezing deploys)",
+          "parent": "s17",
+          "branch": 2,
+          "goto": "s14"
+        },
+        {
+          "id": "s23",
+          "type": "end",
+          "text": "GCP workload live in production with least-privilege IAM, private networking, Secret Manager, and billing/SLO guardrails"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "branch",
+          "label": "Compliant"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "branch",
+          "label": "Gap found (remediate)"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "parallel",
+          "label": "Secret Manager"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Cloud SQL & GCS"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Cloud Run / GCE"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "Nominal (promote 100%)"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "branch",
+          "label": "Quota hit"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "branch",
+          "label": "Error or cost spike (rollback)"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s20",
+          "to": "s16",
+          "type": "loop"
+        },
+        {
+          "from": "s22",
+          "to": "s14",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Tax year ends (Jan 1) or quarterly estimated tax deadline approaches (Apr 15, Jun 15, Sep 15, Jan 15) (https://www.irs.gov/filing/individuals/how-to-file)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "parallel",
+          "text": "Collect all income statements, business ledgers, and deduction proofs in parallel",
+          "branches": [
+            "Wage & 1099 Forms",
+            "LLC / Schedule C Ledger",
+            "Deductions & Prior Return"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Download W-2s, 1099-NEC, 1099-K, 1099-INT/DIV/B, and Schedule K-1s; reconcile totals against bank deposits and IRS Wage & Income Transcript (https://www.irs.gov/publications/p17)",
+          "parent": "s2",
+          "branch": 0
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Reconcile business gross receipts, categorized ordinary/necessary expenses, home-office square footage, and mileage log for Schedule C (Form 1040) (https://www.irs.gov/forms-pubs/about-schedule-c-form-1040)",
+          "parent": "s2",
+          "branch": 1
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Pull prior-year AGI, 1098 mortgage/tuition statements, HSA/IRA contributions, charitable receipts, and quarterly estimated payments already made (https://www.irs.gov/taxtopics/tc305)",
+          "parent": "s2",
+          "branch": 2
+        },
+        {
+          "id": "s6",
+          "type": "decision",
+          "text": "Are all expected W-2, 1099, K-1, and expense records received and reconciled?",
+          "branches": [
+            "Complete",
+            "Missing forms (chase or extend)"
+          ]
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Determine filing status, compare Standard Deduction vs Itemized Deductions (Schedule A), and compute self-employment tax (Schedule SE) plus QBI deduction (https://www.irs.gov/publications/p17)",
+          "parent": "s6",
+          "branch": 0
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Contact issuer for missing W-2/1099 or estimate tax due and file Form 4868 by April 15 (note: extension to FILE until Oct 15, NOT an extension to PAY) (https://www.irs.gov/forms-pubs/about-form-4868 | https://www.ftb.ca.gov/file/when-to-file/extension-to-file.html)",
+          "parent": "s6",
+          "branch": 1
+        },
+        {
+          "id": "s9",
+          "type": "goto",
+          "text": "Go back to document gathering once missing forms arrive (up to 3 rounds before Oct 15 deadline)",
+          "parent": "s6",
+          "branch": 1,
+          "goto": "s2"
+        },
+        {
+          "id": "s10",
+          "type": "decision",
+          "text": "Which filing channel fits your income level and return complexity?",
+          "branches": [
+            "IRS Free File / Fillable Forms",
+            "Commercial Tax Software",
+            "CPA / Enrolled Agent"
+          ]
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Check AGI eligibility for IRS Free File guided software or use Free File Fillable Forms for self-prepared federal returns (https://www.irs.gov/Freefile | https://www.irs.gov/filing/free-file-most-commonly-filed-federal-forms-are-available)",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Import 1099s and Schedule C categories into vetted tax software supporting both Federal Form 1040 and State returns (e.g., CA Form 540 + LLC Form 568) (https://www.ftb.ca.gov/file/personal/index.html | https://www.ftb.ca.gov/forms/2025/2025-568-booklet.html)",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Deliver reconciled P&L, balance sheet, 1099s, and prior returns to a licensed CPA or Enrolled Agent via encrypted portal and review draft return before signing Form 8879",
+          "parent": "s10",
+          "branch": 2
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Verify SSNs/EIN, bank routing/account numbers, IRS IP PIN (if enrolled), Schedule C totals, and state LLC annual $800 franchise tax (CA Form 3522/568) before e-filing (https://www.ftb.ca.gov/file/when-to-file/due-dates-business.html)"
+        },
+        {
+          "id": "s15",
+          "type": "parallel",
+          "text": "Submit Federal and State returns and settle balances or set up quarterly estimated payments in parallel",
+          "branches": [
+            "Federal E-File & Pay",
+            "State E-File & Pay (CA FTB)",
+            "Next-Year Quarterly 1040-ES"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "E-file Federal Form 1040, save the IRS acceptance confirmation PDF, and pay any balance via IRS Direct Pay or EFTPS by the filing deadline (https://www.irs.gov/payments)",
+          "parent": "s15",
+          "branch": 0
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "E-file State return (e.g., CA Form 540 and LLC Form 568 if applicable), save acceptance confirmation, and pay via state Web Pay (https://www.ftb.ca.gov/file/personal/index.html)",
+          "parent": "s15",
+          "branch": 1
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Calculate safe-harbor quarterly estimated tax vouchers (Form 1040-ES + state equivalents) if expected tax owed exceeds $1,000, and calendar Apr/Jun/Sep/Jan dates (https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes)",
+          "parent": "s15",
+          "branch": 2
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Confirm e-file acceptance (not just submission), track refund via IRS Where's My Refund, and verify bank debit/credit cleared (https://www.irs.gov/refunds/about-wheres-my-refund)"
+        },
+        {
+          "id": "s20",
+          "type": "decision",
+          "text": "Did the e-file reject, an IRS/state notice arrive, or a late corrected 1099 reveal an error?",
+          "branches": [
+            "Accepted & clean",
+            "E-file rejected",
+            "Notice or error after acceptance"
+          ]
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Archive signed Federal + State PDFs, e-file receipts, and all supporting receipts in encrypted cloud + offline backup for 3 to 7 years (7 years for bad debt/worthless securities) (https://www.irs.gov/newsroom/good-recordkeeping-year-round-helps-taxpayers-avoid-tax-time-frustration)",
+          "parent": "s20",
+          "branch": 0
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Read the IRS rejection code (usually prior-year AGI mismatch or missing IP PIN), correct the field, and re-transmit e-file within the 5-day perfection window",
+          "parent": "s20",
+          "branch": 1
+        },
+        {
+          "id": "s23",
+          "type": "goto",
+          "text": "Go back to pre-submit audit and re-file (up to 3 rounds before mailing paper return via Certified Mail)",
+          "parent": "s20",
+          "branch": 1,
+          "goto": "s14"
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Read the IRS notice letter code and response deadline, gather documentation, and file Form 1040-X (Amended Return) plus corresponding state amendment if numbers changed (https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter | https://www.irs.gov/faqs/irs-procedures/amended-returns-form-1040x)",
+          "parent": "s20",
+          "branch": 2
+        },
+        {
+          "id": "s25",
+          "type": "goto",
+          "text": "Go back to tracking until IRS confirms notice resolution or Form 1040-X processing (up to 3 rounds before Taxpayer Advocate escalation)",
+          "parent": "s20",
+          "branch": 2,
+          "goto": "s19"
+        },
+        {
+          "id": "s26",
+          "type": "end",
+          "text": "US Federal and State taxes filed, settled, archived for 3–7 years, and quarterly estimated dates calendared"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "parallel",
+          "label": "Wage & 1099 Forms"
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "type": "parallel",
+          "label": "LLC / Schedule C Ledger"
+        },
+        {
+          "from": "s2",
+          "to": "s5",
+          "type": "parallel",
+          "label": "Deductions & Prior Return"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "branch",
+          "label": "Complete"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "branch",
+          "label": "Missing forms (chase or extend)"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "branch",
+          "label": "IRS Free File / Fillable Forms"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "branch",
+          "label": "Commercial Tax Software"
+        },
+        {
+          "from": "s10",
+          "to": "s13",
+          "type": "branch",
+          "label": "CPA / Enrolled Agent"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "parallel",
+          "label": "Federal E-File & Pay"
+        },
+        {
+          "from": "s15",
+          "to": "s17",
+          "type": "parallel",
+          "label": "State E-File & Pay (CA FTB)"
+        },
+        {
+          "from": "s15",
+          "to": "s18",
+          "type": "parallel",
+          "label": "Next-Year Quarterly 1040-ES"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "branch",
+          "label": "Accepted & clean"
+        },
+        {
+          "from": "s20",
+          "to": "s22",
+          "type": "branch",
+          "label": "E-file rejected"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s24",
+          "type": "branch",
+          "label": "Notice or error after acceptance"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s2",
+          "type": "loop"
+        },
+        {
+          "from": "s23",
+          "to": "s14",
+          "type": "loop"
+        },
+        {
+          "from": "s25",
+          "to": "s19",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Starting a US Business (LLC Formation to Compliance)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Decision made to launch a commercial venture in the United States requiring personal liability protection (https://www.sba.gov/business-guide/10-steps-start-your-business)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Select legal structure (Single-Member LLC, Multi-Member LLC, S-Corp election, or C-Corp) and formation state (typically home state where you physically operate to avoid double foreign-qualification fees) (https://www.sba.gov/business-guide/launch-your-business/register-your-business)"
+        },
+        {
+          "id": "s3",
+          "type": "parallel",
+          "text": "Screen business name availability across state entity registries, federal trademarks, and domains in parallel",
+          "branches": [
+            "State Entity Registry",
+            "USPTO Trademark Search",
+            "Domain & Social Handles"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Search the target Secretary of State business entity database (e.g., CA bizfile Online) to verify the exact LLC name is distinguishable and includes required designator ('LLC') (https://www.sba.gov/business-guide/launch-your-business/choose-your-business-name)",
+          "parent": "s3",
+          "branch": 0
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Run a federal trademark search on the USPTO Trademark Search database for phonetic, visual, and class-overlap conflicts before printing or branding (https://www.uspto.gov/trademarks/search/federal-trademark-searching)",
+          "parent": "s3",
+          "branch": 1
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Verify availability of matching primary domain name and core platform handles without purchasing until legal screening clears",
+          "parent": "s3",
+          "branch": 2
+        },
+        {
+          "id": "s7",
+          "type": "decision",
+          "text": "Is the candidate business name clear in the State Registry and free of conflicting USPTO trademarks?",
+          "branches": [
+            "Clear (proceed)",
+            "Conflict found (rename)"
+          ]
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Lock the chosen legal name (and register matching domain) for formation filings",
+          "parent": "s7",
+          "branch": 0
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Brainstorm 3 alternative distinctive names avoiding descriptive or conflicting marks",
+          "parent": "s7",
+          "branch": 1
+        },
+        {
+          "id": "s10",
+          "type": "goto",
+          "text": "Go back to name and trademark screening (up to 3 rounds before consulting a trademark attorney)",
+          "parent": "s7",
+          "branch": 1,
+          "goto": "s3"
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Designate a Registered Agent with a physical street address in the formation state (either yourself or a commercial registered agent to keep your home address off public records) (https://www.sba.gov/business-guide/launch-your-business/register-your-business)"
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "File Articles of Organization (e.g., Form LLC-1 via CA Secretary of State bizfile Online) and pay the state filing fee; save the stamped filed PDF (https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-california-domestic)"
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Draft and sign an Operating Agreement specifying member ownership percentages, capital contributions, voting rights, manager authority, and dissolution rules (required even for Single-Member LLCs to preserve liability veil)"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Apply directly on IRS.gov for a free Employer Identification Number (EIN) online during IRS operating hours and immediately download the CP 575 confirmation PDF (never pay third-party fee sites) (https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online | https://www.irs.gov/businesses/employer-identification-number)"
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Open a dedicated business checking account (and business credit card if needed) using your stamped Articles, EIN letter, and Operating Agreement; never commingle personal and business funds (https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account)"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Set up double-entry bookkeeping software connected to the business bank feed, establish a receipt-capture folder, and open a dedicated tax-reserve sub-account (set aside 25–30% of net profit)"
+        },
+        {
+          "id": "s17",
+          "type": "parallel",
+          "text": "Complete state initial report, local business licenses, and sales-tax permits in parallel",
+          "branches": [
+            "Statement of Information",
+            "Local License & DBA",
+            "Seller's Permit (Sales Tax)"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "File the initial Statement of Information / Initial Report (e.g., CA Form LLC-12 within 90 days of formation) with the Secretary of State (https://www.sos.ca.gov/business-programs/business-entities/statements | https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-statement-information)",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Register for city/county business tax certificate or home-occupation permit, and file a Fictitious Business Name (DBA) if operating under a brand name different from the LLC legal name (https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits)",
+          "parent": "s17",
+          "branch": 1
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Register for a state Seller's Permit (e.g., via CA CDTFA) if selling tangible goods or taxable items, and obtain general liability or E&O business insurance (https://www.cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm)",
+          "parent": "s17",
+          "branch": 2
+        },
+        {
+          "id": "s21",
+          "type": "decision",
+          "text": "Are Articles, Operating Agreement, EIN, business bank account, initial Statement of Information, and required permits all verified and archived?",
+          "branches": [
+            "Ready to operate",
+            "Item pending (resolve)"
+          ]
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Calendar recurring compliance deadlines: biennial/annual Statement of Information, state franchise tax (e.g., CA $800 LLC tax due 15th day of 4th month), quarterly 1040-ES taxes, and Registered Agent renewal (https://www.sba.gov/business-guide/manage-your-business/stay-legally-compliant | https://www.ftb.ca.gov/file/when-to-file/due-dates-business.html)",
+          "parent": "s21",
+          "branch": 0
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "text": "Follow up on pending state filing rejections, bank KYC document requests, or local permit deficiencies before invoicing customers",
+          "parent": "s21",
+          "branch": 1
+        },
+        {
+          "id": "s24",
+          "type": "goto",
+          "text": "Go back to licenses and local filings verification (up to 3 rounds before consulting a business attorney)",
+          "parent": "s21",
+          "branch": 1,
+          "goto": "s17"
+        },
+        {
+          "id": "s25",
+          "type": "end",
+          "text": "US LLC legally formed, banked separately, licensed, and locked into an annual compliance calendar"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "parallel",
+          "label": "State Entity Registry"
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "type": "parallel",
+          "label": "USPTO Trademark Search"
+        },
+        {
+          "from": "s3",
+          "to": "s6",
+          "type": "parallel",
+          "label": "Domain & Social Handles"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "branch",
+          "label": "Clear (proceed)"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "type": "branch",
+          "label": "Conflict found (rename)"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "parallel",
+          "label": "Statement of Information"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "parallel",
+          "label": "Local License & DBA"
+        },
+        {
+          "from": "s17",
+          "to": "s20",
+          "type": "parallel",
+          "label": "Seller's Permit (Sales Tax)"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "branch",
+          "label": "Ready to operate"
+        },
+        {
+          "from": "s21",
+          "to": "s23",
+          "type": "branch",
+          "label": "Item pending (resolve)"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s24",
+          "to": "s17",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Creating & Locking Down Your Legal and Digital Identity",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Identity hardening audit initiated (turning 18, major move, document loss, or post-breach lockdown) (https://www.usa.gov/request-documents)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "parallel",
+          "text": "Verify or acquire all four foundational US identity documents in parallel",
+          "branches": [
+            "Certified Birth Certificate",
+            "Social Security Card",
+            "REAL ID / State DL",
+            "US Passport + Card"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Order 2 certified raised-seal copies of your Birth Certificate from your birth state's Vital Records office (never rely on hospital keepsake certificates) (https://www.usa.gov/birth-certificate)",
+          "parent": "s2",
+          "branch": 0
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Verify you hold an original unlaminated Social Security card (or request a free replacement via SSA.gov / local SSA office); store securely at home, never in your wallet (https://www.ssa.gov/number-card/replace-card)",
+          "parent": "s2",
+          "branch": 1
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Upgrade state driver's license or state ID to REAL ID compliance (gold star) at DMV using identity proof, SSN proof, and two residency proofs (https://www.dhs.gov/real-id)",
+          "parent": "s2",
+          "branch": 2
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Apply for or renew a US Passport Book AND Passport Card (serves as a wallet-sized federal REAL ID and citizenship proof without carrying your book) and calendar renewal 9 months before expiration (https://travel.state.gov/en/passports/apply/adults.html | https://travel.state.gov/en/passports/renew-replace.html)",
+          "parent": "s2",
+          "branch": 3
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Store original vital records in a fireproof/waterproof home safe or bank safe-deposit box, and save encrypted high-DPI scans in an offline encrypted vault"
+        },
+        {
+          "id": "s8",
+          "type": "parallel",
+          "text": "Freeze all three credit bureaus, ChexSystems banking bureau, and enroll in IRS Identity Protection PIN in parallel",
+          "branches": [
+            "Equifax / Experian / TransUnion",
+            "ChexSystems Freeze",
+            "IRS IP PIN"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; temporarily thaw only when applying for credit (https://www.usa.gov/credit-freeze | https://www.equifax.com/personal/credit-report-services/credit-freeze/ | https://www.experian.com/freeze/center.html | https://www.transunion.com/credit-freeze)",
+          "parent": "s8",
+          "branch": 0
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "text": "Place a free ChexSystems Security Freeze to prevent fraudulent checking/savings account openings under your SSN (https://www.chexsystems.com/security-freeze/information)",
+          "parent": "s8",
+          "branch": 1
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Enroll in the IRS Identity Protection PIN (IP PIN) program so no federal tax return can be e-filed using your SSN without your annual 6-digit PIN (https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin)",
+          "parent": "s8",
+          "branch": 2
+        },
+        {
+          "id": "s12",
+          "type": "parallel",
+          "text": "Harden core digital identity accounts, recovery codes, and physical mail monitoring in parallel",
+          "branches": [
+            "Password Manager & Passkeys",
+            "Offline Recovery Kit",
+            "USPS Informed Delivery"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Migrate all logins into a zero-knowledge password manager with unique 20+ char passwords, enable hardware security keys / passkeys (FIDO2) on primary email, banking, and carrier accounts, and set a carrier port-out PIN (https://www.cisa.gov/secure-our-world/turn-mfa)",
+          "parent": "s12",
+          "branch": 0
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Print master password emergency sheet and 2FA recovery codes onto paper, seal in a tamper-evident envelope inside your fireproof safe, and register a backup hardware key",
+          "parent": "s12",
+          "branch": 1
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Enroll your residential address in USPS Informed Delivery to receive daily morning scans of incoming physical mail and spot missing tax/bank notices early (https://www.usps.com/manage/informed-delivery.htm)",
+          "parent": "s12",
+          "branch": 2
+        },
+        {
+          "id": "s16",
+          "type": "decision",
+          "text": "Are all 4 vital documents secured, all 4 bureau freezes + IP PIN active, and zero unauthorized accounts or lost documents detected?",
+          "branches": [
+            "Locked down & clean",
+            "Missing document or freeze gap",
+            "Suspected identity theft or lost ID"
+          ]
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Set an annual calendar reminder to pull free credit reports, rotate IRS IP PIN retrieval, and check passport/DL expiration dates",
+          "parent": "s16",
+          "branch": 0
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Submit replacement vital-record applications or complete any unconfirmed bureau freeze PIN/account verifications",
+          "parent": "s16",
+          "branch": 1
+        },
+        {
+          "id": "s19",
+          "type": "goto",
+          "text": "Go back to core vital records and lockdown audit (up to 3 rounds until all controls confirm active)",
+          "parent": "s16",
+          "branch": 1,
+          "goto": "s2"
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "File an official FTC Identity Theft Report at IdentityTheft.gov to generate a personalized recovery affidavit, place a 1-year Fraud Alert (or 7-year Extended Alert), and file a local police report (https://www.identitytheft.gov/Steps)",
+          "parent": "s16",
+          "branch": 2
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Dispute fraudulent accounts in writing with each bureau and creditor enclosing the FTC Affidavit, report lost passport via Form DS-64, and rotate all compromised credentials (https://travel.state.gov/en/passports/renew-replace.html)",
+          "parent": "s16",
+          "branch": 2
+        },
+        {
+          "id": "s22",
+          "type": "goto",
+          "text": "Go back to verification gate after disputes clear (up to 3 rounds before escalating to CFPB/State AG)",
+          "parent": "s16",
+          "branch": 2,
+          "goto": "s16"
+        },
+        {
+          "id": "s23",
+          "type": "end",
+          "text": "Legal vital records, credit/banking freezes, IRS IP PIN, and digital identity fully locked down and recoverable"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "parallel",
+          "label": "Certified Birth Certificate"
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "type": "parallel",
+          "label": "Social Security Card"
+        },
+        {
+          "from": "s2",
+          "to": "s5",
+          "type": "parallel",
+          "label": "REAL ID / State DL"
+        },
+        {
+          "from": "s2",
+          "to": "s6",
+          "type": "parallel",
+          "label": "US Passport + Card"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "parallel",
+          "label": "Equifax / Experian / TransUnion"
+        },
+        {
+          "from": "s8",
+          "to": "s10",
+          "type": "parallel",
+          "label": "ChexSystems Freeze"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "parallel",
+          "label": "IRS IP PIN"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Password Manager & Passkeys"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Offline Recovery Kit"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "parallel",
+          "label": "USPS Informed Delivery"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "branch",
+          "label": "Locked down & clean"
+        },
+        {
+          "from": "s16",
+          "to": "s18",
+          "type": "branch",
+          "label": "Missing document or freeze gap"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s20",
+          "type": "branch",
+          "label": "Suspected identity theft or lost ID"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s2",
+          "type": "loop"
+        },
+        {
+          "from": "s22",
+          "to": "s16",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "American Bureaucracy 101 (Universal Agency Playbook)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Need to obtain a permit, benefit, record, correction, refund, or ruling from a US government agency (https://www.usa.gov/agency-index)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Identify the exact level of government (Federal, State, County, or Municipal) and the specific sub-agency, statutory code section, and current official form number + revision date (https://www.usa.gov/agency-index)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Download the latest official form AND its separate official Instructions PDF directly from the `.gov` domain; note filing fee, exact payee wording, mailing address vs courier address, and statutory deadline"
+        },
+        {
+          "id": "s4",
+          "type": "parallel",
+          "text": "Assemble required identity proofs, certifications, and exact fee instrument in parallel",
+          "branches": [
+            "Certified / Notarized Proofs",
+            "Apostille (if foreign use)",
+            "Cover Letter & Checklist"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Gather required primary documents, obtain notarization where mandated (sign only in front of the notary), and verify whether photocopies or raised-seal originals are required (https://www.usa.gov/request-documents)",
+          "parent": "s4",
+          "branch": 0
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "If documents will be submitted to a foreign government, obtain state Secretary of State or US Department of State Apostille/Authentication certificate (https://travel.state.gov/en/replace-certify/authenticate-documents/apostille-certificate.html)",
+          "parent": "s4",
+          "branch": 1
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Write a concise 1-page cover letter listing form number, applicant identifiers, itemized enclosures, and requested action; scan the ENTIRE signed packet to PDF before sending",
+          "parent": "s4",
+          "branch": 2
+        },
+        {
+          "id": "s8",
+          "type": "decision",
+          "text": "Does the agency offer an authenticated online portal or require physical paper submission?",
+          "branches": [
+            "Online `.gov` Portal",
+            "Physical Paper Mail"
+          ]
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Submit via the official `.gov` portal, print-to-PDF the confirmation page with timestamp and confirmation/receipt number, and save the payment receipt",
+          "parent": "s8",
+          "branch": 0
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "text": "Send via USPS Certified Mail with Return Receipt Requested (green card or electronic RRE) so you hold legally admissible proof of postmark and agency receipt (https://faq.usps.com/s/article/Certified-Mail-The-Basics)",
+          "parent": "s8",
+          "branch": 1
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Open a dedicated Case Log (date, agency, confirmation/tracking number, statutory processing window) and log EVERY phone call: date/time, representative name + badge/ID number, summary, and reference number"
+        },
+        {
+          "id": "s12",
+          "type": "wait",
+          "text": "Wait the published processing window (or 30 calendar days if unspecified) while monitoring portal status and USPS Informed Delivery",
+          "wait": {
+            "amount": 30,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "s13",
+          "type": "decision",
+          "text": "Has the agency approved/fulfilled the request within the processing window?",
+          "branches": [
+            "Approved & fulfilled",
+            "Stalled / lost / no response",
+            "Denied or erroneous ruling"
+          ]
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Verify every name, date, and number on the issued document/ruling immediately (clerical errors are easiest to fix within 30 days) and archive the complete case folder",
+          "parent": "s13",
+          "branch": 0
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Run Escalation Rung 1–2: Call early (opening minute of agency phone hours), cite your Case Log and Certified Mail delivery date, and request a Tier-2 specialist or Supervisor callback with a ticket number",
+          "parent": "s13",
+          "branch": 1
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Run Escalation Rung 3: If unresolved after 14 days, file a formal case with the agency's independent Ombudsman or Taxpayer Advocate Service (for IRS cases) (https://www.taxpayeradvocate.irs.gov/contact-us/submit-a-request-for-assistance/ | https://www.taxpayeradvocate.irs.gov/faqs/)",
+          "parent": "s13",
+          "branch": 1
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Run Escalation Rung 4–5: Submit a Privacy Act Release to your US House Representative or Senator's Constituent Services office (or State Legislator for state agencies) and file a targeted FOIA / state Public Records Act request for your case file (https://www.house.gov/representatives/find-your-representative)",
+          "parent": "s13",
+          "branch": 1
+        },
+        {
+          "id": "s18",
+          "type": "goto",
+          "text": "Go back to tracking and logging after escalation inquiry is opened (up to 3 rounds before legal counsel)",
+          "parent": "s13",
+          "branch": 1,
+          "goto": "s11"
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Read the denial notice carefully for the exact statutory reason and strict appeal deadline (often 30 or 60 days from notice date, NOT receipt date)",
+          "parent": "s13",
+          "branch": 2
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Request your underlying administrative file via FOIA / Public Records Act if reasoning is unclear, address each cited deficiency with documentary evidence, and file the formal Administrative Appeal or Motion to Reconsider via Certified Mail before the deadline (https://www.foia.gov/how-wizard-works.html | https://www.foia.gov/agency-search.html)",
+          "parent": "s13",
+          "branch": 2
+        },
+        {
+          "id": "s21",
+          "type": "goto",
+          "text": "Go back to tracking and logging for the appeal docket (up to 2 rounds before judicial review)",
+          "parent": "s13",
+          "branch": 2,
+          "goto": "s11"
+        },
+        {
+          "id": "s22",
+          "type": "end",
+          "text": "Agency request resolved, output verified for clerical accuracy, and complete evidentiary case file archived"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "parallel",
+          "label": "Certified / Notarized Proofs"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "parallel",
+          "label": "Apostille (if foreign use)"
+        },
+        {
+          "from": "s4",
+          "to": "s7",
+          "type": "parallel",
+          "label": "Cover Letter & Checklist"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "branch",
+          "label": "Online `.gov` Portal"
+        },
+        {
+          "from": "s8",
+          "to": "s10",
+          "type": "branch",
+          "label": "Physical Paper Mail"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "branch",
+          "label": "Approved & fulfilled"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "branch",
+          "label": "Stalled / lost / no response"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s19",
+          "type": "branch",
+          "label": "Denied or erroneous ruling"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s11",
+          "type": "loop"
+        },
+        {
+          "from": "s21",
+          "to": "s11",
+          "type": "loop"
+        }
+      ]
+    }
+  ]
+}

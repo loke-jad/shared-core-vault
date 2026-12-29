@@ -67,6 +67,9 @@ export default function CoreNotePage() {
           <button className="btn" onClick={() => { window.location.href = `/api/v1/notes/${id}/flow`; }}>
             Download flow JSON
           </button>
+          <a className="btn" href={`/flow-builder?src=${encodeURIComponent(`/api/v1/notes/${id}/flow`)}`}>
+            Open in Flow Builder
+          </a>
         </div>
         {tab === "read" ? <div className="markdown" dangerouslySetInnerHTML={{ __html: note.html }} /> : <FlowView flow={flow as never} />}
       </article>

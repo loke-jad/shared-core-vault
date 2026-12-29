@@ -1,0 +1,369 @@
+{
+  "format": "flow/2",
+  "name": "How to Notion (Workspace, Databases, API & Hygiene)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "New Notion workspace or team knowledge system initiated (or quarterly architecture overhaul scheduled) (https://www.notion.com/help/workspace-settings)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Configure workspace-level security: restrict public page publishing, guest invites, and workspace export permissions to admins (https://www.notion.com/help/workspace-settings)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Partition the workspace into Teamspaces (Default, Open, Closed, Private) mapped to departments or workstreams and assign Teamspace Owners (https://www.notion.com/help/manage-teamspaces)"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Set explicit page-level and database-level sharing groups (Can edit content vs Can edit structure), and restrict external guests to specific pages only (https://www.notion.com/help/sharing-and-permissions | https://www.notion.com/help/database-property-access)"
+    },
+    {
+      "id": "s5",
+      "type": "decision",
+      "text": "Does a permission audit with a test member and test guest confirm zero unintended access to private teamspaces or sensitive properties?",
+      "branches": [
+        "Verified",
+        "Leak found (tighten)"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Document the Teamspace & Role matrix on a locked Workspace Governance hub page",
+      "parent": "s5",
+      "branch": 0
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Revoke overly broad Everyone/Member inheritance, tighten database property access rules, and remove stale guest invites",
+      "parent": "s5",
+      "branch": 1
+    },
+    {
+      "id": "s8",
+      "type": "goto",
+      "text": "Go back to sharing and permission verification (up to 3 rounds before locking workspace)",
+      "parent": "s5",
+      "branch": 1,
+      "goto": "s4"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Create canonical source-of-truth databases inside a dedicated locked Data Hub page (e.g., Projects, Tasks, People, Documents) with strict property naming conventions (https://www.notion.com/help/views-filters-and-sorts)"
+    },
+    {
+      "id": "s10",
+      "type": "parallel",
+      "text": "Build relational schema, computed logic, and reusable templates in parallel",
+      "branches": [
+        "Relations & Rollups",
+        "Formulas",
+        "Database Templates"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Link core databases with two-way Relation properties and add Rollups to aggregate completion rates, owners, and due dates without duplicating data (https://www.notion.com/help/guides/using-relation-and-rollup-properties)",
+      "parent": "s10",
+      "branch": 0
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Write Formula 2.0 properties for SLA status badges, overdue flags, and cross-relation summaries using `map()`, `filter()`, and `let()` (https://www.notion.com/help/formulas)",
+      "parent": "s10",
+      "branch": 1
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Create default Database Templates with pre-structured page bodies, checklists, and self-referencing filtered linked views (https://www.notion.com/help/guides/using-database-templates)",
+      "parent": "s10",
+      "branch": 2
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Build role-based operational dashboards using Linked Views of source databases with saved filters (`Me`, `Active`, `Blocked`), groupings, and locked views (https://www.notion.com/help/views-filters-and-sorts)"
+    },
+    {
+      "id": "s15",
+      "type": "parallel",
+      "text": "Wire native database automations alongside Notion API integrations and webhooks",
+      "branches": [
+        "Native Automations",
+        "Internal Integration",
+        "Webhooks"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Configure native Notion Database Automations and Buttons for status transitions, auto-stamping timestamps, and Slack notifications (https://www.notion.com/help/guides/create-streamlined-project-management-workflow-using-database-automations)",
+      "parent": "s15",
+      "branch": 0
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and explicitly share target databases via Connections (https://developers.notion.com/docs/create-a-notion-integration | https://developers.notion.com/guides/get-started/internal-integrations | https://developers.notion.com/docs/authorization)",
+      "parent": "s15",
+      "branch": 1
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 `X-Notion-Signature` header on every delivery, and enqueue idempotent workers for 3 req/s API rate limits (https://developers.notion.com/reference/webhooks | https://developers.notion.com/reference/webhooks-events-delivery)",
+      "parent": "s15",
+      "branch": 2
+    },
+    {
+      "id": "s19",
+      "type": "decision",
+      "text": "Do API integration calls, webhook signature verifications, and native automations execute cleanly with zero 401/403/429 errors?",
+      "branches": [
+        "Pass",
+        "Fail (debug & retry)"
+      ]
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Record integration token rotation dates and webhook endpoint health alerts in the Governance hub",
+      "parent": "s19",
+      "branch": 0
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Confirm the target database has the Integration added under Connections, add exponential backoff on HTTP 429, and re-verify webhook signing secret",
+      "parent": "s19",
+      "branch": 1
+    },
+    {
+      "id": "s22",
+      "type": "goto",
+      "text": "Go back to integration and webhook verification (up to 3 rounds before disabling failing automation)",
+      "parent": "s19",
+      "branch": 1,
+      "goto": "s15"
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Run a scheduled workspace export (Markdown & CSV with subpages + files) or automated API JSON backup to off-platform encrypted storage (S3/Drive/Git) (https://www.notion.com/help/back-up-your-data)"
+    },
+    {
+      "id": "s24",
+      "type": "decision",
+      "text": "Is the monthly hygiene review complete (orphaned pages archived, stale relations pruned, backup archive verified)?",
+      "branches": [
+        "Clean & backed up",
+        "Clutter or broken export"
+      ]
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "text": "Log the verified backup checksum and date, and schedule the next 30-day workspace hygiene pass",
+      "parent": "s24",
+      "branch": 0
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "Move stale drafts to an Archive database, delete duplicate views, and re-run the workspace export until the archive unpacks cleanly",
+      "parent": "s24",
+      "branch": 1
+    },
+    {
+      "id": "s27",
+      "type": "goto",
+      "text": "Go back to backup and hygiene verification (up to 2 rounds before escalating to workspace admin)",
+      "parent": "s24",
+      "branch": 1,
+      "goto": "s23"
+    },
+    {
+      "id": "s28",
+      "type": "end",
+      "text": "Notion workspace structured, permission-locked, automated via API/webhooks, and continuously backed up"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "branch",
+      "label": "Verified"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "branch",
+      "label": "Leak found (tighten)"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "parallel",
+      "label": "Relations & Rollups"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "parallel",
+      "label": "Formulas"
+    },
+    {
+      "from": "s10",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Database Templates"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "parallel",
+      "label": "Native Automations"
+    },
+    {
+      "from": "s15",
+      "to": "s17",
+      "type": "parallel",
+      "label": "Internal Integration"
+    },
+    {
+      "from": "s15",
+      "to": "s18",
+      "type": "parallel",
+      "label": "Webhooks"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "branch",
+      "label": "Pass"
+    },
+    {
+      "from": "s19",
+      "to": "s21",
+      "type": "branch",
+      "label": "Fail (debug & retry)"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "branch",
+      "label": "Clean & backed up"
+    },
+    {
+      "from": "s24",
+      "to": "s26",
+      "type": "branch",
+      "label": "Clutter or broken export"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s4",
+      "type": "loop"
+    },
+    {
+      "from": "s22",
+      "to": "s15",
+      "type": "loop"
+    },
+    {
+      "from": "s27",
+      "to": "s23",
+      "type": "loop"
+    }
+  ]
+}

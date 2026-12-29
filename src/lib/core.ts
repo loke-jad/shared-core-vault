@@ -87,7 +87,7 @@ export async function ensureCoreSeeded(): Promise<LoadedRelease> {
     if (!existing) await importRelease(await readDiskRelease(version));
   }
   const state = await sqlOne<{ current_version: string }>(`SELECT current_version FROM core_state WHERE id = 1`);
-  const current = state?.current_version || versions[0] || "v1";
+  const current = state?.current_version || versions[versions.length - 1] || "v1";
   if (!state) {
     await sql(`INSERT INTO core_state (id, current_version) VALUES (1, $1) ON CONFLICT (id) DO NOTHING`, [current]);
   }

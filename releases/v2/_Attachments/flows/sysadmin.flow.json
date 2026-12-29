@@ -1,0 +1,161 @@
+{
+  "format": "flow/2",
+  "name": "Manual sysadmin",
+  "start": "sysadmin_start",
+  "nodes": [
+    {
+      "id": "sysadmin_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key sysadmin"
+    },
+    {
+      "id": "sysadmin_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "sysadmin_group",
+      "type": "decision",
+      "text": "Which group best matches the symptom?",
+      "branches": [
+        "Group A: Checker reports a missing requirement; Proxy works but client scheme or addres",
+        "Group B: Schedule runs at the wrong time; A rule never matches; Verifier says output is"
+      ]
+    },
+    {
+      "id": "sysadmin_symptom_a",
+      "type": "decision",
+      "text": "Which symptom in group A matches?",
+      "parent": "sysadmin_group",
+      "branch": 0,
+      "branches": [
+        "Checker reports a missing requirement",
+        "Proxy works but client scheme or address is lost",
+        "Unit fails to start",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "sysadmin_c0",
+      "type": "step",
+      "text": "Check: Which requirement in the task has no matching directive?",
+      "parent": "sysadmin_symptom_a",
+      "branch": 0
+    },
+    {
+      "id": "sysadmin_f0",
+      "type": "step",
+      "text": "Apply: Add the missing directive in the correct block and rerun the checker (card sysadmin.method: Configuration method)",
+      "parent": "sysadmin_symptom_a",
+      "branch": 0
+    },
+    {
+      "id": "sysadmin_c1",
+      "type": "step",
+      "text": "Check: Are forwarding headers set on the proxy?",
+      "parent": "sysadmin_symptom_a",
+      "branch": 1
+    },
+    {
+      "id": "sysadmin_f1",
+      "type": "step",
+      "text": "Apply: Add the forwarding headers the backend expects (card sysadmin.web: Web servers and proxies)",
+      "parent": "sysadmin_symptom_a",
+      "branch": 1
+    },
+    {
+      "id": "sysadmin_c2",
+      "type": "step",
+      "text": "Check: Is ExecStart an absolute path and are sections named correctly?",
+      "parent": "sysadmin_symptom_a",
+      "branch": 2
+    },
+    {
+      "id": "sysadmin_f2",
+      "type": "step",
+      "text": "Apply: Fix the path or section, run systemctl daemon-reload, then check journalctl -u name (card sysadmin.services: systemd units)",
+      "parent": "sysadmin_symptom_a",
+      "branch": 2
+    },
+    {
+      "id": "sysadmin_bm25",
+      "type": "step",
+      "text": "Search all sysadmin cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "sysadmin_symptom_a",
+      "branch": 3
+    },
+    {
+      "id": "sysadmin_symptom_b",
+      "type": "decision",
+      "text": "Which symptom in group B matches?",
+      "parent": "sysadmin_group",
+      "branch": 1,
+      "branches": [
+        "Schedule runs at the wrong time",
+        "A rule never matches",
+        "Verifier says output is not valid JSON",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "sysadmin_c3",
+      "type": "step",
+      "text": "Check: Are the five cron fields in the right order?",
+      "parent": "sysadmin_symptom_b",
+      "branch": 0
+    },
+    {
+      "id": "sysadmin_f3",
+      "type": "step",
+      "text": "Apply: Rewrite the fields minute to day-of-week and test with a cron parser (card sysadmin.schedule: cron and log rotation)",
+      "parent": "sysadmin_symptom_b",
+      "branch": 0
+    },
+    {
+      "id": "sysadmin_c4",
+      "type": "step",
+      "text": "Check: Is an earlier, broader rule matching first?",
+      "parent": "sysadmin_symptom_b",
+      "branch": 1
+    },
+    {
+      "id": "sysadmin_f4",
+      "type": "step",
+      "text": "Apply: Reorder so specific rules come before general ones (card sysadmin.firewall: Firewall rules)",
+      "parent": "sysadmin_symptom_b",
+      "branch": 1
+    },
+    {
+      "id": "sysadmin_c5",
+      "type": "step",
+      "text": "Check: Are all keys and string values in double quotes, with no trailing commas?",
+      "parent": "sysadmin_symptom_b",
+      "branch": 2
+    },
+    {
+      "id": "sysadmin_f5",
+      "type": "step",
+      "text": "Apply: Emit JSON with a serializer such as jq -n or python -m json.tool (card sysadmin.logs: Log triage)",
+      "parent": "sysadmin_symptom_b",
+      "branch": 2
+    },
+    {
+      "id": "sysadmin_bm25_b",
+      "type": "step",
+      "text": "Search all sysadmin cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "sysadmin_symptom_b",
+      "branch": 3
+    },
+    {
+      "id": "sysadmin_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "sysadmin_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

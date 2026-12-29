@@ -9,6 +9,7 @@ type Vault = {
   core: { id: string; title: string; group: string; status: string }[];
   personal: { id: string; title: string }[];
   annotations: { id: string; target: string; review: string }[];
+  bundles?: { name: string; path: string }[];
 };
 
 export default function HomePage() {
@@ -53,6 +54,20 @@ export default function HomePage() {
             ))}
         </section>
       ))}
+      {vault.bundles?.length ? (
+        <section className="card stack">
+          <h2 style={{ margin: 0 }}>Flow bundles</h2>
+          <p className="muted">Multi-flow Flow Builder sets. Download one and open it in Flow Builder.</p>
+          {vault.bundles.map((bundle) => (
+            <div key={bundle.name} className="row">
+              <a href={`/api/v1/bundles/${bundle.name}`}>{bundle.name}</a>
+              <a className="btn" href={`/flow-builder?src=${encodeURIComponent(`/api/v1/bundles/${bundle.name}`)}`}>
+                Open in Flow Builder
+              </a>
+            </div>
+          ))}
+        </section>
+      ) : null}
       <section className="card stack">
         <h2 style={{ margin: 0 }}>Your overlay</h2>
         {vault.personal.length === 0 ? <p className="muted">No personal notes yet.</p> : null}
@@ -77,6 +92,8 @@ function labelFor(group: string) {
       "real-life-us": "Real-Life US",
       creative: "Creative Work",
       knowledge: "Knowledge Management",
+      "heutagogy-v2": "Heutagogy v2",
+      "pte-optimization": "PTE Optimization",
     }[group] || group
   );
 }

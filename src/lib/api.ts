@@ -30,6 +30,7 @@ import { latestReports, runHousekeeping } from "./housekeeping";
 import { exportVault } from "./export";
 import { createWebhook, deleteWebhook, dispatchWebhooks, listWebhooks } from "./webhooks";
 import { healthStatus } from "./health";
+import { consultManual } from "./manuals";
 import { listAudit } from "./audit";
 import { openApiSpec } from "./openapi";
 
@@ -82,6 +83,37 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     if (method === "GET" && route === "vault") {
       requireScope(actor, "read");
       return json(await vaultIndex(actor));
+    }
+
+    if (method === "GET" && route === "manuals/consult") {
+      requireScope(actor, "read");
+      return json(await consultManual(url.searchParams.get("domain_key") || "", url.searchParams.get("q") || ""));
+    }
+
+    if (method === "GET" && route === "bundles") {
+      requireScope(actor, "read");
+      const release = await currentRelease();
+      const items = Object.keys(release.files)
+        .filter((file) => file.startsWith("_Attachments/bundles/") && file.endsWith(".flow.json"))
+        .map((file) => ({ name: file.split("/").pop(), path: file }));
+      return json({ items });
+    }
+
+    if (method === "GET" && path[0] === "bundles" && path[1]) {
+      requireScope(actor, "read");
+      const release = await currentRelease();
+      const name = path[1];
+      if (!/^[A-Za-z0-9._-]+\.flow\.json$/.test(name)) throw new AppError(400, "invalid_request", "Invalid bundle name");
+      const file = `_Attachments/bundles/${name}`;
+      const content = release.files[file];
+      if (!content) throw new AppError(404, "not_found", "Bundle not found");
+      return new Response(content, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "content-disposition": `attachment; filename="${name}"`,
+          "cache-control": "private, no-store",
+        },
+      });
     }
 
     if (method === "GET" && path[0] === "notes" && path[1] && path[2] === "flow") {

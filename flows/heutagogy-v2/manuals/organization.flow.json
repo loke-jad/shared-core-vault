@@ -1,0 +1,103 @@
+{
+  "format": "flow/2",
+  "name": "Manual organization",
+  "start": "organization_start",
+  "nodes": [
+    {
+      "id": "organization_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key organization"
+    },
+    {
+      "id": "organization_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "organization_symptom",
+      "type": "decision",
+      "text": "Which symptom best matches the verifier error or the learner query?",
+      "branches": [
+        "Verifier reports a value out of bounds or a violated constraint",
+        "Dependency violation or cycle",
+        "Priority order mismatch",
+        "Expected JSON object",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "organization_c0",
+      "type": "step",
+      "text": "Check: Which constraint is broken and by how much?",
+      "parent": "organization_symptom",
+      "branch": 0
+    },
+    {
+      "id": "organization_f0",
+      "type": "step",
+      "text": "Apply: Adjust the allocation to satisfy that constraint, then re-check all others (card organization.method: General method)",
+      "parent": "organization_symptom",
+      "branch": 0
+    },
+    {
+      "id": "organization_c1",
+      "type": "step",
+      "text": "Check: Does any item appear before its prerequisite?",
+      "parent": "organization_symptom",
+      "branch": 1
+    },
+    {
+      "id": "organization_f1",
+      "type": "step",
+      "text": "Apply: Recompute the topological order and regroup stages (card organization.dag: Dependencies and ordering)",
+      "parent": "organization_symptom",
+      "branch": 1
+    },
+    {
+      "id": "organization_c2",
+      "type": "step",
+      "text": "Check: Which tie-break or priority rule was applied differently?",
+      "parent": "organization_symptom",
+      "branch": 2
+    },
+    {
+      "id": "organization_f2",
+      "type": "step",
+      "text": "Apply: Re-sort by the stated priority keys in order (card organization.routing: Queue and ticket routing)",
+      "parent": "organization_symptom",
+      "branch": 2
+    },
+    {
+      "id": "organization_c3",
+      "type": "step",
+      "text": "Check: Is the output wrapped in commentary or formatted as a list instead of an object?",
+      "parent": "organization_symptom",
+      "branch": 3
+    },
+    {
+      "id": "organization_f3",
+      "type": "step",
+      "text": "Apply: Output only the JSON object in the requested shape (card organization.output: Output format)",
+      "parent": "organization_symptom",
+      "branch": 3
+    },
+    {
+      "id": "organization_bm25",
+      "type": "step",
+      "text": "Search all organization cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "organization_symptom",
+      "branch": 4
+    },
+    {
+      "id": "organization_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "organization_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}
