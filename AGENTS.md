@@ -1,0 +1,66 @@
+# AGENTS.md — Shared Core Vault contract
+
+Read this before any write. The vault is plain Markdown + YAML frontmatter + wikilinks so a reader can export it and open it in Obsidian.
+
+## Layers
+
+- **Core** (`Core/`, `Home.md`, `_Attachments/flows/`): shared, versioned, read-only. Operators publish immutable releases. Playbooks start as `status: staged`.
+- **Overlay** (`Personal/`): private notes and annotations for one reader. Annotations key on the stable playbook `id` and store the note hash, so they survive core upgrades and are flagged when the note changes or disappears.
+- **Staging** (`00_Inbox` equivalent, API `/staging`, MCP staging tools): the only write zone for agents.
+
+## Frontmatter schema
+
+Every core note carries:
+
+```yaml
+id: app-release
+title: "…"
+type: note
+status: staged   # staged | published
+created: 2026-12-28
+updated: 2026-12-28
+source: app-release.flow.json
+tags: [playbook, operational]
+confidence: medium
+reviewed_by: ""
+```
+
+Personal notes use `id`, `title`, `type: note`, `status`, `tags`. Annotations use `type: annotation`, `target`, `base_hash`, `base_version`, `review`.
+
+## Write zones
+
+- Humans may create, edit, and delete their own personal notes and annotations.
+- Agents **must not** write core files, delete notes, or publish releases.
+- Agent creates and annotation proposals go to staging. A human or reviewer promotes, returns for revision, or rejects.
+- Core change proposals are staging items of kind `core_proposal`. They never mutate the published release.
+- Tokens are scoped: `read`, `write`, `write-staging`, `admin`. Default agent tokens should be `read` or `read,write-staging`. Destructive tools are not offered over MCP.
+
+## Retrieval
+
+- Search first (`search_notes` / `GET /api/v1/search`).
+- Open `_Index` / Home before browsing folders.
+- Read at most the top few hits in full.
+- Wikilinks use `[[Core/group/slug|Title]]` or `[[id]]`.
+
+## Housekeeping
+
+Agents and operators may run reports without mutating the vault:
+
+- frontmatter schema validation
+- broken wikilink and orphan detection
+- duplicate / near-duplicate detection
+- stale-note detection
+- tag normalization suggestions
+- MOC regeneration (proposal only)
+
+Reports appear in the admin Housekeeping panel.
+
+## MCP
+
+Endpoint: `POST /api/mcp`  
+Auth: `Authorization: Bearer <token>`  
+Protocol: JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`).
+
+## Audit
+
+Every write is logged. Revert a reversible overlay action with `POST /api/v1/audit/{id}/revert`.

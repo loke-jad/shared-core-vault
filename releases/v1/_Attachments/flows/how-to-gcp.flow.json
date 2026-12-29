@@ -1,0 +1,298 @@
+{
+  "format": "flow/2",
+  "name": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "New Google Cloud workload or environment requested (dev, staging, or production) (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Create Resource Hierarchy (Organization -> Folders by environment/team -> isolated Projects) and enable only required APIs per project (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Attach Cloud Billing account and immediately create Budget Alerts at 50%, 80%, and 100% spend routed to email and a Pub/Sub topic before provisioning compute (https://cloud.google.com/billing/docs/how-to/budgets)"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Assign least-privilege IAM roles to Google Groups (never primitive Owner/Editor roles on humans) and create dedicated per-workload Service Accounts (https://docs.cloud.google.com/docs/security/security-best-practices-catalog/recommended-iam-groups)"
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Configure Workload Identity Federation (OIDC from GitHub Actions/external IdPs) and disable service account key creation via Org Policy to eliminate static JSON keys (https://docs.cloud.google.com/iam/docs/workload-identity-federation)"
+    },
+    {
+      "id": "s6",
+      "type": "decision",
+      "text": "Are billing budgets active, zero static service-account JSON keys present, and IAM bindings least-privilege?",
+      "branches": [
+        "Compliant",
+        "Gap found (remediate)"
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Lock baseline IAM and Org Policy constraints in Infrastructure as Code (Terraform/OpenTofu)",
+      "parent": "s6",
+      "branch": 0
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Revoke over-broad IAM bindings, delete any downloaded JSON keys, and finish configuring budget alert recipients",
+      "parent": "s6",
+      "branch": 1
+    },
+    {
+      "id": "s9",
+      "type": "goto",
+      "text": "Go back to billing and IAM verification (up to 3 rounds before halting provisioning)",
+      "parent": "s6",
+      "branch": 1,
+      "goto": "s3"
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "text": "Provision a custom-mode VPC with regional subnets, Private Google Access, deny-by-default ingress firewall rules, and Cloud NAT for private egress without public IPs (https://cloud.google.com/vpc/docs/vpc | https://cloud.google.com/nat/docs/overview)"
+    },
+    {
+      "id": "s11",
+      "type": "parallel",
+      "text": "Provision secrets, data stores, and compute services in parallel",
+      "branches": [
+        "Secret Manager",
+        "Cloud SQL & GCS",
+        "Cloud Run / GCE"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Store all API keys, DB credentials, and certificates in Secret Manager with per-secret IAM bindings and automatic rotation reminders (https://docs.cloud.google.com/secret-manager/docs/overview | https://docs.cloud.google.com/secret-manager/docs/best-practices)",
+      "parent": "s11",
+      "branch": 0
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Create Cloud SQL instance on private VPC IP with automated backups/PITR, and GCS buckets with Uniform Bucket-Level Access and Public Access Prevention (https://cloud.google.com/sql/docs | https://cloud.google.com/storage/docs)",
+      "parent": "s11",
+      "branch": 1
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Deploy containerized service to Cloud Run (or hardened GCE) with dedicated Service Account, Direct VPC Egress, min/max instance caps, and Secret Manager env mounts (https://docs.cloud.google.com/run/docs/securing/security | https://docs.cloud.google.com/run/docs/configuring/networking-best-practices)",
+      "parent": "s11",
+      "branch": 2
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Configure structured JSON logs to Cloud Logging, uptime checks and SLO alert policies in Cloud Monitoring, and stack-trace grouping in Error Reporting (https://cloud.google.com/products/observability | https://cloud.google.com/logging/docs | https://cloud.google.com/monitoring/docs | https://cloud.google.com/error-reporting/docs)"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Roll out new Cloud Run revision with 10% canary traffic split and inspect latency, 5xx error rates, DB connection counts, and real-time billing burn (https://docs.cloud.google.com/run/docs/tips/services-cost-optimization)"
+    },
+    {
+      "id": "s17",
+      "type": "decision",
+      "text": "Are error rates, latency SLOs, API quotas, and hourly spend within defined thresholds?",
+      "branches": [
+        "Nominal (promote 100%)",
+        "Quota hit",
+        "Error or cost spike (rollback)"
+      ]
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Shift 100% of traffic to the verified revision and archive the deployment SHA and Terraform state snapshot",
+      "parent": "s17",
+      "branch": 0
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "Inspect Cloud Quotas console for exhausted regional CPU, IP, or API rate limits, throttle concurrency, and submit a targeted quota increase request (https://cloud.google.com/docs/quotas/overview)",
+      "parent": "s17",
+      "branch": 1
+    },
+    {
+      "id": "s20",
+      "type": "goto",
+      "text": "Go back to canary verification after quota adjustment (up to 3 rounds before shifting regions)",
+      "parent": "s17",
+      "branch": 1,
+      "goto": "s16"
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Immediately route 100% traffic back to the previous stable Cloud Run revision, cap max-instances or pause runaway jobs, and inspect Cloud Logging traces",
+      "parent": "s17",
+      "branch": 2
+    },
+    {
+      "id": "s22",
+      "type": "goto",
+      "text": "Go back to workload configuration after root-cause patch (up to 2 rounds before freezing deploys)",
+      "parent": "s17",
+      "branch": 2,
+      "goto": "s14"
+    },
+    {
+      "id": "s23",
+      "type": "end",
+      "text": "GCP workload live in production with least-privilege IAM, private networking, Secret Manager, and billing/SLO guardrails"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "branch",
+      "label": "Compliant"
+    },
+    {
+      "from": "s6",
+      "to": "s8",
+      "type": "branch",
+      "label": "Gap found (remediate)"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "parallel",
+      "label": "Secret Manager"
+    },
+    {
+      "from": "s11",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Cloud SQL & GCS"
+    },
+    {
+      "from": "s11",
+      "to": "s14",
+      "type": "parallel",
+      "label": "Cloud Run / GCE"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "Nominal (promote 100%)"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "branch",
+      "label": "Quota hit"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s21",
+      "type": "branch",
+      "label": "Error or cost spike (rollback)"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s20",
+      "to": "s16",
+      "type": "loop"
+    },
+    {
+      "from": "s22",
+      "to": "s14",
+      "type": "loop"
+    }
+  ]
+}

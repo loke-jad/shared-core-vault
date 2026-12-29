@@ -1,0 +1,81 @@
+# Shared Core Vault
+
+A modern web app around one shared, versioned, read-only **core** knowledge vault and a private, writable **per-user overlay**. Readers and their agents see one merged vault. Content stays plain Markdown, YAML frontmatter, and wikilinks so anyone can export an Obsidian-ready ZIP.
+
+The v1 core is the twelve how-to playbooks from the original prototype, with personal fleet references removed from the Obsidian guide. Every playbook is still marked `staged` until an operator promotes it.
+
+## Run locally
+
+```sh
+npm install
+npm test
+npm run dev
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Locally the app uses PGlite (`.pglite/`) and a simulated signed-in viewer named Dev Viewer. That viewer is invented for development; a published app uses Grok Bot sign-in.
+
+```sh
+npm run build
+npm start
+```
+
+## What you get
+
+- Browse the merged vault with rendered Markdown, wikilinks, backlinks, tags, and Flow Builder diagrams
+- Search core + your notes (keyword or hybrid ranking)
+- Create, edit, and delete personal notes; annotate core notes; flagged annotations after a core change
+- Export your vault as an Obsidian ZIP
+- Per-user settings: theme, default view, digest, hidden collections, tokens, agent permissions, webhooks, export, overlay deletion
+- Admin control panel: server settings, release list/diff/publish/rollback, annotation impact, users, audit log, health, content review, housekeeping
+- Versioned REST API at `/api/v1` with OpenAPI at `/api/openapi.json` and a docs page at `/docs`
+- MCP endpoint at `/api/mcp`
+
+## Auth
+
+Human login uses Grok Bot sign-in on a private or team published app. The first signed-in reader, or a team admin, becomes the vault admin. API and MCP clients use app-issued scoped tokens (`read`, `write`, `write-staging`, `admin`). Overlay rows are always filtered by the authenticated user.
+
+## API sketch
+
+```
+GET  /api/v1/vault
+GET  /api/v1/notes/:id
+GET  /api/v1/search?q=supabase
+POST /api/v1/personal          {"title":"…","body":"…"}
+POST /api/v1/annotations       {"target":"app-release","body":"…"}
+GET  /api/v1/export
+POST /api/mcp                  JSON-RPC
+```
+
+Errors look like `{ "error": { "code", "message", "request_id" } }`. Lists accept `limit` and `offset`.
+
+## MCP
+
+```sh
+curl -s http://127.0.0.1:3000/api/mcp \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Agent writes go to staging. A human promotes them from Inbox.
+
+## Cut a new core release
+
+1. Put a complete vault folder at `releases/v2/` with `manifest.json`, `Home.md`, `Core/…`, and `_Attachments/flows/…`.
+2. Keep playbook `id`s stable so annotations survive.
+3. Rebuild hashes: `npm run rebuild-manifest -- v2` after editing `releases/v2/manifest.json` so it already lists `notes` and `files`.
+4. In the control panel, import/diff `v2`, inspect annotation impact, then publish. Rollback is publishing the previous version again.
+
+`scripts/rebuild-manifest.mjs` rewrites SHA-256 hashes. Existing releases on disk should be treated as immutable; copy to a new version folder instead of editing v1 in place after readers have annotations.
+
+## Architecture
+
+- Next.js App Router UI and route handlers
+- Postgres when `DATABASE_URL` is set (published), PGlite locally
+- Core files live in `releases/` and are copied into the database on first boot, then served from the current published version
+- Overlay tables are keyed by user id
+- Identity comes from `cursor/identity.ts` (do not edit)
+
+## Tests
+
+`npm test` covers credential checks, core seeding and the personal-reference scrub, tenant isolation (notes, annotations, tokens, search, export), annotation survival across a release update, and MCP staging governance.
