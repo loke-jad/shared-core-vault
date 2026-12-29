@@ -70,6 +70,9 @@ export default function CoreNotePage() {
           <a className="btn" href={`/flow-builder?src=${encodeURIComponent(`/api/v1/notes/${id}/flow`)}`}>
             Open in Flow Builder
           </a>
+          <a className="btn primary" href={`/runs?note=${encodeURIComponent(id)}`}>
+            Run this flow
+          </a>
         </div>
         {tab === "read" ? <div className="markdown" dangerouslySetInnerHTML={{ __html: note.html }} /> : <FlowView flow={flow as never} />}
       </article>

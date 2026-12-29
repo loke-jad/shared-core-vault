@@ -15,6 +15,7 @@ const LINKS = [
   ["/settings", "Settings"],
   ["/docs", "API docs"],
   ["/flow-builder", "Flow Builder"],
+  ["/runs", "Runs"],
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

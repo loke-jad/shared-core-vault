@@ -16,6 +16,13 @@ export type FeatureFlags = {
   agentStaging: boolean;
 };
 export type SearchSettings = { mode: "keyword" | "hybrid"; limit: number };
+export type RunnerServerSettings = {
+  provider: "mock" | "openai";
+  baseUrl: string;
+  model: string;
+  budgets: { maxSteps: number; maxTokens: number; maxMs: number };
+  allowedTools: string[];
+};
 
 export type ServerSettings = {
   instance: InstanceSettings;
@@ -24,6 +31,7 @@ export type ServerSettings = {
   quotas: QuotaSettings;
   features: FeatureFlags;
   search: SearchSettings;
+  runner: RunnerServerSettings;
 };
 
 const FALLBACK: ServerSettings = {
@@ -33,6 +41,13 @@ const FALLBACK: ServerSettings = {
   quotas: { notes: 500, tokens: 20, bodyChars: 50000 },
   features: { webhooks: true, semanticSearch: true, mcp: true, agentStaging: true },
   search: { mode: "hybrid", limit: 30 },
+  runner: {
+    provider: "mock",
+    baseUrl: "https://api.openai.com/v1",
+    model: "gpt-4o-mini",
+    budgets: { maxSteps: 800, maxTokens: 120000, maxMs: 180000 },
+    allowedTools: ["vault_search", "vault_read", "consult_manual", "write_staging_note", "ask_human"],
+  },
 };
 
 function parseValue<T>(value: unknown, fallback: T): T {
@@ -57,6 +72,7 @@ export async function getServerSettings(): Promise<ServerSettings> {
     quotas: parseValue(map.quotas, FALLBACK.quotas),
     features: parseValue(map.features, FALLBACK.features),
     search: parseValue(map.search, FALLBACK.search),
+    runner: parseValue(map.runner, FALLBACK.runner),
   };
 }
 

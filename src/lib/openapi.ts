@@ -81,6 +81,24 @@ export const openApiSpec = {
     "/admin/audit": { get: { summary: "Audit log", responses: { "200": { description: "Events" } } } },
     "/admin/health": { get: { summary: "Health", responses: { "200": { description: "Status" } } } },
     "/admin/housekeeping": { post: { summary: "Run housekeeping", responses: { "200": { description: "Report" } } } },
+    "/runs": {
+      get: { summary: "List your flow runs", responses: { "200": { description: "Runs" } } },
+      post: { summary: "Start a flow run", responses: { "200": { description: "Run" } } },
+    },
+    "/runs/{id}": { get: { summary: "Inspect a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/pause": { post: { summary: "Pause a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/resume": { post: { summary: "Resume a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/cancel": { post: { summary: "Cancel a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/approve": { post: { summary: "Approve or deny a risky runner tool", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/answer": { post: { summary: "Answer a human checkpoint", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/lessons": {
+      get: { summary: "List your flow lessons", responses: { "200": { description: "Lessons" } } },
+      post: { summary: "Save a lesson for one flow", responses: { "200": { description: "Lesson" } } },
+    },
+    "/admin/runner": {
+      get: { summary: "Runner settings and usage", responses: { "200": { description: "Runner" } } },
+      put: { summary: "Update runner settings", responses: { "200": { description: "Runner" } } },
+    },
     "/admin/review": { get: { summary: "Content review queue", responses: { "200": { description: "Queue" } } } },
   },
 } as const;

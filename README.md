@@ -29,6 +29,7 @@ npm start
 - Admin control panel: server settings, release list/diff/publish/rollback, annotation impact, users, audit log, health, content review, housekeeping
 - Versioned REST API at `/api/v1` with OpenAPI at `/api/openapi.json` and a docs page at `/docs`
 - MCP endpoint at `/api/mcp`
+- Flow runner at `/runs`: start a `flow/2` or a named flow inside a `flow-set/1`, watch the current node, approve risky tools, and answer human checkpoints. The default model is an offline mock. An OpenAI-compatible endpoint can be set in the control panel; the key stays in `RUNNER_API_KEY`.
 
 ## Auth
 
@@ -44,6 +45,10 @@ POST /api/v1/personal          {"title":"…","body":"…"}
 POST /api/v1/annotations       {"target":"app-release","body":"…"}
 GET  /api/v1/export
 POST /api/mcp                  JSON-RPC
+POST /api/v1/runs              {"note_id":"how-to-gcp","goal":"…"}
+GET  /api/v1/runs/:id
+POST /api/v1/runs/:id/approve  {"approve":true}
+POST /api/v1/runs/:id/answer   {"answer":"done","done":true}
 ```
 
 Errors look like `{ "error": { "code", "message", "request_id" } }`. Lists accept `limit` and `offset`.
@@ -80,4 +85,4 @@ Agent writes go to staging. A human promotes them from Inbox.
 
 ## Tests
 
-`npm test` covers credential checks, core seeding and the personal-reference scrub, tenant isolation (notes, annotations, tokens, search, export), annotation survival across a release update, and MCP staging governance.
+`npm test` covers credential checks, core seeding and the personal-reference scrub, tenant isolation (notes, annotations, tokens, search, export), annotation survival across a release update, MCP staging governance, and the flow runner (decisions, parallel joins, bounded loops, pause and resume, approval gating, and lesson scoping).
