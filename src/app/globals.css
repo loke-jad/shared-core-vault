@@ -182,6 +182,7 @@ textarea { min-height: 180px; resize: vertical; }
 .flow, .note-layout, .card, .main { max-width: 100%; }
 .main { overflow-x: hidden; }
 .flow-node.decision { border-color: var(--copper); }
+.flow-node.current { outline: 2px solid var(--forest); background: color-mix(in srgb, var(--forest) 12%, var(--bg)); }
 .flow-node .meta { font-size: 0.78rem; color: var(--muted); }
 
 .note-layout {

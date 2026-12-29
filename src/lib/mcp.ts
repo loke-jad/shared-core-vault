@@ -123,12 +123,66 @@ const TOOLS = [
     },
     scope: "read",
   },
+  {
+    name: "start_flow_run",
+    description: "Start an intelligent run of a vault flow. The runner walks the graph, uses tools, and pauses for human steps or risky approvals.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        note_id: { type: "string" },
+        flow_name: { type: "string" },
+        goal: { type: "string" },
+        context: { type: "string" },
+      },
+      required: ["note_id", "goal"],
+    },
+    scope: "write",
+  },
+  {
+    name: "get_flow_run",
+    description: "Inspect one of your flow runs, including the current node, transcript, and pending approval.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    scope: "read",
+  },
+  {
+    name: "approve_flow_run",
+    description: "Approve or deny a risky tool the runner paused for.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" }, approve: { type: "boolean" } },
+      required: ["id"],
+    },
+    scope: "write",
+  },
+  {
+    name: "answer_flow_run",
+    description: "Answer a human checkpoint or mark a real-world checklist step done, then resume the run.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string" }, answer: { type: "string" }, done: { type: "boolean" } },
+      required: ["id"],
+    },
+    scope: "write",
+  },
+  {
+    name: "resume_flow_run",
+    description: "Resume a paused flow run.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    scope: "write",
+  },
+  {
+    name: "cancel_flow_run",
+    description: "Cancel a flow run.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    scope: "write",
+  },
 ];
 
 function toolsFor(actor: Actor) {
   return TOOLS.filter((tool) => {
     if (tool.scope === "read") return true;
     if (actor.scopes.includes("admin") || actor.scopes.includes(tool.scope) || actor.scopes.includes("write")) return true;
+    if (tool.scope === "write" && actor.kind !== "token") return true;
     return actor.kind !== "token" && tool.scope === "write-staging";
   }).map((tool) => ({
     name: tool.name,
@@ -140,7 +194,7 @@ function toolsFor(actor: Actor) {
 async function callTool(actor: Actor, name: string, args: Record<string, unknown>) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new AppError(404, "unknown_tool", `Unknown tool ${name}`);
-  if (tool.scope !== "read") requireScope(actor, tool.scope === "write-staging" ? "write-staging" : tool.scope);
+  if (tool.scope !== "read") requireScope(actor, tool.scope);
   await writeAudit({
     actorUserId: actor.user.id,
     actorKind: actor.kind,
@@ -217,6 +271,35 @@ async function callTool(actor: Actor, name: string, args: Record<string, unknown
     }
     case "run_housekeeping":
       return runHousekeeping(String(args.kind || "all"), actor.user.id);
+    case "start_flow_run": {
+      const { startRun } = await import("./runner/store");
+      return startRun(actor, {
+        noteId: String(args.note_id || ""),
+        flowName: args.flow_name ? String(args.flow_name) : undefined,
+        goal: String(args.goal || ""),
+        context: String(args.context || ""),
+      });
+    }
+    case "get_flow_run": {
+      const { getRun } = await import("./runner/store");
+      return getRun(actor.user.id, String(args.id || ""));
+    }
+    case "approve_flow_run": {
+      const { approveRun } = await import("./runner/store");
+      return approveRun(actor, String(args.id || ""), args.approve !== false);
+    }
+    case "answer_flow_run": {
+      const { answerRun } = await import("./runner/store");
+      return answerRun(actor, String(args.id || ""), String(args.answer || ""), args.done !== false);
+    }
+    case "resume_flow_run": {
+      const { resumeRun } = await import("./runner/store");
+      return resumeRun(actor, String(args.id || ""));
+    }
+    case "cancel_flow_run": {
+      const { cancelRun } = await import("./runner/store");
+      return cancelRun(actor, String(args.id || ""));
+    }
     default:
       throw new AppError(404, "unknown_tool", `Unknown tool ${name}`);
   }

@@ -25,6 +25,7 @@ export default function AdminHome() {
           ["/admin/audit", "Audit log"],
           ["/admin/health", "Health"],
           ["/admin/housekeeping", "Housekeeping"],
+          ["/admin/runner", "Flow runner"],
         ].map(([href, label]) => (
           <Link key={href} href={href} className="card">
             {label}

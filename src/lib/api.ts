@@ -31,6 +31,21 @@ import { exportVault } from "./export";
 import { createWebhook, deleteWebhook, dispatchWebhooks, listWebhooks } from "./webhooks";
 import { healthStatus } from "./health";
 import { consultManual } from "./manuals";
+import {
+  addLesson,
+  answerRun,
+  approveRun,
+  cancelRun,
+  continueRun,
+  getRun,
+  listLessons,
+  listRuns,
+  pauseRun,
+  resumeRun,
+  runnerUsage,
+  startRun,
+} from "./runner/store";
+import { getRunnerSettings, saveRunnerSettings } from "./runner/settings";
 import { listAudit } from "./audit";
 import { openApiSpec } from "./openapi";
 
@@ -266,6 +281,64 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
       return json(await revertAudit(actor, path[1]));
     }
 
+    if (route === "runs" && method === "GET") {
+      requireScope(actor, "read");
+      return json({ items: await listRuns(actor.user.id) });
+    }
+    if (route === "runs" && method === "POST") {
+      requireScope(actor, "write");
+      const body = await readJson(request);
+      return json(
+        await startRun(actor, {
+          noteId: String(body.note_id || ""),
+          flowName: body.flow_name ? String(body.flow_name) : undefined,
+          goal: String(body.goal || ""),
+          context: String(body.context || ""),
+          choices: (body.choices as Record<string, string[] | string>) || undefined,
+          flow: body.flow,
+        }),
+      );
+    }
+    if (path[0] === "runs" && path[1] && method === "GET" && !path[2]) {
+      requireScope(actor, "read");
+      return json(await getRun(actor.user.id, path[1]));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "pause" && method === "POST") {
+      requireScope(actor, "write");
+      return json(await pauseRun(actor, path[1]));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "resume" && method === "POST") {
+      requireScope(actor, "write");
+      return json(await resumeRun(actor, path[1]));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "cancel" && method === "POST") {
+      requireScope(actor, "write");
+      return json(await cancelRun(actor, path[1]));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "tick" && method === "POST") {
+      requireScope(actor, "write");
+      return json(await continueRun(actor, path[1]));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "answer" && method === "POST") {
+      requireScope(actor, "write");
+      const body = await readJson(request);
+      return json(await answerRun(actor, path[1], String(body.answer || ""), body.done !== false));
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "approve" && method === "POST") {
+      requireScope(actor, "write");
+      const body = await readJson(request);
+      return json(await approveRun(actor, path[1], body.approve !== false));
+    }
+    if (route === "lessons" && method === "GET") {
+      requireScope(actor, "read");
+      return json({ items: await listLessons(actor.user.id, url.searchParams.get("flow_key") || undefined) });
+    }
+    if (route === "lessons" && method === "POST") {
+      requireScope(actor, "write");
+      const body = await readJson(request);
+      return json(await addLesson(actor, String(body.flow_key || ""), String(body.body || ""), String(body.kind || "correction")));
+    }
+
     if (method === "DELETE" && route === "account") {
       requireScope(actor, "write");
       await sql(`DELETE FROM personal_notes WHERE user_id = $1`, [actor.user.id]);
@@ -274,6 +347,9 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
       await sql(`DELETE FROM api_tokens WHERE user_id = $1`, [actor.user.id]);
       await sql(`DELETE FROM webhooks WHERE user_id = $1`, [actor.user.id]);
       await sql(`DELETE FROM user_prefs WHERE user_id = $1`, [actor.user.id]);
+      await sql(`DELETE FROM runner_lessons WHERE user_id = $1`, [actor.user.id]);
+      await sql(`DELETE FROM runner_runs WHERE user_id = $1`, [actor.user.id]);
+      await sql(`DELETE FROM runner_usage WHERE user_id = $1`, [actor.user.id]);
       await sql(`UPDATE users SET status = 'suspended', email = '', name = 'Deleted reader' WHERE id = $1`, [actor.user.id]);
       return json({ deleted: true });
     }
@@ -366,6 +442,13 @@ async function handleAdmin(actor: Actor, request: Request, path: string[], url: 
   }
   if (method === "GET" && route === "housekeeping") {
     return json({ items: await latestReports() });
+  }
+  if (method === "GET" && route === "runner") {
+    const settings = await getRunnerSettings();
+    return json({ ...settings, keyConfigured: Boolean(process.env.RUNNER_API_KEY?.trim()), usage: await runnerUsage() });
+  }
+  if (method === "PUT" && route === "runner") {
+    return json(await saveRunnerSettings(await readJson(request)));
   }
   throw new AppError(404, "not_found", "Unknown admin endpoint");
 }
