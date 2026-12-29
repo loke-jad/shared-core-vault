@@ -1,0 +1,321 @@
+{
+  "format": "flow/2",
+  "name": "Starting a US Business (LLC Formation to Compliance)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Decision made to launch a commercial venture in the United States requiring personal liability protection (https://www.sba.gov/business-guide/10-steps-start-your-business)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Select legal structure (Single-Member LLC, Multi-Member LLC, S-Corp election, or C-Corp) and formation state (typically home state where you physically operate to avoid double foreign-qualification fees) (https://www.sba.gov/business-guide/launch-your-business/register-your-business)"
+    },
+    {
+      "id": "s3",
+      "type": "parallel",
+      "text": "Screen business name availability across state entity registries, federal trademarks, and domains in parallel",
+      "branches": [
+        "State Entity Registry",
+        "USPTO Trademark Search",
+        "Domain & Social Handles"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Search the target Secretary of State business entity database (e.g., CA bizfile Online) to verify the exact LLC name is distinguishable and includes required designator ('LLC') (https://www.sba.gov/business-guide/launch-your-business/choose-your-business-name)",
+      "parent": "s3",
+      "branch": 0
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Run a federal trademark search on the USPTO Trademark Search database for phonetic, visual, and class-overlap conflicts before printing or branding (https://www.uspto.gov/trademarks/search/federal-trademark-searching)",
+      "parent": "s3",
+      "branch": 1
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Verify availability of matching primary domain name and core platform handles without purchasing until legal screening clears",
+      "parent": "s3",
+      "branch": 2
+    },
+    {
+      "id": "s7",
+      "type": "decision",
+      "text": "Is the candidate business name clear in the State Registry and free of conflicting USPTO trademarks?",
+      "branches": [
+        "Clear (proceed)",
+        "Conflict found (rename)"
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Lock the chosen legal name (and register matching domain) for formation filings",
+      "parent": "s7",
+      "branch": 0
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Brainstorm 3 alternative distinctive names avoiding descriptive or conflicting marks",
+      "parent": "s7",
+      "branch": 1
+    },
+    {
+      "id": "s10",
+      "type": "goto",
+      "text": "Go back to name and trademark screening (up to 3 rounds before consulting a trademark attorney)",
+      "parent": "s7",
+      "branch": 1,
+      "goto": "s3"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Designate a Registered Agent with a physical street address in the formation state (either yourself or a commercial registered agent to keep your home address off public records) (https://www.sba.gov/business-guide/launch-your-business/register-your-business)"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "File Articles of Organization (e.g., Form LLC-1 via CA Secretary of State bizfile Online) and pay the state filing fee; save the stamped filed PDF (https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-california-domestic)"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Draft and sign an Operating Agreement specifying member ownership percentages, capital contributions, voting rights, manager authority, and dissolution rules (required even for Single-Member LLCs to preserve liability veil)"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Apply directly on IRS.gov for a free Employer Identification Number (EIN) online during IRS operating hours and immediately download the CP 575 confirmation PDF (never pay third-party fee sites) (https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online | https://www.irs.gov/businesses/employer-identification-number)"
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Open a dedicated business checking account (and business credit card if needed) using your stamped Articles, EIN letter, and Operating Agreement; never commingle personal and business funds (https://www.sba.gov/business-guide/launch-your-business/open-business-bank-account)"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Set up double-entry bookkeeping software connected to the business bank feed, establish a receipt-capture folder, and open a dedicated tax-reserve sub-account (set aside 25–30% of net profit)"
+    },
+    {
+      "id": "s17",
+      "type": "parallel",
+      "text": "Complete state initial report, local business licenses, and sales-tax permits in parallel",
+      "branches": [
+        "Statement of Information",
+        "Local License & DBA",
+        "Seller's Permit (Sales Tax)"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "File the initial Statement of Information / Initial Report (e.g., CA Form LLC-12 within 90 days of formation) with the Secretary of State (https://www.sos.ca.gov/business-programs/business-entities/statements | https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-statement-information)",
+      "parent": "s17",
+      "branch": 0
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "Register for city/county business tax certificate or home-occupation permit, and file a Fictitious Business Name (DBA) if operating under a brand name different from the LLC legal name (https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits)",
+      "parent": "s17",
+      "branch": 1
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Register for a state Seller's Permit (e.g., via CA CDTFA) if selling tangible goods or taxable items, and obtain general liability or E&O business insurance (https://www.cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm)",
+      "parent": "s17",
+      "branch": 2
+    },
+    {
+      "id": "s21",
+      "type": "decision",
+      "text": "Are Articles, Operating Agreement, EIN, business bank account, initial Statement of Information, and required permits all verified and archived?",
+      "branches": [
+        "Ready to operate",
+        "Item pending (resolve)"
+      ]
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "Calendar recurring compliance deadlines: biennial/annual Statement of Information, state franchise tax (e.g., CA $800 LLC tax due 15th day of 4th month), quarterly 1040-ES taxes, and Registered Agent renewal (https://www.sba.gov/business-guide/manage-your-business/stay-legally-compliant | https://www.ftb.ca.gov/file/when-to-file/due-dates-business.html)",
+      "parent": "s21",
+      "branch": 0
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Follow up on pending state filing rejections, bank KYC document requests, or local permit deficiencies before invoicing customers",
+      "parent": "s21",
+      "branch": 1
+    },
+    {
+      "id": "s24",
+      "type": "goto",
+      "text": "Go back to licenses and local filings verification (up to 3 rounds before consulting a business attorney)",
+      "parent": "s21",
+      "branch": 1,
+      "goto": "s17"
+    },
+    {
+      "id": "s25",
+      "type": "end",
+      "text": "US LLC legally formed, banked separately, licensed, and locked into an annual compliance calendar"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "parallel",
+      "label": "State Entity Registry"
+    },
+    {
+      "from": "s3",
+      "to": "s5",
+      "type": "parallel",
+      "label": "USPTO Trademark Search"
+    },
+    {
+      "from": "s3",
+      "to": "s6",
+      "type": "parallel",
+      "label": "Domain & Social Handles"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "branch",
+      "label": "Clear (proceed)"
+    },
+    {
+      "from": "s7",
+      "to": "s9",
+      "type": "branch",
+      "label": "Conflict found (rename)"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "parallel",
+      "label": "Statement of Information"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "parallel",
+      "label": "Local License & DBA"
+    },
+    {
+      "from": "s17",
+      "to": "s20",
+      "type": "parallel",
+      "label": "Seller's Permit (Sales Tax)"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "branch",
+      "label": "Ready to operate"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "branch",
+      "label": "Item pending (resolve)"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s24",
+      "to": "s17",
+      "type": "loop"
+    }
+  ]
+}

@@ -100,6 +100,16 @@ const TOOLS = [
     scope: "write-staging",
   },
   {
+    name: "consult_manual",
+    description: "Retrieve up to two BM25 manual cards for a heutagogy domain key. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: { domain_key: { type: "string" }, query: { type: "string" } },
+      required: ["domain_key", "query"],
+    },
+    scope: "read",
+  },
+  {
     name: "run_housekeeping",
     description: "Run a vault hygiene check and store the report. Does not modify notes.",
     inputSchema: {
@@ -107,7 +117,7 @@ const TOOLS = [
       properties: {
         kind: {
           type: "string",
-          enum: ["all", "frontmatter", "links", "duplicates", "stale", "tags", "moc"],
+          enum: ["all", "frontmatter", "links", "duplicates", "stale", "tags", "moc", "flows"],
         },
       },
     },
@@ -201,6 +211,10 @@ async function callTool(actor: Actor, name: string, args: Record<string, unknown
         summary: args.summary,
         body: args.body,
       });
+    case "consult_manual": {
+      const { consultManual } = await import("./manuals");
+      return consultManual(String(args.domain_key || ""), String(args.query || ""));
+    }
     case "run_housekeeping":
       return runHousekeeping(String(args.kind || "all"), actor.user.id);
     default:

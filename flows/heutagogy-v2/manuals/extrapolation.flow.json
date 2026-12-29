@@ -1,0 +1,73 @@
+{
+  "format": "flow/2",
+  "name": "Manual extrapolation",
+  "start": "extrapolation_start",
+  "nodes": [
+    {
+      "id": "extrapolation_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key extrapolation"
+    },
+    {
+      "id": "extrapolation_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "extrapolation_symptom",
+      "type": "decision",
+      "text": "Which symptom best matches the verifier error or the learner query?",
+      "branches": [
+        "Verifier says the spec lacks substantive detail",
+        "Spec misses critical hazards",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "extrapolation_c0",
+      "type": "step",
+      "text": "Check: Which required topic is missing or only named without detail?",
+      "parent": "extrapolation_symptom",
+      "branch": 0
+    },
+    {
+      "id": "extrapolation_f0",
+      "type": "step",
+      "text": "Apply: Add concrete mechanisms, data fields and failure handling for that topic (card extrapolation.method: Turning a vague brief into a spec)",
+      "parent": "extrapolation_symptom",
+      "branch": 0
+    },
+    {
+      "id": "extrapolation_c1",
+      "type": "step",
+      "text": "Check: Are retries, duplicates, timeouts and poison messages addressed?",
+      "parent": "extrapolation_symptom",
+      "branch": 1
+    },
+    {
+      "id": "extrapolation_f1",
+      "type": "step",
+      "text": "Apply: Add a hazards section naming each risk and its mitigation (card extrapolation.reliability: Reliability hazards to consider)",
+      "parent": "extrapolation_symptom",
+      "branch": 1
+    },
+    {
+      "id": "extrapolation_bm25",
+      "type": "step",
+      "text": "Search all extrapolation cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "extrapolation_symptom",
+      "branch": 2
+    },
+    {
+      "id": "extrapolation_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "extrapolation_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

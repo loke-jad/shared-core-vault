@@ -4,6 +4,7 @@ import { parseFrontmatter, REQUIRED_CORE_FIELDS } from "./frontmatter";
 import { extractWikilinks } from "./markdown";
 import { newId } from "./ids";
 import { listPersonal } from "./overlay";
+import { validateFlowDocument } from "./flow-validate";
 
 export type HousekeepingReport = {
   kind: string;
@@ -109,6 +110,25 @@ export async function runHousekeeping(kind: string, userId?: string): Promise<Ho
       if (set.size > 1) findings.push({ check: "tag_normalization", canonical: norm, variants: [...set] });
     }
     summary = kind === "all" ? summary : "Tag normalization suggestions";
+  }
+
+  if (kind === "flows" || kind === "all") {
+    const checked = new Set<string>();
+    for (const [id, note] of Object.entries(release.manifest.notes)) {
+      if (!note.flow || checked.has(note.flow)) continue;
+      checked.add(note.flow);
+      for (const finding of validateFlowDocument(note.flow, release.files[note.flow] || "")) {
+        findings.push({ check: "flow", id, ...finding });
+      }
+    }
+    for (const file of Object.keys(release.files)) {
+      if (!file.startsWith("_Attachments/bundles/") || checked.has(file)) continue;
+      checked.add(file);
+      for (const finding of validateFlowDocument(file, release.files[file] || "")) {
+        findings.push({ check: "flow", ...finding });
+      }
+    }
+    summary = kind === "all" ? summary : "Flow Builder schema validation";
   }
 
   if (kind === "moc" || kind === "all") {

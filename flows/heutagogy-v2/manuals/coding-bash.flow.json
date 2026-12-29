@@ -1,0 +1,176 @@
+{
+  "format": "flow/2",
+  "name": "Manual coding/bash",
+  "start": "bash_start",
+  "nodes": [
+    {
+      "id": "bash_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key coding/bash"
+    },
+    {
+      "id": "bash_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "bash_group",
+      "type": "decision",
+      "text": "Which group best matches the symptom?",
+      "branches": [
+        "Group A: Lines lose spaces or backslashes; Values containing the separator get cut; inv",
+        "Group B: Counter or variable is empty after a loop; Output empty although the logic loo"
+      ]
+    },
+    {
+      "id": "bash_symptom_a",
+      "type": "decision",
+      "text": "Which symptom in group A matches?",
+      "parent": "bash_group",
+      "branch": 0,
+      "branches": [
+        "Lines lose spaces or backslashes",
+        "Values containing the separator get cut",
+        "invalid integer constant or value too great for base",
+        "File names with spaces break the loop",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "bash_c0",
+      "type": "step",
+      "text": "Check: Is read used without -r or without IFS=?",
+      "parent": "bash_symptom_a",
+      "branch": 0
+    },
+    {
+      "id": "bash_f0",
+      "type": "step",
+      "text": "Apply: Use while IFS= read -r line (card bash.read: Reading input safely)",
+      "parent": "bash_symptom_a",
+      "branch": 0
+    },
+    {
+      "id": "bash_c1",
+      "type": "step",
+      "text": "Check: Was the split limited to the first separator?",
+      "parent": "bash_symptom_a",
+      "branch": 1
+    },
+    {
+      "id": "bash_f1",
+      "type": "step",
+      "text": "Apply: Use prefix/suffix removal so everything after the first separator is kept (card bash.split: Splitting key/value lines)",
+      "parent": "bash_symptom_a",
+      "branch": 1
+    },
+    {
+      "id": "bash_c2",
+      "type": "step",
+      "text": "Check: Does the number have a leading zero?",
+      "parent": "bash_symptom_a",
+      "branch": 2
+    },
+    {
+      "id": "bash_f2",
+      "type": "step",
+      "text": "Apply: Prefix with 10# inside arithmetic expansion (card bash.numbers: Arithmetic)",
+      "parent": "bash_symptom_a",
+      "branch": 2
+    },
+    {
+      "id": "bash_c3",
+      "type": "step",
+      "text": "Check: Is the output separated by newlines instead of NUL?",
+      "parent": "bash_symptom_a",
+      "branch": 3
+    },
+    {
+      "id": "bash_f3",
+      "type": "step",
+      "text": "Apply: Use -print0 and read -d '' (card bash.find: Finding files)",
+      "parent": "bash_symptom_a",
+      "branch": 3
+    },
+    {
+      "id": "bash_bm25",
+      "type": "step",
+      "text": "Search all coding/bash cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "bash_symptom_a",
+      "branch": 4
+    },
+    {
+      "id": "bash_symptom_b",
+      "type": "decision",
+      "text": "Which symptom in group B matches?",
+      "parent": "bash_group",
+      "branch": 1,
+      "branches": [
+        "Counter or variable is empty after a loop",
+        "Output empty although the logic looks right",
+        "unexpected end of file or matching quote",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "bash_c4",
+      "type": "step",
+      "text": "Check: Is the loop fed by a pipe?",
+      "parent": "bash_symptom_b",
+      "branch": 0
+    },
+    {
+      "id": "bash_f4",
+      "type": "step",
+      "text": "Apply: Use process substitution or write results to output directly (card bash.pipes: Pipelines and subshells)",
+      "parent": "bash_symptom_b",
+      "branch": 0
+    },
+    {
+      "id": "bash_c5",
+      "type": "step",
+      "text": "Check: Is a pipe written as || instead of |, or is output redirected away?",
+      "parent": "bash_symptom_b",
+      "branch": 1
+    },
+    {
+      "id": "bash_f5",
+      "type": "step",
+      "text": "Apply: Check each pipe symbol and print intermediate values to stderr (card bash.output: Producing output)",
+      "parent": "bash_symptom_b",
+      "branch": 1
+    },
+    {
+      "id": "bash_c6",
+      "type": "step",
+      "text": "Check: Which quote, bracket or block keyword is unclosed?",
+      "parent": "bash_symptom_b",
+      "branch": 2
+    },
+    {
+      "id": "bash_f6",
+      "type": "step",
+      "text": "Apply: Balance quotes and close if/for/while blocks; run bash -n script.sh (card bash.errors: Syntax errors decoded)",
+      "parent": "bash_symptom_b",
+      "branch": 2
+    },
+    {
+      "id": "bash_bm25_b",
+      "type": "step",
+      "text": "Search all coding/bash cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "bash_symptom_b",
+      "branch": 3
+    },
+    {
+      "id": "bash_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "bash_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

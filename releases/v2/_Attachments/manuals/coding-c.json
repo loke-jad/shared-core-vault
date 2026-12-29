@@ -1,0 +1,143 @@
+{
+  "manual": "coding/c",
+  "domain_key": "c",
+  "title": "C primer and error decoder",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "c.compile",
+      "domain_key": "c",
+      "section": "primer",
+      "title": "Compiling and reading errors",
+      "text": "Compile with gcc -std=c11 -Wall -Wextra file.c -o prog. Compiler errors name file:line:column; fix the FIRST error first because later ones are often cascades. Warnings about implicit declaration usually mean a missing header or feature-test macro.",
+      "tags": [
+        "gcc",
+        "compiler",
+        "warning",
+        "implicit"
+      ],
+      "source": "GCC docs: warning options",
+      "diagnostic": {
+        "symptom": "warning: implicit declaration of function",
+        "check": "Which header declares it, and does it need a feature-test macro?",
+        "fix": "Include the right header and define the feature-test macro before any #include"
+      }
+    },
+    {
+      "id": "c.feature",
+      "domain_key": "c",
+      "section": "primer",
+      "title": "Feature-test macros",
+      "text": "Functions such as strdup, strtok_r and strnlen are POSIX, not ISO C. Before including headers define #define _POSIX_C_SOURCE 200809L (or _DEFAULT_SOURCE) so their declarations are visible.",
+      "tags": [
+        "posix",
+        "feature",
+        "strdup",
+        "strtok_r"
+      ],
+      "source": "man 7 feature_test_macros"
+    },
+    {
+      "id": "c.strings",
+      "domain_key": "c",
+      "section": "idiom",
+      "title": "C strings",
+      "text": "Strings are char arrays ending in '\u0000'. strlen excludes the terminator, so buffers need strlen + 1 bytes. strcpy/strcat do not check bounds; prefer snprintf or explicit length checks. strcmp returns 0 when equal.",
+      "tags": [
+        "string",
+        "strlen",
+        "buffer",
+        "null"
+      ],
+      "source": "man 3 string",
+      "diagnostic": {
+        "symptom": "Output truncated or garbage at the end",
+        "check": "Is there room for the terminating '\u0000', and is it written?",
+        "fix": "Size the buffer to length + 1 and write the terminator"
+      }
+    },
+    {
+      "id": "c.tokenize",
+      "domain_key": "c",
+      "section": "idiom",
+      "title": "Tokenizing",
+      "text": "strtok modifies its input and is not reentrant; strtok_r(str, delim, &saveptr) is the reentrant form. Consecutive delimiters are merged by strtok, so empty fields need manual scanning.",
+      "tags": [
+        "strtok",
+        "strtok_r",
+        "token",
+        "delimiter"
+      ],
+      "source": "man 3 strtok",
+      "diagnostic": {
+        "symptom": "Empty fields disappear when splitting",
+        "check": "Does the splitter merge consecutive delimiters?",
+        "fix": "Scan character by character or track positions to keep empty fields"
+      }
+    },
+    {
+      "id": "c.numbers",
+      "domain_key": "c",
+      "section": "idiom",
+      "title": "Parsing numbers",
+      "text": "strtol(s, &end, base) parses with error detection: check errno == ERANGE for overflow and that end reached the string end. INT_MAX is 2147483647 and INT_MIN is -2147483648 (limits.h). atoi cannot report errors.",
+      "tags": [
+        "strtol",
+        "overflow",
+        "erange",
+        "limits"
+      ],
+      "source": "man 3 strtol",
+      "diagnostic": {
+        "symptom": "Overflow value accepted as valid",
+        "check": "Are range and trailing characters checked after conversion?",
+        "fix": "Use strtol, test errno and end pointer, and compare against INT_MIN/INT_MAX"
+      }
+    },
+    {
+      "id": "c.memory",
+      "domain_key": "c",
+      "section": "idiom",
+      "title": "Memory",
+      "text": "malloc/calloc return NULL on failure; every malloc needs one free. Watch off-by-one writes and use-after-free. Initialize pointers before use.",
+      "tags": [
+        "malloc",
+        "free",
+        "null",
+        "bounds"
+      ],
+      "source": "man 3 malloc"
+    },
+    {
+      "id": "c.runtime",
+      "domain_key": "c",
+      "section": "error-decoder",
+      "title": "Runtime faults decoded",
+      "text": "Assertion failed: the test condition is printed; compare it with your logic. Segmentation fault: invalid memory access (NULL, out of bounds, missing terminator). Aborted after glibc message: heap corruption such as double free or overflow.",
+      "tags": [
+        "assertion",
+        "segfault",
+        "abort"
+      ],
+      "source": "general decoder",
+      "diagnostic": {
+        "symptom": "Segmentation fault",
+        "check": "Which pointer could be NULL or out of bounds at that line?",
+        "fix": "Add bounds and NULL checks; verify string termination"
+      }
+    },
+    {
+      "id": "c.checklist",
+      "domain_key": "c",
+      "section": "checklist",
+      "title": "Self-test checklist",
+      "text": "Test empty strings, maximum-length inputs, boundary integers, and negative values. Compile with -Wall and treat warnings seriously.",
+      "tags": [
+        "tests",
+        "edge",
+        "warnings"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

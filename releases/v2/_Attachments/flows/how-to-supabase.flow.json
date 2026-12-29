@@ -1,0 +1,334 @@
+{
+  "format": "flow/2",
+  "name": "How to Supabase (Local Dev to Production)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "New application backend or schema milestone initiated on Supabase with local Docker engine running (https://supabase.com/docs/guides/local-development/overview)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Install Supabase CLI, run `supabase init` in repo root, and start local Postgres, Auth, Storage, and Studio via `supabase start` (https://supabase.com/docs/guides/local-development/cli/getting-started)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Author declarative schema changes and generate a timestamped SQL migration with `supabase db diff -f <name>` or `supabase migration new` (https://supabase.com/docs/guides/deployment/database-migrations)"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Write deterministic `supabase/seed.sql` test fixtures and run `supabase db reset` to verify clean replay from migration 0001 (https://supabase.com/docs/guides/local-development/overview)"
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Enable `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` on every public schema table and write explicit SELECT, INSERT, UPDATE, and DELETE policies using `auth.uid()` and JWT claims (https://supabase.com/docs/guides/database/postgres/row-level-security)"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Write pgTAP test suites verifying allowed and denied rows for `anon`, `authenticated`, and cross-tenant users, then execute `supabase test db` (https://supabase.com/docs/guides/database/postgres/testing-row-level-security)"
+    },
+    {
+      "id": "s7",
+      "type": "decision",
+      "text": "Do all `supabase db reset` migrations and pgTAP RLS isolation tests pass with zero cross-tenant leaks?",
+      "branches": [
+        "Pass",
+        "Fail (fix & retry)"
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Commit verified SQL migrations, RLS policies, and pgTAP tests to Git and generate TypeScript DB types via `supabase gen types`",
+      "parent": "s7",
+      "branch": 0
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Inspect failing SQL assertions or missing RLS predicates, patch the migration or policy, and add a regression test",
+      "parent": "s7",
+      "branch": 1
+    },
+    {
+      "id": "s10",
+      "type": "goto",
+      "text": "Go back to `supabase db reset` and RLS testing (up to 3 rounds before redesigning schema)",
+      "parent": "s7",
+      "branch": 1,
+      "goto": "s4"
+    },
+    {
+      "id": "s11",
+      "type": "parallel",
+      "text": "Configure Auth, Storage policies, and Edge Functions in parallel",
+      "branches": [
+        "Auth & JWT",
+        "Storage Buckets",
+        "Edge Functions"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Configure OAuth providers, strict Site URL and Redirect URL allowlists, asymmetric JWT signing keys, and custom email templates (https://supabase.com/docs/guides/auth/redirect-urls | https://supabase.com/docs/guides/auth/signing-keys | https://supabase.com/docs/guides/local-development/customizing-email-templates)",
+      "parent": "s11",
+      "branch": 0
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Create private/public Storage buckets with file-size and MIME restrictions, and write `storage.objects` RLS policies scoped to `auth.uid()` prefixes (https://supabase.com/docs/guides/storage/security/access-control)",
+      "parent": "s11",
+      "branch": 1
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Scaffold Deno Edge Functions (`supabase functions new`), test locally with `supabase functions serve`, and bind runtime secrets via `supabase secrets set` (https://supabase.com/docs/guides/functions/development-environment | https://supabase.com/docs/guides/functions/secrets)",
+      "parent": "s11",
+      "branch": 2
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Open a pull request to spin up a Supabase Preview Branch (or push to a dedicated staging project via `supabase link && supabase db push`) and run end-to-end integration tests (https://supabase.com/docs/guides/deployment/branching)"
+    },
+    {
+      "id": "s16",
+      "type": "decision",
+      "text": "Do Auth callbacks, Storage signed URLs, Edge Functions, and staging migrations pass all integration checks?",
+      "branches": [
+        "Pass",
+        "Fail (patch & retest)"
+      ]
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Complete the Going Into Prod checklist: enable SSL enforcement, verify connection pooler (Supavisor), review Security Advisor, and confirm spend caps (https://supabase.com/docs/guides/deployment/going-into-prod)",
+      "parent": "s16",
+      "branch": 0
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Fix broken redirect URLs, missing secrets, CORS headers, or failing Edge Function logic on the feature branch",
+      "parent": "s16",
+      "branch": 1
+    },
+    {
+      "id": "s19",
+      "type": "goto",
+      "text": "Go back to staging verification (up to 3 rounds before halting release)",
+      "parent": "s16",
+      "branch": 1,
+      "goto": "s15"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Confirm Point-in-Time Recovery (PITR) or a fresh logical backup snapshot is active before touching the production database (https://supabase.com/docs/guides/platform/backups | https://supabase.com/docs/guides/platform/manage-your-usage/point-in-time-recovery)"
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Promote via CI/CD pipeline: run `supabase db push` against production, deploy Edge Functions (`supabase functions deploy`), and verify live health probes (https://supabase.com/docs/guides/deployment/database-migrations)"
+    },
+    {
+      "id": "s22",
+      "type": "decision",
+      "text": "Are production error rates, slow-query latency, and auth/storage checks nominal after deployment?",
+      "branches": [
+        "Healthy",
+        "Degraded (rollback)"
+      ]
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Tag the production release in Git, record migration version IDs, and monitor Postgres CPU, disk IO, and auth logs for 24 hours",
+      "parent": "s22",
+      "branch": 0
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "text": "Pause writes if schema corrupted, apply a forward-fix revert migration or restore via PITR / backup snapshot, and redeploy prior Edge Function commit (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)",
+      "parent": "s22",
+      "branch": 1
+    },
+    {
+      "id": "s25",
+      "type": "goto",
+      "text": "Go back to staging verification with the fix (up to 2 attempts before incident freeze)",
+      "parent": "s22",
+      "branch": 1,
+      "goto": "s15"
+    },
+    {
+      "id": "s26",
+      "type": "end",
+      "text": "Supabase backend deployed, RLS-verified, backed up with PITR, and monitored in production"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "branch",
+      "label": "Pass"
+    },
+    {
+      "from": "s7",
+      "to": "s9",
+      "type": "branch",
+      "label": "Fail (fix & retry)"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "parallel",
+      "label": "Auth & JWT"
+    },
+    {
+      "from": "s11",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Storage Buckets"
+    },
+    {
+      "from": "s11",
+      "to": "s14",
+      "type": "parallel",
+      "label": "Edge Functions"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "branch",
+      "label": "Pass"
+    },
+    {
+      "from": "s16",
+      "to": "s18",
+      "type": "branch",
+      "label": "Fail (patch & retest)"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "branch",
+      "label": "Healthy"
+    },
+    {
+      "from": "s22",
+      "to": "s24",
+      "type": "branch",
+      "label": "Degraded (rollback)"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s4",
+      "type": "loop"
+    },
+    {
+      "from": "s19",
+      "to": "s15",
+      "type": "loop"
+    },
+    {
+      "from": "s25",
+      "to": "s15",
+      "type": "loop"
+    }
+  ]
+}

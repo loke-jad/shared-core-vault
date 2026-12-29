@@ -330,6 +330,9 @@ export async function vaultIndex(actor: Actor) {
     personal,
     annotations,
     collections: [...new Set(Object.values(release.manifest.notes).map((n) => n.group))],
+    bundles: Object.keys(release.files)
+      .filter((file) => file.startsWith("_Attachments/bundles/") && file.endsWith(".flow.json"))
+      .map((file) => ({ name: file.split("/").pop(), path: file })),
   };
 }
 

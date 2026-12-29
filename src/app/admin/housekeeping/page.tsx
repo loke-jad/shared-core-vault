@@ -28,7 +28,7 @@ export default function HousekeepingPage() {
       <h1>Housekeeping</h1>
       {error ? <div className="card">{error}</div> : null}
       <div className="row">
-        {["all", "frontmatter", "links", "duplicates", "stale", "tags", "moc"].map((kind) => (
+        {["all", "frontmatter", "links", "duplicates", "stale", "tags", "moc", "flows"].map((kind) => (
           <button key={kind} className="btn" onClick={() => run(kind)}>
             {kind}
           </button>

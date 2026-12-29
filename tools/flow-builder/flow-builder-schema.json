@@ -1,0 +1,153 @@
+{
+  "$comment": "Machine-readable summary of the Flow Builder import format, extracted from flow-builder.html by Lumen. Import reads only the fields marked read_on_import.",
+  "accepted_top_level": [
+    {
+      "format": "flow/2",
+      "shape": "single flow"
+    },
+    {
+      "format": "flow/1",
+      "shape": "single flow (legacy)"
+    },
+    {
+      "format": "flow-set/1",
+      "shape": "{format, flows: [flow/2 ...]} up to 100 flows"
+    }
+  ],
+  "rejected": [
+    "nested authoring shape {steps:[...]}",
+    "anything without format flow/1|flow/2 and nodes[]"
+  ],
+  "flow": {
+    "type": "object",
+    "required": [
+      "format",
+      "nodes"
+    ],
+    "properties": {
+      "format": {
+        "enum": [
+          "flow/1",
+          "flow/2"
+        ]
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 80,
+        "read_on_import": true
+      },
+      "start": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "read_on_import": false
+      },
+      "nodes": {
+        "type": "array",
+        "maxItems": 500,
+        "items": {
+          "$ref": "#/definitions/node"
+        }
+      },
+      "edges": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/edge"
+        },
+        "read_on_import": "only edges whose 'from' is a goto node"
+      }
+    }
+  },
+  "definitions": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "note": "unique within the flow; regenerated as s1..sN on import"
+        },
+        "type": {
+          "enum": [
+            "trigger",
+            "step",
+            "decision",
+            "parallel",
+            "wait",
+            "end",
+            "goto"
+          ],
+          "note": "unknown values silently become step"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "automation": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 90
+          },
+          "note": "decision: 2..6 labels; parallel: 2..10 labels"
+        },
+        "parent": {
+          "type": "string",
+          "note": "id of containing decision/parallel/step; parent must appear earlier in nodes"
+        },
+        "branch": {
+          "type": "integer",
+          "minimum": 0,
+          "note": "0-based branch index when parent is decision/parallel"
+        },
+        "goto": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "read_on_import": false,
+          "note": "export only; target comes from the loop edge"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "type"
+      ],
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "next",
+            "branch",
+            "parallel",
+            "inside",
+            "loop"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "linked_subflow_text_pattern": "^run (?:the )?[\\u201c\\\"']([^\\u201d\\\"']+)[\\u201d\\\"'] flow\\b  (case-insensitive name match)",
+  "loop_limit_pattern_for_checker": "\\d+\\s*(times|tries|attempts|retries)|max|up to|limit"
+}

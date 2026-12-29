@@ -33,6 +33,9 @@ export const openApiSpec = {
     "/vault": { get: { summary: "Merged vault index", responses: { "200": { description: "Index" } } } },
     "/notes/{id}": { get: { summary: "Read a core note", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Note" } } } },
     "/notes/{id}/flow": { get: { summary: "Flow Builder JSON", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Flow" } } } },
+    "/manuals/consult": { get: { summary: "BM25 manual lookup", parameters: [{ name: "domain_key", in: "query", required: true, schema: { type: "string" } }, { name: "q", in: "query", required: true, schema: { type: "string" } }], responses: { "200": { description: "Cards" } } } },
+    "/bundles": { get: { summary: "List downloadable flow bundles", responses: { "200": { description: "Bundles" } } } },
+    "/bundles/{name}": { get: { summary: "Download a flow bundle", parameters: [{ name: "name", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Flow set" } } } },
     "/search": { get: { summary: "Search core and overlay", parameters: [{ name: "q", in: "query", schema: { type: "string" } }], responses: { "200": { description: "Hits" } } } },
     "/personal": {
       get: { summary: "List personal notes", responses: { "200": { description: "Notes" } } },

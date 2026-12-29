@@ -1,0 +1,110 @@
+{
+  "manual": "organization",
+  "domain_key": "organization",
+  "title": "Scheduling, allocation and routing primer",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "organization.method",
+      "domain_key": "organization",
+      "section": "primer",
+      "title": "General method",
+      "text": "List resources, items, capacities and constraints. Separate hard constraints (must hold) from preferences (optimize). Build a feasible solution first, then improve it. Verify every constraint at the end.",
+      "tags": [
+        "constraints",
+        "capacity",
+        "feasible",
+        "verify"
+      ],
+      "source": "general method",
+      "diagnostic": {
+        "symptom": "Verifier reports a value out of bounds or a violated constraint",
+        "check": "Which constraint is broken and by how much?",
+        "fix": "Adjust the allocation to satisfy that constraint, then re-check all others"
+      }
+    },
+    {
+      "id": "organization.scheduling",
+      "domain_key": "organization",
+      "section": "idiom",
+      "title": "Scheduling with capacities",
+      "text": "Sort items by constraints (deadline, size, dependencies). Place each item in the earliest slot that fits capacity and compatibility requirements. Track remaining capacity per slot.",
+      "tags": [
+        "scheduling",
+        "capacity",
+        "slot",
+        "deadline"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "organization.dag",
+      "domain_key": "organization",
+      "section": "idiom",
+      "title": "Dependencies and ordering",
+      "text": "Model dependencies as a directed acyclic graph. Check for cycles first. A valid order places every prerequisite before its dependents; group into stages where items in one stage have no dependencies on each other.",
+      "tags": [
+        "dag",
+        "dependency",
+        "cycle",
+        "stage"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Dependency violation or cycle",
+        "check": "Does any item appear before its prerequisite?",
+        "fix": "Recompute the topological order and regroup stages"
+      }
+    },
+    {
+      "id": "organization.allocation",
+      "domain_key": "organization",
+      "section": "idiom",
+      "title": "Budget and resource allocation",
+      "text": "Respect minimum and maximum bounds per category, totals, and priorities. Allocate minimums first, then distribute the remainder by priority without exceeding maxima.",
+      "tags": [
+        "budget",
+        "allocation",
+        "bounds",
+        "priority"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "organization.routing",
+      "domain_key": "organization",
+      "section": "idiom",
+      "title": "Queue and ticket routing",
+      "text": "Apply routing rules in priority order: severity first, then category or skill match, then age. Break ties with a deterministic rule.",
+      "tags": [
+        "routing",
+        "priority",
+        "queue",
+        "triage"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Priority order mismatch",
+        "check": "Which tie-break or priority rule was applied differently?",
+        "fix": "Re-sort by the stated priority keys in order"
+      }
+    },
+    {
+      "id": "organization.output",
+      "domain_key": "organization",
+      "section": "checklist",
+      "title": "Output format",
+      "text": "Output only the requested JSON structure. Check key names, ordering requirements, and that all items appear exactly once.",
+      "tags": [
+        "json",
+        "format"
+      ],
+      "source": "general checklist",
+      "diagnostic": {
+        "symptom": "Expected JSON object",
+        "check": "Is the output wrapped in commentary or formatted as a list instead of an object?",
+        "fix": "Output only the JSON object in the requested shape"
+      }
+    }
+  ]
+}

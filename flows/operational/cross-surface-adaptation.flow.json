@@ -1,0 +1,431 @@
+{
+  "format": "flow/2",
+  "name": "Adapting an App Between Different Surfaces",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Expansion to a new client surface requested (Web, iOS, Android, Desktop, CLI, or Extension)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Audit Jobs-to-be-Done per surface: classify flows as Core-Parity, Surface-Native, or Deliberately-Omitted (avoid blind 1:1 port)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Define architecture boundary: extract platform-agnostic domain logic, schema, and sync engine into shared core; keep UI shell native"
+    },
+    {
+      "id": "s4",
+      "type": "decision",
+      "text": "Are domain contracts, API versioning, and offline conflict rules cleanly separated from UI?",
+      "branches": [
+        "Clean separation",
+        "Coupled - refactor core"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "parent": "s4",
+      "branch": 0,
+      "text": "Freeze shared state schema, typed API/SDK contracts, and golden cross-surface test fixtures"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "parent": "s4",
+      "branch": 1,
+      "text": "Extract business rules, validation, and local cache adapters out of view components into shared package"
+    },
+    {
+      "id": "s7",
+      "type": "goto",
+      "parent": "s4",
+      "branch": 1,
+      "text": "Go back to architecture boundary check (up to 3 rounds)",
+      "goto": "s3"
+    },
+    {
+      "id": "s8",
+      "type": "parallel",
+      "text": "Adapt layout, navigation, and input ergonomics per target surface in parallel",
+      "branches": [
+        "Layout & Navigation",
+        "Input Modalities",
+        "Design System Tokens"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "parent": "s8",
+      "branch": 0,
+      "text": "Map responsive breakpoints & canonical layouts: bottom tabs (mobile), nav rail (tablet), split/multi-window (desktop) (https://m3.material.io/foundations/layout/canonical-layouts | https://developer.apple.com/design/human-interface-guidelines/windows)"
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "parent": "s8",
+      "branch": 1,
+      "text": "Implement native inputs: >=44pt touch targets & swipe gestures on mobile; hover, right-click, and full keyboard shortcuts on desktop (https://developer.apple.com/design/human-interface-guidelines/inputs | https://developer.apple.com/design/human-interface-guidelines/keyboards)"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "parent": "s8",
+      "branch": 2,
+      "text": "Align semantic tokens (spacing, typography, dark/light, dynamic type) with Apple HIG & Material 3 (https://developer.apple.com/design/human-interface-guidelines/layout | https://m3.material.io/foundations/layout/applying-layout)"
+    },
+    {
+      "id": "s12",
+      "type": "parallel",
+      "text": "Wire native platform capabilities, deep linking, and offline resilience in parallel",
+      "branches": [
+        "Deep & Universal Links",
+        "Offline & Sync",
+        "Notifications & Share"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "parent": "s12",
+      "branch": 0,
+      "text": "Configure Apple Universal Links (AASA), Android App Links (assetlinks.json), and canonical web fallback URLs (https://developer.apple.com/ios/universal-links/ | https://developer.android.com/training/app-links/about)"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "parent": "s12",
+      "branch": 1,
+      "text": "Implement local-first queue, Service Worker caching (PWA), background sync, and graceful degraded states (https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation)"
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "parent": "s12",
+      "branch": 2,
+      "text": "Wire progressive permission prompts, Push API/APNs/FCM, Web App Manifest, and native Share Sheets (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps | https://developer.mozilla.org/en-US/docs/Web/API/Push_API)"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Run accessibility & inclusion parity audit: WCAG 2.2 AA contrast, focus order, VoiceOver/TalkBack, reduced motion, and 200% text scaling (https://www.w3.org/TR/WCAG22/ | https://developer.apple.com/design/human-interface-guidelines/accessibility)"
+    },
+    {
+      "id": "s17",
+      "type": "decision",
+      "text": "Does every core user journey pass WCAG 2.2 AA and native screen-reader/keyboard navigation?",
+      "branches": [
+        "Passes parity",
+        "Accessibility gaps found"
+      ]
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "parent": "s17",
+      "branch": 0,
+      "text": "Lock accessibility regression tests into CI across all target surfaces"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Fix missing ARIA/accessibility labels, focus traps, touch-target sizes, or gesture-only actions (https://developer.apple.com/design/human-interface-guidelines/gestures)"
+    },
+    {
+      "id": "s20",
+      "type": "goto",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Go back to accessibility parity audit (up to 3 rounds)",
+      "goto": "s16"
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Execute cross-surface QA matrix: real devices, viewports, offline->online sync, deep-link handoffs, and state continuity across surfaces (https://developer.apple.com/documentation/technotes/tn3155-debugging-universal-links)"
+    },
+    {
+      "id": "s22",
+      "type": "decision",
+      "text": "Does cross-surface state stay consistent with zero link breakage or layout overflow?",
+      "branches": [
+        "Consistent",
+        "Sync or link regressions"
+      ]
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "parent": "s22",
+      "branch": 0,
+      "text": "Sign off surface readiness with compatibility matrix (min OS, browser, API schema version)"
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "parent": "s22",
+      "branch": 1,
+      "text": "Resolve AASA/assetlinks caching, schema skew, or responsive layout defects (https://m3.material.io/components/navigation-rail/guidelines)"
+    },
+    {
+      "id": "s25",
+      "type": "goto",
+      "parent": "s22",
+      "branch": 1,
+      "text": "Go back to cross-surface QA matrix (up to 3 rounds)",
+      "goto": "s21"
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "Coordinate multi-surface release: deploy backward-compatible backend first, then store binaries, then feature-flag activation across surfaces"
+    },
+    {
+      "id": "s27",
+      "type": "wait",
+      "text": "Wait 48 hours to compare per-surface crash rates, task completion, and handoff funnels",
+      "wait": {
+        "amount": 48,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s28",
+      "type": "decision",
+      "text": "Are per-surface engagement, performance, and sync error rates within target bounds?",
+      "branches": [
+        "Healthy across surfaces",
+        "Surface-specific anomaly"
+      ]
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "parent": "s28",
+      "branch": 0,
+      "text": "Graduate new surface to GA and add it to the shared CI/CD and design-system governance cadence"
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "parent": "s28",
+      "branch": 1,
+      "text": "Gate degraded surface feature via remote flag, patch surface-specific bug, and re-verify handoffs"
+    },
+    {
+      "id": "s31",
+      "type": "goto",
+      "parent": "s28",
+      "branch": 1,
+      "text": "Go back to cross-surface QA matrix for targeted fix (up to 2 rounds)",
+      "goto": "s21"
+    },
+    {
+      "id": "s32",
+      "type": "end",
+      "text": "Multi-surface adaptation live with unified core and native UX parity"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "branch",
+      "label": "Clean separation"
+    },
+    {
+      "from": "s4",
+      "to": "s6",
+      "type": "branch",
+      "label": "Coupled - refactor core"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "parallel",
+      "label": "Layout & Navigation"
+    },
+    {
+      "from": "s8",
+      "to": "s10",
+      "type": "parallel",
+      "label": "Input Modalities"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "parallel",
+      "label": "Design System Tokens"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Deep & Universal Links"
+    },
+    {
+      "from": "s12",
+      "to": "s14",
+      "type": "parallel",
+      "label": "Offline & Sync"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "parallel",
+      "label": "Notifications & Share"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "Passes parity"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "branch",
+      "label": "Accessibility gaps found"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "branch",
+      "label": "Consistent"
+    },
+    {
+      "from": "s22",
+      "to": "s24",
+      "type": "branch",
+      "label": "Sync or link regressions"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "branch",
+      "label": "Healthy across surfaces"
+    },
+    {
+      "from": "s28",
+      "to": "s30",
+      "type": "branch",
+      "label": "Surface-specific anomaly"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s20",
+      "to": "s16",
+      "type": "loop"
+    },
+    {
+      "from": "s25",
+      "to": "s21",
+      "type": "loop"
+    },
+    {
+      "from": "s31",
+      "to": "s21",
+      "type": "loop"
+    }
+  ]
+}

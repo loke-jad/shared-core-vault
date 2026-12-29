@@ -1,0 +1,454 @@
+[
+ {
+  "file": "heutagogy-v2-loop.flow.json",
+  "import_note": "Opened 6 flows. Tap the flow name to switch between them.",
+  "flows_in_app": [
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Heutagogy v2 Closed Loop"
+  ],
+  "per": [
+   {
+    "flow": "Heutagogy v2 Closed Loop",
+    "nodes": 7,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Heutagogy v2 Round 1 Practice",
+    "nodes": 41,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Heutagogy v2 Stage 2 Training",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Heutagogy v2 Round 2 Eval",
+    "nodes": 25,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Heutagogy v2 Manual Lookup",
+    "nodes": 15,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": [
+     "warn 2 steps could run by themselves |  | Charge 1 costed consult and continue to the search below (Stripe); Charge 1 consult against the per-task budget (Stripe) |  | Mark as automated"
+    ]
+   },
+   {
+    "flow": "Heutagogy v2 Buddy Ladder",
+    "nodes": 20,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": [
+     "warn 1 step could run by itself |  | Rung 2: give one API or edge-case nudge, at most one line of pseudo-code (Webhook) |  | Mark as automated"
+    ]
+   }
+  ]
+ },
+ {
+  "file": "manuals/coding-bash.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual coding/bash"
+  ],
+  "per": [
+   {
+    "flow": "Manual coding/bash",
+    "nodes": 23,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/coding-c.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual coding/c"
+  ],
+  "per": [
+   {
+    "flow": "Manual coding/c",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/coding-javascript.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual coding/javascript"
+  ],
+  "per": [
+   {
+    "flow": "Manual coding/javascript",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/coding-python.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual coding/python"
+  ],
+  "per": [
+   {
+    "flow": "Manual coding/python",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/extrapolation.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual extrapolation"
+  ],
+  "per": [
+   {
+    "flow": "Manual extrapolation",
+    "nodes": 10,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/logic.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual extrapolation",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual logic"
+  ],
+  "per": [
+   {
+    "flow": "Manual logic",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/manuals-all.flow.json",
+  "import_note": "Opened 9 flows. Tap the flow name to switch between them.",
+  "flows_in_app": [
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Manual sysadmin",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual organization",
+   "Manual sports_betting",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual coding/python"
+  ],
+  "per": [
+   {
+    "flow": "Manual coding/python",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual coding/javascript",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual coding/c",
+    "nodes": 16,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual coding/bash",
+    "nodes": 23,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual sysadmin",
+    "nodes": 21,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": [
+     "warn 1 step could run by itself |  | Apply: Rewrite the fields minute to day-of-week and test with a cron parser (card sysadmin.schedule: cron and log rotation) (Google Calendar) |  | Mark as automated"
+    ]
+   },
+   {
+    "flow": "Manual logic",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual extrapolation",
+    "nodes": 10,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual organization",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   },
+   {
+    "flow": "Manual sports_betting",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/organization.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Manual sysadmin",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual organization",
+   "Manual sports_betting",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual organization"
+  ],
+  "per": [
+   {
+    "flow": "Manual organization",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/sports_betting.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual organization",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Manual sysadmin",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual organization",
+   "Manual sports_betting",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual sports_betting"
+  ],
+  "per": [
+   {
+    "flow": "Manual sports_betting",
+    "nodes": 14,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": []
+   }
+  ]
+ },
+ {
+  "file": "manuals/sysadmin.flow.json",
+  "import_note": "",
+  "flows_in_app": [
+   "Manual sports_betting",
+   "Manual organization",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Manual sysadmin",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual organization",
+   "Manual sports_betting",
+   "Manual logic",
+   "Manual extrapolation",
+   "Manual coding/python",
+   "Manual coding/javascript",
+   "Manual coding/c",
+   "Manual coding/bash",
+   "Heutagogy v2 Closed Loop",
+   "Heutagogy v2 Round 1 Practice",
+   "Heutagogy v2 Stage 2 Training",
+   "Heutagogy v2 Round 2 Eval",
+   "Heutagogy v2 Manual Lookup",
+   "Heutagogy v2 Buddy Ladder",
+   "Untitled flow",
+   "Manual sysadmin"
+  ],
+  "per": [
+   {
+    "flow": "Manual sysadmin",
+    "nodes": 21,
+    "problems": [],
+    "check_head": "The logic holds",
+    "check_bad": [],
+    "check_warn": [
+     "warn 1 step could run by itself |  | Apply: Rewrite the fields minute to day-of-week and test with a cron parser (card sysadmin.schedule: cron and log rotation) (Google Calendar) |  | Mark as automated"
+    ]
+   }
+  ]
+ }
+]

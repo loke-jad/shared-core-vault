@@ -1,0 +1,150 @@
+{
+  "manual": "sysadmin",
+  "domain_key": "sysadmin",
+  "title": "Sysadmin configuration primer and checker guide",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "sysadmin.method",
+      "domain_key": "sysadmin",
+      "section": "primer",
+      "title": "Configuration method",
+      "text": "Read every requirement and turn each into one directive or rule. Keep directives in the right block or context. Validate syntax with the service's own checker before restarting (for example nginx -t, haproxy -c, sshd -t, systemd-analyze verify).",
+      "tags": [
+        "config",
+        "validate",
+        "syntax",
+        "requirements"
+      ],
+      "source": "general method",
+      "diagnostic": {
+        "symptom": "Checker reports a missing requirement",
+        "check": "Which requirement in the task has no matching directive?",
+        "fix": "Add the missing directive in the correct block and rerun the checker"
+      }
+    },
+    {
+      "id": "sysadmin.web",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "Web servers and proxies",
+      "text": "Typical hardening: redirect plain HTTP to HTTPS, allow only modern TLS versions, set security headers, limit body size, configure upstreams with health checks, and forward client information with headers such as X-Forwarded-For and X-Forwarded-Proto.",
+      "tags": [
+        "nginx",
+        "proxy",
+        "tls",
+        "headers",
+        "upstream"
+      ],
+      "source": "nginx and HAProxy docs",
+      "diagnostic": {
+        "symptom": "Proxy works but client scheme or address is lost",
+        "check": "Are forwarding headers set on the proxy?",
+        "fix": "Add the forwarding headers the backend expects"
+      }
+    },
+    {
+      "id": "sysadmin.services",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "systemd units",
+      "text": "A unit file has [Unit], [Service] and [Install] sections. Service needs ExecStart with an absolute path; Restart=on-failure and RestartSec control restarts; User= drops privileges. Timers use [Timer] with OnCalendar. Enable with systemctl enable --now.",
+      "tags": [
+        "systemd",
+        "unit",
+        "execstart",
+        "timer",
+        "restart"
+      ],
+      "source": "man 5 systemd.service",
+      "diagnostic": {
+        "symptom": "Unit fails to start",
+        "check": "Is ExecStart an absolute path and are sections named correctly?",
+        "fix": "Fix the path or section, run systemctl daemon-reload, then check journalctl -u name"
+      }
+    },
+    {
+      "id": "sysadmin.schedule",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "cron and log rotation",
+      "text": "crontab fields: minute hour day-of-month month day-of-week. logrotate blocks list files, then directives such as daily/weekly, rotate N, compress, missingok, notifempty, create mode owner group, and postrotate/endscript.",
+      "tags": [
+        "cron",
+        "logrotate",
+        "schedule",
+        "rotate"
+      ],
+      "source": "man 5 crontab, man 8 logrotate",
+      "diagnostic": {
+        "symptom": "Schedule runs at the wrong time",
+        "check": "Are the five cron fields in the right order?",
+        "fix": "Rewrite the fields minute to day-of-week and test with a cron parser"
+      }
+    },
+    {
+      "id": "sysadmin.firewall",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "Firewall rules",
+      "text": "Rules are evaluated in order; put specific allow or deny rules before general ones. Default policy is usually drop. Allow established and related traffic, loopback, and only required ports. Keep a management access rule so you do not lock yourself out.",
+      "tags": [
+        "firewall",
+        "iptables",
+        "order",
+        "policy"
+      ],
+      "source": "iptables docs",
+      "diagnostic": {
+        "symptom": "A rule never matches",
+        "check": "Is an earlier, broader rule matching first?",
+        "fix": "Reorder so specific rules come before general ones"
+      }
+    },
+    {
+      "id": "sysadmin.containers",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "Container images",
+      "text": "Use small pinned base images, multi-stage builds to leave compilers out of the final image, COPY dependency files before source for caching, run as a non-root USER, and add a HEALTHCHECK where useful.",
+      "tags": [
+        "docker",
+        "dockerfile",
+        "multistage",
+        "user"
+      ],
+      "source": "Dockerfile reference"
+    },
+    {
+      "id": "sysadmin.logs",
+      "domain_key": "sysadmin",
+      "section": "idiom",
+      "title": "Log triage",
+      "text": "Parse logs with field-aware tools; count events per key with sort | uniq -c or associative arrays; filter by time window and status codes. Output must follow the requested format exactly, e.g. valid JSON with quoted keys.",
+      "tags": [
+        "logs",
+        "triage",
+        "count",
+        "json"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Verifier says output is not valid JSON",
+        "check": "Are all keys and string values in double quotes, with no trailing commas?",
+        "fix": "Emit JSON with a serializer such as jq -n or python -m json.tool"
+      }
+    },
+    {
+      "id": "sysadmin.checklist",
+      "domain_key": "sysadmin",
+      "section": "checklist",
+      "title": "Checklist",
+      "text": "Match the exact file format requested, include every requirement, validate with the native checker, and avoid invented directives.",
+      "tags": [
+        "checklist",
+        "format"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

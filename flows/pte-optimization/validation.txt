@@ -1,0 +1,21 @@
+[PASS] pte-optimization.flow.json :: PTE Optimization as Run (Qwen3-8B) :: nodes=8 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: PTE 1 BF16 Adapters and MMU Switching :: nodes=21 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: PTE 2 CPU Quantization to G1_int8 :: nodes=24 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: PTE 3 Late-Layer Patch and Slot Prototypes :: nodes=24 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: PTE 4 Multidomain Critic and Regimes :: nodes=17 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: PTE 5 Closed-Loop Learner Rounds :: nodes=31 errors=0 warnings=0
+[PASS] pte-optimization.flow.json :: Next: Strix Halo plan :: nodes=16 errors=0 warnings=0
+
+1 files, 7 flows, overall: PASS
+
+Headless-Chrome import/export round trip
+Import: Opened 7 flows. Tap the flow name to switch between them.
+[PASS] PTE Optimization as Run (Qwen3-8B) :: nodes=8 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+[PASS] PTE 1 BF16 Adapters and MMU Switching :: nodes=21 roundtrip problems=0 check=The logic holds BAD=0 warnings=1
+    warn  warn 1 step could run by itself |  | extract_backing.py rebuilt the read-only 0444 backing locally from shards 2-4: qwen3_8b_wg_8layers.bin, 805,306,368 bytes, SHA-256 b39561f7...6816e. (Claude) |  | Mark as automated
+[PASS] PTE 2 CPU Quantization to G1_int8 :: nodes=24 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+[PASS] PTE 3 Late-Layer Patch and Slot Prototypes :: nodes=24 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+[PASS] PTE 4 Multidomain Critic and Regimes :: nodes=17 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+[PASS] PTE 5 Closed-Loop Learner Rounds :: nodes=31 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+[PASS] Next: Strix Halo plan :: nodes=16 roundtrip problems=0 check=The logic holds BAD=0 warnings=0
+Browser errors: 0

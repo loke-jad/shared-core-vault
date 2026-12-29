@@ -1,0 +1,112 @@
+{
+  "manual": "sports_betting",
+  "domain_key": "sports_betting",
+  "title": "Odds, margin and staking primer",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "sports_betting.convert",
+      "domain_key": "sports_betting",
+      "section": "primer",
+      "title": "Odds conversions",
+      "text": "Decimal odds = payout per unit stake including stake. American positive A: decimal = 1 + A/100. American negative A: decimal = 1 + 100/|A|. Implied probability = 1 / decimal. Fractional f: decimal = 1 + f.",
+      "tags": [
+        "odds",
+        "decimal",
+        "american",
+        "implied",
+        "probability"
+      ],
+      "source": "general formula reference",
+      "diagnostic": {
+        "symptom": "Converted odds far from expected",
+        "check": "Was the sign of the American odds handled with the right formula?",
+        "fix": "Apply the positive or negative formula according to the sign"
+      }
+    },
+    {
+      "id": "sports_betting.margin",
+      "domain_key": "sports_betting",
+      "section": "idiom",
+      "title": "Bookmaker margin and fair odds",
+      "text": "Sum implied probabilities over all outcomes; the excess over 1 is the overround. Multiplicative normalization: fair probability = implied / sum. Fair decimal odds = 1 / fair probability. Two-way and three-way markets use the same approach.",
+      "tags": [
+        "margin",
+        "overround",
+        "devig",
+        "fair",
+        "normalize"
+      ],
+      "source": "general formula reference",
+      "diagnostic": {
+        "symptom": "Fair probability equals raw implied probability",
+        "check": "Was the overround removed by dividing by the sum of implied probabilities?",
+        "fix": "Normalize by the total implied probability"
+      }
+    },
+    {
+      "id": "sports_betting.ev",
+      "domain_key": "sports_betting",
+      "section": "idiom",
+      "title": "Expected value",
+      "text": "EV per unit stake = p * (decimal - 1) - (1 - p) = p * decimal - 1, where p is the true or fair win probability. EV% = EV * 100. Positive EV means the offered price is higher than the fair price.",
+      "tags": [
+        "ev",
+        "expected value",
+        "probability"
+      ],
+      "source": "general formula reference",
+      "diagnostic": {
+        "symptom": "EV sign or magnitude wrong",
+        "check": "Is p the fair probability and is the offered decimal price used?",
+        "fix": "Recompute p * decimal - 1"
+      }
+    },
+    {
+      "id": "sports_betting.kelly",
+      "domain_key": "sports_betting",
+      "section": "idiom",
+      "title": "Kelly staking",
+      "text": "Full Kelly fraction f = (b * p - q) / b, where b = decimal - 1 and q = 1 - p. Fractional Kelly multiplies f by a factor such as 1/2. Apply caps after scaling. Never stake a negative fraction; treat it as no bet.",
+      "tags": [
+        "kelly",
+        "staking",
+        "fraction",
+        "cap"
+      ],
+      "source": "general formula reference",
+      "diagnostic": {
+        "symptom": "Kelly fraction off by a factor",
+        "check": "Was full Kelly returned where fractional Kelly was requested, or the reverse?",
+        "fix": "Apply the requested fraction and then the cap"
+      }
+    },
+    {
+      "id": "sports_betting.parlay",
+      "domain_key": "sports_betting",
+      "section": "idiom",
+      "title": "Parlays and arbitrage",
+      "text": "Parlay decimal odds = product of leg decimal odds (independent legs). Parlay probability = product of leg probabilities. Arbitrage exists when the sum of 1/best_decimal across outcomes is below 1; stake proportional to 1/odds.",
+      "tags": [
+        "parlay",
+        "arbitrage",
+        "product",
+        "stake"
+      ],
+      "source": "general formula reference"
+    },
+    {
+      "id": "sports_betting.output",
+      "domain_key": "sports_betting",
+      "section": "checklist",
+      "title": "Output format and rounding",
+      "text": "Round as requested (often 4 decimals for probabilities). Return probabilities as fractions between 0 and 1 unless percentages are requested. Output valid JSON with the exact keys.",
+      "tags": [
+        "rounding",
+        "json",
+        "format"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

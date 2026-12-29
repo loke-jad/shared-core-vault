@@ -4,7 +4,7 @@ Read this before any write. The vault is plain Markdown + YAML frontmatter + wik
 
 ## Layers
 
-- **Core** (`Core/`, `Home.md`, `_Attachments/flows/`): shared, versioned, read-only. Operators publish immutable releases. Playbooks start as `status: staged`.
+- **Core** (`Core/`, `Home.md`, `_Attachments/flows/`, `_Attachments/bundles/`): shared, versioned, read-only. Operators publish immutable releases. Playbooks start as `status: staged`. Flow Builder JSON uses `flow/2` or `flow-set/1`.
 - **Overlay** (`Personal/`): private notes and annotations for one reader. Annotations key on the stable playbook `id` and store the note hash, so they survive core upgrades and are flagged when the note changes or disappears.
 - **Staging** (`00_Inbox` equivalent, API `/staging`, MCP staging tools): the only write zone for agents.
 
@@ -38,6 +38,7 @@ Personal notes use `id`, `title`, `type: note`, `status`, `tags`. Annotations us
 ## Retrieval
 
 - Search first (`search_notes` / `GET /api/v1/search`).
+- Manual lookup for the heutagogy loop is `consult_manual` / `GET /api/v1/manuals/consult`. It searches only the requested domain cards and returns at most two.
 - Open `_Index` / Home before browsing folders.
 - Read at most the top few hits in full.
 - Wikilinks use `[[Core/group/slug|Title]]` or `[[id]]`.
