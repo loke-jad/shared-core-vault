@@ -1,0 +1,472 @@
+{
+  "format": "flow/2",
+  "name": "Obsidian Agentic Second Brain (Setup to Daily Agent Loop)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Start building an Obsidian agentic second brain: a plain-Markdown vault that you, your phone, and headless agents on desktops and servers can all read and write safely (https://obsidian.md/help/obsidian-flavored-markdown)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "P1 Vault architecture: create the vault with 00_Inbox (agent-staging, clips, voice), 01_Projects, 02_Areas/KB, 03_Resources, 04_Archives, 05_Daily, _Templates, _Index and _Attachments; keep 02_Areas/KB and 04_Archives names consistent with the rest of the vault"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "P1 Schema: define YAML Properties for every note: id, type, status, created, updated, source, tags, confidence, reviewed_by; set a default template for new notes (Obsidian 1.16) so humans and agents start from the same schema (https://obsidian.md/help/properties)"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "P1 Agent contract: write AGENTS.md at the vault root with folder boundaries, write zones (agents write only to 00_Inbox/agent-staging and append to 05_Daily), linking rules, frontmatter schema and promotion rules (https://agents.md/)"
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "P1 Install the official Obsidian agent skills (obsidian-markdown, obsidian-bases, json-canvas, obsidian-cli, obsidian-headless, defuddle, knap), released November 2026 (https://github.com/obsidianmd/obsidian-skills)"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "P2 Core stack: enable core Bases for database views (table, list, cards, kanban, map) saved as .base files, plus Canvas, Daily notes, Templates, Backlinks and File recovery (https://obsidian.md/help/bases)"
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "P2 Community plugins, lean set: Templater and QuickAdd for capture templates, Tasks for task queries, Omnisearch for ranked search, Linter for frontmatter hygiene, Obsidian Git for history (https://github.com/SilentVoid13/Templater)"
+    },
+    {
+      "id": "s8",
+      "type": "decision",
+      "text": "Do any existing notes or dashboards depend on Dataview queries that Bases cannot express (inline DQL, dataviewjs)?",
+      "branches": [
+        "Yes: keep Dataview for those",
+        "No: Bases only"
+      ]
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Keep Dataview installed only for legacy queries; its last release is 0.5.68 (April 2025). Do not start new dashboards in Datacore, which is still work in progress (https://github.com/blacksmithgu/datacore)",
+      "parent": "s8",
+      "branch": 0
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "text": "Build all new indexes and dashboards as Bases views over the shared Properties, and query them from scripts with the CLI command base:query format=json (https://obsidian.md/help/bases/syntax)",
+      "parent": "s8",
+      "branch": 1
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "P2 Capture: install the official Obsidian Web Clipper with templates that fill the schema (type: clip, source, status: inbox) and route clips into 00_Inbox/clips (https://obsidian.md/help/web-clipper/templates)"
+    },
+    {
+      "id": "s12",
+      "type": "decision",
+      "text": "Which sync path fits: fully self-hosted on a server you control, or official Obsidian Sync with its headless client?",
+      "branches": [
+        "Self-hosted LiveSync",
+        "Official Obsidian Sync"
+      ]
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "P3 Run CouchDB on a server you control, behind TLS and set up Self-hosted LiveSync with end-to-end encryption on desktop and phone; never combine it with Obsidian Sync or iCloud on the same vault (https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md)",
+      "parent": "s12",
+      "branch": 0
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "P3 On headless workers, sync the vault headlessly with the Self-hosted LiveSync CLI (Node.js 22.22+), which supports the same encryption and conflict handling without Obsidian running (https://github.com/vrtmrz/obsidian-livesync/blob/main/src/apps/cli/README.md)",
+      "parent": "s12",
+      "branch": 0
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "P3 Subscribe to Obsidian Sync with end-to-end encryption (default) and connect desktop and phone (https://obsidian.md/help/sync/security)",
+      "parent": "s12",
+      "branch": 1
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "P3 On servers, install Obsidian Headless (open beta, Node.js 22+): ob login, ob sync-setup, then ob sync --continuous; use only one sync method per device (https://obsidian.md/help/sync/headless)",
+      "parent": "s12",
+      "branch": 1
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "P3 Canonical history: make the vault a Git repo with a private remote on a server you control; obsidian-git auto-commits on desktop, and a cron or systemd timer commits server-side changes so every agent edit can be diffed and reverted (https://github.com/Vinzent03/obsidian-git)"
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "P3 Back up independently of sync: nightly Git push plus an off-site snapshot, because sync also propagates deletions (LiveSync docs note sync and backups serve different purposes)"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "P4 Retrieval: index the vault with qmd (local BM25 + vector search + LLM reranker) and expose it to agents through qmd mcp with query, get, multi_get and metadata tools (https://github.com/tobi/qmd)"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "P4 Headless vault access: run MCPVault on each server, pointed at the vault root; use --read-only for reader agents and --disable-tools delete_note,move_note,move_file for writer agents (https://github.com/bitbonsai/mcpvault)"
+    },
+    {
+      "id": "s21",
+      "type": "decision",
+      "text": "Does an agent need Obsidian-aware actions (active note, command palette, Templater, Bases queries) that only a running desktop app provides?",
+      "branches": [
+        "Yes: desktop bridge",
+        "No: headless only"
+      ]
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "On an always-on desktop, enable Local REST API with its built-in MCP server at https://127.0.0.1:27124/mcp/ and use conditional writes (If-Match ETag) so agents never overwrite unseen edits (https://github.com/coddingtonbear/obsidian-local-rest-api)",
+      "parent": "s21",
+      "branch": 0
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Keep server agents on files + Git + MCPVault + qmd; on a desktop, the official Obsidian CLI can also run search, daily:append, property:set and base:query (https://obsidian.md/help/cli)",
+      "parent": "s21",
+      "branch": 1
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "text": "P5 Capture loop: humans capture via Web Clipper, mobile Quick Capture or Voice Capture; agents capture research into 00_Inbox/agent-staging with status: staged, confidence and source filled in"
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "text": "P5 Agent session: read AGENTS.md, search with qmd, open only the top hits and _Index MOCs, then write or append in the staging zone and record the change in the daily agent log"
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "P5 Commit: stage only the agent's own files and commit with a message naming the agent, note id and source; push to the private remote"
+    },
+    {
+      "id": "s27",
+      "type": "decision",
+      "text": "Did Git or the sync engine report a conflict or conflict copy for any file the agent touched?",
+      "branches": [
+        "Conflict",
+        "Clean"
+      ]
+    },
+    {
+      "id": "s28",
+      "type": "step",
+      "text": "Recovery: stop writing, keep both versions, diff them, merge by hand or with the obsidian-git conflict view, commit the resolution; retry at most 2 times, then leave the file for human review (https://publish.obsidian.md/git-doc)",
+      "parent": "s27",
+      "branch": 0
+    },
+    {
+      "id": "s29",
+      "type": "goto",
+      "text": "Go back to the conflict check after resolving, up to 2 retries",
+      "parent": "s27",
+      "branch": 0
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "text": "P5 Review queue: a Bases view lists 00_Inbox/agent-staging where status = staged, showing source, confidence and agent",
+      "parent": "s27",
+      "branch": 1
+    },
+    {
+      "id": "s31",
+      "type": "decision",
+      "text": "Does the staged note pass review: schema valid, sources cited, no duplicates, confidence acceptable to the reviewer?",
+      "branches": [
+        "Promote",
+        "Revise",
+        "Reject"
+      ]
+    },
+    {
+      "id": "s32",
+      "type": "step",
+      "text": "Promote: move the note into 02_Areas/KB or 01_Projects, set status: canonical and reviewed_by, add links from the relevant _Index MOC, commit",
+      "parent": "s31",
+      "branch": 0
+    },
+    {
+      "id": "s33",
+      "type": "step",
+      "text": "Revise: reviewer leaves comments in the note, agent rewrites it in staging; limit to 3 revision rounds, then reject",
+      "parent": "s31",
+      "branch": 1
+    },
+    {
+      "id": "s34",
+      "type": "goto",
+      "text": "Go back to agent session for revision, max 3 rounds",
+      "parent": "s31",
+      "branch": 1
+    },
+    {
+      "id": "s35",
+      "type": "step",
+      "text": "Reject: move the note to 04_Archives/rejected with status: rejected and the reason, so agents can learn what was declined",
+      "parent": "s31",
+      "branch": 2
+    },
+    {
+      "id": "s36",
+      "type": "step",
+      "text": "Weekly hygiene: run Linter on frontmatter, fix broken links, refresh qmd embeddings, review Git history of agent commits, prune stale staging notes older than 30 days"
+    },
+    {
+      "id": "s37",
+      "type": "goto",
+      "text": "Go back to the capture loop for the next day of capture and agent sessions (ongoing daily loop)"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s32",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s35",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "branch",
+      "label": "Yes: keep Dataview for those"
+    },
+    {
+      "from": "s8",
+      "to": "s10",
+      "type": "branch",
+      "label": "No: Bases only"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "branch",
+      "label": "Self-hosted LiveSync"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "branch",
+      "label": "Official Obsidian Sync"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "branch",
+      "label": "Yes: desktop bridge"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "branch",
+      "label": "No: headless only"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "branch",
+      "label": "Conflict"
+    },
+    {
+      "from": "s27",
+      "to": "s30",
+      "type": "branch",
+      "label": "Clean"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s27",
+      "type": "loop"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "branch",
+      "label": "Promote"
+    },
+    {
+      "from": "s31",
+      "to": "s33",
+      "type": "branch",
+      "label": "Revise"
+    },
+    {
+      "from": "s31",
+      "to": "s35",
+      "type": "branch",
+      "label": "Reject"
+    },
+    {
+      "from": "s33",
+      "to": "s34",
+      "type": "next"
+    },
+    {
+      "from": "s34",
+      "to": "s25",
+      "type": "loop"
+    },
+    {
+      "from": "s37",
+      "to": "s24",
+      "type": "loop"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "version": "v1",
+  "notes": {
+    "app-release": {
+      "title": "Releasing an App (End-to-End Playbook)",
+      "group": "operational",
+      "path": "Core/operational/app-release.md",
+      "flow": "_Attachments/flows/app-release.flow.json",
+      "related": [
+        "how-to-gcp",
+        "how-to-supabase",
+        "marketing-campaign",
+        "cross-surface-adaptation"
+      ]
+    },
+    "cross-surface-adaptation": {
+      "title": "Adapting an App Between Different Surfaces",
+      "group": "operational",
+      "path": "Core/operational/cross-surface-adaptation.md",
+      "flow": "_Attachments/flows/cross-surface-adaptation.flow.json",
+      "related": [
+        "app-release",
+        "marketing-campaign"
+      ]
+    },
+    "marketing-campaign": {
+      "title": "Running a Successful Marketing Campaign",
+      "group": "operational",
+      "path": "Core/operational/marketing-campaign.md",
+      "flow": "_Attachments/flows/marketing-campaign.flow.json",
+      "related": [
+        "app-release",
+        "cross-surface-adaptation"
+      ]
+    },
+    "how-to-gcp": {
+      "title": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-gcp.md",
+      "flow": "_Attachments/flows/how-to-gcp.flow.json",
+      "related": [
+        "how-to-supabase",
+        "app-release"
+      ]
+    },
+    "how-to-notion": {
+      "title": "How to Notion (Workspace, Databases, API & Hygiene)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-notion.md",
+      "flow": "_Attachments/flows/how-to-notion.flow.json",
+      "related": [
+        "obsidian-agentic-second-brain"
+      ]
+    },
+    "how-to-supabase": {
+      "title": "How to Supabase (Local Dev to Production)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-supabase.md",
+      "flow": "_Attachments/flows/how-to-supabase.flow.json",
+      "related": [
+        "how-to-gcp",
+        "app-release"
+      ]
+    },
+    "american-bureaucracy-101": {
+      "title": "American Bureaucracy 101 (Universal Agency Playbook)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/american-bureaucracy-101.md",
+      "flow": "_Attachments/flows/american-bureaucracy-101.flow.json",
+      "related": [
+        "identity-and-vital-records",
+        "starting-a-business-us"
+      ]
+    },
+    "identity-and-vital-records": {
+      "title": "Creating & Locking Down Your Legal and Digital Identity",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/identity-and-vital-records.md",
+      "flow": "_Attachments/flows/identity-and-vital-records.flow.json",
+      "related": [
+        "american-bureaucracy-101",
+        "us-taxes-101"
+      ]
+    },
+    "starting-a-business-us": {
+      "title": "Starting a US Business (LLC Formation to Compliance)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/starting-a-business-us.md",
+      "flow": "_Attachments/flows/starting-a-business-us.flow.json",
+      "related": [
+        "us-taxes-101",
+        "american-bureaucracy-101"
+      ]
+    },
+    "us-taxes-101": {
+      "title": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/us-taxes-101.md",
+      "flow": "_Attachments/flows/us-taxes-101.flow.json",
+      "related": [
+        "starting-a-business-us",
+        "american-bureaucracy-101"
+      ]
+    },
+    "comfyui-filmmaking": {
+      "title": "ComfyUI End-to-End Filmmaking (>5-Min Movie)",
+      "group": "creative",
+      "path": "Core/creative/comfyui-filmmaking.md",
+      "flow": "_Attachments/flows/comfyui-filmmaking.flow.json",
+      "related": [
+        "marketing-campaign"
+      ]
+    },
+    "obsidian-agentic-second-brain": {
+      "title": "Obsidian Agentic Second Brain (Setup to Daily Agent Loop)",
+      "group": "knowledge",
+      "path": "Core/knowledge/obsidian-agentic-second-brain.md",
+      "flow": "_Attachments/flows/obsidian-agentic-second-brain.flow.json",
+      "related": [
+        "how-to-notion"
+      ]
+    }
+  },
+  "files": {
+    "Core/apps-and-infra/how-to-gcp.md": "7e79d0d55a9197abcce2930971330bb47f3a9a83952037ed563d5b83c38276ed",
+    "Core/apps-and-infra/how-to-notion.md": "a57e96b3a491417ad5a2fe34dcea167c8a35fa58c5a3c06d3a2899b495bac772",
+    "Core/apps-and-infra/how-to-supabase.md": "0d17ac15a31a0e59ad279754bdf938fd0c1ce60a98b173b1bcc497e98184e07a",
+    "Core/creative/comfyui-filmmaking.md": "a722b4a0f66528d243c17e54a09e0fe3f943ff68823b134dcc238f9cbdb9d46f",
+    "Core/knowledge/obsidian-agentic-second-brain.md": "383b232788c6e9f4d3a18f88606f0a76e9a8f8ef53e4d1a2438a5742af02d775",
+    "Core/operational/app-release.md": "7529179136b822ac4d579f2419d8b820b1917f442e40329580ecbebf5769c34e",
+    "Core/operational/cross-surface-adaptation.md": "ad8a1c9c1d1a1bade93ff244b788ac82a95d29681a1d55dcdbda9398cc6edefa",
+    "Core/operational/marketing-campaign.md": "7c58e676d53ffe80007b04699e0386c7dd29bb797bf00e1e5468772ef1db6ab4",
+    "Core/real-life-us/american-bureaucracy-101.md": "925f37d75bd08f1944d43766aaa6533f344efed1cca6abe4209b744ec644640c",
+    "Core/real-life-us/identity-and-vital-records.md": "5e37d79d110f033fbce3345b92540b6cceaa5ad133693df7d145103720179e95",
+    "Core/real-life-us/starting-a-business-us.md": "ae4ccdc38fea13201bc4a5d1a0885c86baac82d5787a0780bb8eb42a866be50b",
+    "Core/real-life-us/us-taxes-101.md": "70229731d2f1cd09a1220bf475def8565cf253c5ee39100bbda2460dee32ef7b",
+    "Home.md": "d8077f96ea0cc3bee62a41116e2d47e7aa62d50f378adeac0708d83c5371d4b3",
+    "_Attachments/flows/american-bureaucracy-101.flow.json": "d0c774fb44f22dfba8c6e337b5aa10c9282b2bba06d5a3be494d24fd6202d7a1",
+    "_Attachments/flows/app-release.flow.json": "2e7e638bfc0b525fb616f0a8c0c86ddf88e027bec81a6c9c2415bbf19293bfc0",
+    "_Attachments/flows/comfyui-filmmaking.flow.json": "27030215acdd9dc54953f666696f87c630f9f916e3397c6f9374692c9bbdf22e",
+    "_Attachments/flows/cross-surface-adaptation.flow.json": "971bfe6465ea99bbf30c610ed8ebb32ae2787dc39af78bc3151d4699094a4cac",
+    "_Attachments/flows/how-to-gcp.flow.json": "64d0f481b3a37830e6672735db29f92e92e13a3b785abfe58cbdfeae76e04bbe",
+    "_Attachments/flows/how-to-notion.flow.json": "6c1c0719c1016b1f173b3da0607b0d69cd2fa1f2a551ac75c1f4fff0ef62663a",
+    "_Attachments/flows/how-to-supabase.flow.json": "e7ae5bb4ecf6bab3b2855317bd68a7307cf4352aaff354241c34e6be1e0ffc01",
+    "_Attachments/flows/identity-and-vital-records.flow.json": "d831d58c1c47a4a4930b0233b8205069d5b01819c12c116ff93764a92894ad47",
+    "_Attachments/flows/marketing-campaign.flow.json": "16647f1a9877a9815e1f3b1b5b8c410c1d4d0013bd5eea9ea8ca677ed629e62d",
+    "_Attachments/flows/obsidian-agentic-second-brain.flow.json": "5b09f3302831f1bd8b5b8f402f151712917c38fa2327765373726f7c934f9025",
+    "_Attachments/flows/starting-a-business-us.flow.json": "b3bdb719a7fbaa31b8dc98f69e5882184c61a95a646eaa0e145a0edcf8811566",
+    "_Attachments/flows/us-taxes-101.flow.json": "a1a33494fb493b850e2d70e1401988cd2154a58714f61d841a8b6208d2a71ed3"
+  }
+}

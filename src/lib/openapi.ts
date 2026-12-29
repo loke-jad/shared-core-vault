@@ -1,0 +1,83 @@
+export const openApiSpec = {
+  openapi: "3.1.0",
+  info: {
+    title: "Shared Core Vault API",
+    version: "1.0.0",
+    description:
+      "Versioned REST API for the shared read-only core vault and each reader's private overlay. Authenticate with a Grok Bot session (browser) or a scoped personal access token.",
+  },
+  servers: [{ url: "/api/v1" }],
+  components: {
+    securitySchemes: {
+      bearer: { type: "http", scheme: "bearer" },
+    },
+    schemas: {
+      Error: {
+        type: "object",
+        properties: {
+          error: {
+            type: "object",
+            properties: {
+              code: { type: "string" },
+              message: { type: "string" },
+              request_id: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+  },
+  security: [{ bearer: [] }],
+  paths: {
+    "/me": { get: { summary: "Current reader", responses: { "200": { description: "Profile" } } } },
+    "/vault": { get: { summary: "Merged vault index", responses: { "200": { description: "Index" } } } },
+    "/notes/{id}": { get: { summary: "Read a core note", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Note" } } } },
+    "/notes/{id}/flow": { get: { summary: "Flow Builder JSON", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Flow" } } } },
+    "/search": { get: { summary: "Search core and overlay", parameters: [{ name: "q", in: "query", schema: { type: "string" } }], responses: { "200": { description: "Hits" } } } },
+    "/personal": {
+      get: { summary: "List personal notes", responses: { "200": { description: "Notes" } } },
+      post: { summary: "Create a personal note", responses: { "200": { description: "Created" } } },
+    },
+    "/personal/{id}": {
+      get: { summary: "Read a personal note", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Note" } } },
+      patch: { summary: "Update a personal note", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Updated" } } },
+      delete: { summary: "Delete a personal note", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Deleted" } } },
+    },
+    "/annotations": {
+      get: { summary: "List annotations", responses: { "200": { description: "Annotations" } } },
+      post: { summary: "Create an annotation", responses: { "200": { description: "Created" } } },
+    },
+    "/annotations/{id}": {
+      patch: { summary: "Update an annotation", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Updated" } } },
+      delete: { summary: "Delete an annotation", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Deleted" } } },
+    },
+    "/export": { get: { summary: "Download an Obsidian-ready ZIP", responses: { "200": { description: "ZIP" } } } },
+    "/prefs": {
+      get: { summary: "Read preferences", responses: { "200": { description: "Prefs" } } },
+      put: { summary: "Update preferences", responses: { "200": { description: "Prefs" } } },
+    },
+    "/tokens": {
+      get: { summary: "List API tokens", responses: { "200": { description: "Tokens" } } },
+      post: { summary: "Create a scoped token", responses: { "200": { description: "Token (shown once)" } } },
+    },
+    "/tokens/{id}": { delete: { summary: "Revoke a token", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Revoked" } } } },
+    "/staging": {
+      get: { summary: "List staging inbox", responses: { "200": { description: "Items" } } },
+      post: { summary: "Create a staging item", responses: { "200": { description: "Created" } } },
+    },
+    "/webhooks": {
+      get: { summary: "List webhooks", responses: { "200": { description: "Webhooks" } } },
+      post: { summary: "Register a webhook", responses: { "200": { description: "Created" } } },
+    },
+    "/admin/settings": {
+      get: { summary: "Server settings", responses: { "200": { description: "Settings" } } },
+      put: { summary: "Update server settings", responses: { "200": { description: "Settings" } } },
+    },
+    "/admin/users": { get: { summary: "List users", responses: { "200": { description: "Users" } } } },
+    "/admin/releases": { get: { summary: "List core releases", responses: { "200": { description: "Releases" } } } },
+    "/admin/audit": { get: { summary: "Audit log", responses: { "200": { description: "Events" } } } },
+    "/admin/health": { get: { summary: "Health", responses: { "200": { description: "Status" } } } },
+    "/admin/housekeeping": { post: { summary: "Run housekeeping", responses: { "200": { description: "Report" } } } },
+    "/admin/review": { get: { summary: "Content review queue", responses: { "200": { description: "Queue" } } } },
+  },
+} as const;

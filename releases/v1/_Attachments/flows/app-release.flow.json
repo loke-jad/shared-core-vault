@@ -1,0 +1,425 @@
+{
+  "format": "flow/2",
+  "name": "Releasing an App (End-to-End Playbook)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Release candidate requested on main branch for target version (SemVer 2.0.0: https://semver.org/)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Cut release branch, freeze scope, lock dependency hashes, and generate changelog + migration notes (https://semver.org/)"
+    },
+    {
+      "id": "s3",
+      "type": "parallel",
+      "text": "Run pre-flight build, supply-chain security, and telemetry checks in parallel",
+      "branches": [
+        "Build & SBOM",
+        "Security & Privacy",
+        "Telemetry & Perf"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "parent": "s3",
+      "branch": 0,
+      "text": "Produce reproducible builds, CycloneDX/SPDX SBOM, and SLSA provenance attestations (https://slsa.dev/spec/v1.0/ | https://owasp.org/blog/2025/02/24/advisory-on-implementation-of-software-bill-of-materials-for-vulnerability-management.html)"
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "parent": "s3",
+      "branch": 1,
+      "text": "Run SAST/DAST, secret scan, and OWASP MAS checks; verify zero critical CVEs (https://cheatsheetseries.owasp.org/cheatsheets/Mobile_Application_Security_Cheat_Sheet.html)"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "parent": "s3",
+      "branch": 2,
+      "text": "Upload debug symbols/dSYMs/source maps and verify Sentry Release Health + crash/ANR beacons (https://docs.sentry.io/product/releases/health/)"
+    },
+    {
+      "id": "s7",
+      "type": "decision",
+      "text": "Do all pre-flight builds, SBOM, security scans, and symbol uploads pass?",
+      "branches": [
+        "Pass",
+        "Fail (fix & retry)"
+      ]
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "parent": "s7",
+      "branch": 0,
+      "text": "Tag verified release candidate and archive immutable build artifacts with SHA-256 checksums"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "parent": "s7",
+      "branch": 1,
+      "text": "Patch failing tests, vulnerable dependencies, or missing symbols on the release branch"
+    },
+    {
+      "id": "s10",
+      "type": "goto",
+      "parent": "s7",
+      "branch": 1,
+      "text": "Go back to pre-flight checks (up to 3 rounds before aborting release)",
+      "goto": "s3"
+    },
+    {
+      "id": "s11",
+      "type": "parallel",
+      "text": "Sign, notarize, and prepare platform compliance packages in parallel",
+      "branches": [
+        "Apple iOS / macOS",
+        "Google Play Android",
+        "Web / Desktop"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "parent": "s11",
+      "branch": 0,
+      "text": "Code-sign with hardened runtime, notarize macOS binaries, and update PrivacyInfo.xcprivacy + App Privacy labels (https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution | https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "parent": "s11",
+      "branch": 1,
+      "text": "Sign AAB with Play App Signing, verify Play Integrity API, and update Data Safety declarations (https://developer.android.com/privacy-and-security/declare-data-use | https://developer.android.com/google/play/integrity/overview)"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "parent": "s11",
+      "branch": 2,
+      "text": "Sign desktop auto-update manifests (Electron/Sparkle) and stage immutable CDN/PWA bundles with rollback pointers (https://www.electronjs.org/docs/latest/tutorial/updates)"
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Deploy to Internal & Beta tracks (TestFlight + Play Closed Testing + Staging web) and run smoke tests (https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | https://developer.android.com/distribute/best-practices/launch/test-tracks)"
+    },
+    {
+      "id": "s16",
+      "type": "wait",
+      "text": "Wait 24 hours to soak beta builds across real devices and OS versions",
+      "wait": {
+        "amount": 24,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s17",
+      "type": "decision",
+      "text": "Does beta soak hit >=99.5% crash-free sessions with zero P0/P1 blockers?",
+      "branches": [
+        "Yes - submit",
+        "No - fix regression"
+      ]
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "parent": "s17",
+      "branch": 0,
+      "text": "Submit store binaries with demo credentials, release notes, and review checklist (https://developer.apple.com/app-store/review/guidelines/ | https://developer.android.com/distribute/console)"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Triage beta crashes/ANRs, cherry-pick fix, and increment build number"
+    },
+    {
+      "id": "s20",
+      "type": "goto",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Go back to pre-flight checks for new RC build (up to 3 rounds)",
+      "goto": "s3"
+    },
+    {
+      "id": "s21",
+      "type": "decision",
+      "text": "Did Apple App Review and Google Play review approve the release?",
+      "branches": [
+        "Approved",
+        "Rejected"
+      ]
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "parent": "s21",
+      "branch": 0,
+      "text": "Start staged rollout: Apple 7-day Phased Release (1%->100%) and Google Play 5%->20%->50%->100% (https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/)"
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "parent": "s21",
+      "branch": 1,
+      "text": "Address reviewer citation (metadata, privacy label, or binary fix) and appeal or resubmit (https://developer.apple.com/app-store/user-privacy-and-data-use/)"
+    },
+    {
+      "id": "s24",
+      "type": "goto",
+      "parent": "s21",
+      "branch": 1,
+      "text": "Go back to beta & store submission after fix (up to 2 rounds)",
+      "goto": "s15"
+    },
+    {
+      "id": "s25",
+      "type": "wait",
+      "text": "Wait 24 hours at each rollout ring while monitoring Android Vitals, Sentry Release Health, and SRE error budget",
+      "wait": {
+        "amount": 24,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s26",
+      "type": "decision",
+      "text": "Are crash rate <1.09%, ANR <0.47%, and error budget healthy at current rollout ring?",
+      "branches": [
+        "Healthy - advance to 100%",
+        "Degraded - halt & hotfix"
+      ]
+    },
+    {
+      "id": "s27",
+      "type": "step",
+      "parent": "s26",
+      "branch": 0,
+      "text": "Promote rollout to 100%, publish release notes, and archive live metrics snapshot (https://developer.android.com/google/play/vitals/crash | https://sre.google/workbook/error-budget-policy/)"
+    },
+    {
+      "id": "s28",
+      "type": "step",
+      "parent": "s26",
+      "branch": 1,
+      "text": "Halt staged rollout, flip server kill-switches, cut hotfix, and request Apple Expedited Review if critical (https://developer.apple.com/help/app-review/after-submitting-for-review/request-expedited-review/)"
+    },
+    {
+      "id": "s29",
+      "type": "goto",
+      "parent": "s26",
+      "branch": 1,
+      "text": "Go back to pre-flight checks for hotfix build (up to 2 rounds)",
+      "goto": "s3"
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "text": "Run blameless post-release retro: log review friction, crash diffs, and update release checklist (https://sre.google/sre-book/postmortem-culture/)"
+    },
+    {
+      "id": "s31",
+      "type": "end",
+      "text": "Release complete at 100% with post-release learnings captured"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s30",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "parallel",
+      "label": "Build & SBOM"
+    },
+    {
+      "from": "s3",
+      "to": "s5",
+      "type": "parallel",
+      "label": "Security & Privacy"
+    },
+    {
+      "from": "s3",
+      "to": "s6",
+      "type": "parallel",
+      "label": "Telemetry & Perf"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "branch",
+      "label": "Pass"
+    },
+    {
+      "from": "s7",
+      "to": "s9",
+      "type": "branch",
+      "label": "Fail (fix & retry)"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "parallel",
+      "label": "Apple iOS / macOS"
+    },
+    {
+      "from": "s11",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Google Play Android"
+    },
+    {
+      "from": "s11",
+      "to": "s14",
+      "type": "parallel",
+      "label": "Web / Desktop"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "Yes - submit"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "branch",
+      "label": "No - fix regression"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "branch",
+      "label": "Approved"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "branch",
+      "label": "Rejected"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "branch",
+      "label": "Healthy - advance to 100%"
+    },
+    {
+      "from": "s26",
+      "to": "s28",
+      "type": "branch",
+      "label": "Degraded - halt & hotfix"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s20",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s24",
+      "to": "s15",
+      "type": "loop"
+    },
+    {
+      "from": "s29",
+      "to": "s3",
+      "type": "loop"
+    }
+  ]
+}

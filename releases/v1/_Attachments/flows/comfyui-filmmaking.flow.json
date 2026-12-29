@@ -1,0 +1,613 @@
+{
+  "format": "flow/2",
+  "name": "ComfyUI End-to-End Filmmaking (>5-Min Movie)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "starts_by": "manual",
+      "text": "Start a new >5-minute ComfyUI movie project with a target runtime (300-600s), visual style, and GPU/cloud budget (https://github.com/comfyanonymous/ComfyUI)"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Write logline, 1-page treatment, and formatted screenplay; budget 50-90 distinct shots of 3-8s each rather than single long takes"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Break script into a shot list spreadsheet with strict IDs (SC01_SH004_v01), camera moves, duration in frames (at 24fps), cast, and audio cues"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Generate character turnaround sheets (front, 3/4, profile, expressions, wardrobe) via Flux.1 Kontext Dev in ComfyUI (https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev)"
+    },
+    {
+      "id": "s5",
+      "type": "decision",
+      "text": "Does a lead character appear across 5+ scenes or varied lighting where zero-shot references might drift?",
+      "branches": [
+        "Yes: Train character LoRA",
+        "No: Zero-shot reference lock"
+      ],
+      "rejoins_at": "s8"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "parent": "s5",
+      "branch": 0,
+      "text": "Curate 15-30 multi-angle/lighting views, caption cleanly, and train a character LoRA (rank 16-32) with ai-toolkit or kohya-ss (https://github.com/ostris/ai-toolkit)"
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "parent": "s5",
+      "branch": 1,
+      "text": "Lock zero-shot identity via Wan 2.1 VACE reference-to-video, Flux.1 Kontext edits, or Phantom multi-subject nodes (https://docs.comfy.org/tutorials/video/wan/vace)"
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Lock recurring locations with reference stills, optional 3D/depth blocking in Blender, and a shared show LUT/color palette (https://www.blender.org/)"
+    },
+    {
+      "id": "s9",
+      "type": "decision",
+      "text": "Do character face, wardrobe, and location hold steady across 5 random seeds and lighting setups?",
+      "branches": [
+        "Pass: Lock Bible",
+        "Fail: Refine dataset or ref (up to 3 rounds)"
+      ],
+      "rejoins_at": "s11"
+    },
+    {
+      "id": "s10",
+      "type": "goto",
+      "parent": "s9",
+      "branch": 1,
+      "goto": "s4",
+      "text": "Prune bad turnaround views, adjust LoRA steps/captions or VACE reference weight, and re-test (max 3 rounds)"
+    },
+    {
+      "id": "s10b",
+      "type": "step",
+      "parent": "s9",
+      "branch": 0,
+      "text": "Freeze Character & World Bible (LoRA safetensors, turnaround PNGs, color LUT, prompt tokens) in a versioned assets folder"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Generate clean mono voice-first dialogue stems (48kHz WAV) with Chatterbox, Kokoro, or F5-TTS so speech drives exact shot lengths (https://github.com/resemble-ai/chatterbox)"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Generate hero first-frame (and last-frame for bridges) keyframes for every shot using locked LoRAs and Flux.1 Kontext (https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev)"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Cut all keyframes, dialogue stems, and temp music in DaVinci Resolve into a >5-minute animatic locked to the exact frame (https://www.blackmagicdesign.com/products/davinciresolve)"
+    },
+    {
+      "id": "s14",
+      "type": "decision",
+      "text": "Do story pacing, scene transitions, and >5-minute runtime land cleanly in the animatic before GPU rendering?",
+      "branches": [
+        "Locked: Export shot sheet",
+        "Needs re-cut (up to 3 rounds)"
+      ],
+      "rejoins_at": "s16"
+    },
+    {
+      "id": "s15a",
+      "type": "step",
+      "parent": "s14",
+      "branch": 0,
+      "text": "Export frame-accurate EDL/CSV shot sheet listing exact duration, keyframe paths, audio stems, and model lane per shot"
+    },
+    {
+      "id": "s15b",
+      "type": "goto",
+      "parent": "s14",
+      "branch": 1,
+      "goto": "s12",
+      "text": "Trim dead air, replace weak keyframes, or reorder beats in the animatic before rendering video (max 3 rounds)"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Update ComfyUI and install Manager, VideoHelperSuite, KJNodes, WanVideoWrapper, LTXVideo, GGUF, Frame-Interpolation, and Impact Pack (https://github.com/Comfy-Org/ComfyUI-Manager)"
+    },
+    {
+      "id": "s17",
+      "type": "decision",
+      "text": "Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (rented GPU)?",
+      "branches": [
+        "Local 12-24GB VRAM",
+        "Cloud Burst 48-80GB VRAM"
+      ],
+      "rejoins_at": "s20"
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "parent": "s17",
+      "branch": 0,
+      "text": "Enable GGUF Q4-Q8 or FP8 weights, SageAttention, TeaCache, VAE tiling, and block-swapping for Wan 2.2 5B/14B or LTX-2.5 distilled (https://github.com/city96/ComfyUI-GGUF)"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Provision 48-80GB GPU for full BF16/FP8 Wan 2.2 14B MoE, LTX-2.5 DFR, and optional ComfyUI Partner API nodes on hero physics shots (https://docs.comfy.org/tutorials/partner-nodes/overview)"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "automation": "ComfyUI REST/WebSocket batch queue script",
+      "text": "Export API-format JSON workflow templates and queue shots headlessly via ComfyUI server API with seed and metadata logging (https://docs.comfy.org/development/comfyui-server/comms_overview)"
+    },
+    {
+      "id": "s21",
+      "type": "parallel",
+      "text": "Render each shot on the workflow lane matched to its camera and continuity needs",
+      "branches": [
+        "Standard 3-8s shots (Wan 2.2 / LTX-2.5)",
+        "Long continuous takes >8s (FLF2V / FramePack)",
+        "Multi-subject & VFX edits (VACE / Phantom)"
+      ],
+      "rejoins_at": "s25"
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "parent": "s21",
+      "branch": 0,
+      "text": "Generate 3-8s narrative shots via Wan 2.2 14B I2V MoE or LTX-2.5 native multishot + synced audio for multi-cut continuity (https://docs.comfy.org/tutorials/video/ltx/ltx-2-5)"
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "parent": "s21",
+      "branch": 1,
+      "text": "Extend continuous takes past 8s via Wan 2.2 FLF2V keyframe bridging, FramePack autoregressive chaining, or sliding context windows (https://github.com/lllyasviel/FramePack)"
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "parent": "s21",
+      "branch": 2,
+      "text": "Run multi-character, wardrobe swap, or prop-inpaint shots with Wan 2.1 VACE, WanVideoWrapper Phantom, or HunyuanVideo-I2V (https://github.com/kijai/ComfyUI-WanVideoWrapper)"
+    },
+    {
+      "id": "s25",
+      "type": "decision",
+      "text": "Do rendered takes pass visual QC with no severe face morphing, limb physics breaks, or color drift?",
+      "branches": [
+        "Pass: Lock hero takes",
+        "Fix drift or re-roll (up to 3 rounds)"
+      ],
+      "rejoins_at": "s28"
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "parent": "s25",
+      "branch": 0,
+      "text": "Tag approved hero takes (`_HERO.mp4`) and archive winning seeds, prompts, and workflow JSONs per shot"
+    },
+    {
+      "id": "s27",
+      "type": "goto",
+      "parent": "s25",
+      "branch": 1,
+      "goto": "s21",
+      "text": "Repair faces via Impact Pack FaceDetailer, add an intermediate FLF2V bridge frame, or mask seams with a reaction cutaway (max 3 rounds)"
+    },
+    {
+      "id": "s28",
+      "type": "parallel",
+      "text": "Build all three synchronized audio-visual tracks from the locked shots and dialogue stems",
+      "branches": [
+        "Lip-Sync & Performance",
+        "Foley & Ambience (V2A)",
+        "Score & Leitmotifs"
+      ],
+      "rejoins_at": "s32"
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "parent": "s28",
+      "branch": 0,
+      "text": "Run Wan 2.1 InfiniteTalk (native WanInfiniteTalkToVideo) or Wan 2.2-S2V for full-body talking shots and LatentSync for close-up dubs (https://docs.comfy.org/tutorials/video/wan/wan-infinitetalk)"
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "parent": "s28",
+      "branch": 1,
+      "text": "Generate video-synced footsteps, cloth, and ambient SFX stems per shot via MMAudio or HunyuanVideo-Foley (https://github.com/hkchengrex/MMAudio)"
+    },
+    {
+      "id": "s31",
+      "type": "step",
+      "parent": "s28",
+      "branch": 2,
+      "text": "Compose recurring scene leitmotifs and score stems in ComfyUI with ACE-Step using consistent key, BPM, and instrumentation prompts (https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1)"
+    },
+    {
+      "id": "s32",
+      "type": "decision",
+      "text": "Are lip-sync phonemes tight, dialogue intelligible, and foley/music stems free of mud or artifacts?",
+      "branches": [
+        "Pass: Lock 48kHz stems",
+        "Re-sync or regen audio (up to 3 rounds)"
+      ],
+      "rejoins_at": "s35"
+    },
+    {
+      "id": "s33",
+      "type": "step",
+      "parent": "s32",
+      "branch": 0,
+      "text": "Export separate 48kHz/24-bit WAV stems (Dialogue, SFX/Foley, Ambience, Music) aligned to animatic timecode"
+    },
+    {
+      "id": "s34",
+      "type": "goto",
+      "parent": "s32",
+      "branch": 1,
+      "goto": "s28",
+      "text": "Adjust TTS pacing (Kokoro/F5-TTS), swap InfiniteTalk vs LatentSync on problem close-ups, or re-prompt MMAudio/ACE-Step (max 3 rounds)"
+    },
+    {
+      "id": "s35",
+      "type": "step",
+      "text": "Upscale approved hero shots to 1080p/4K with SeedVR2 (conservative character-safe detail) or FlashVSR (fast GGUF mode) (https://docs.comfy.org/tutorials/utility/video-upscale)"
+    },
+    {
+      "id": "s36",
+      "type": "step",
+      "text": "Conform mixed frame rates (16fps/24fps) cleanly to 24fps via RIFE where needed and export lossless ProRes/FFV1 masters with VideoHelperSuite (https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)"
+    },
+    {
+      "id": "s37",
+      "type": "step",
+      "text": "Apply temporal deflicker, shot-to-shot color grade, and a unified 35mm film grain overlay in DaVinci Resolve to bind all AI shots visually"
+    },
+    {
+      "id": "s38",
+      "type": "step",
+      "text": "Assemble final picture and mix stems in DaVinci Resolve Fairlight: sidechain-duck music under dialogue and master to -14 LUFS web / -24 LUFS cinema (https://www.blackmagicdesign.com/products/davinciresolve)"
+    },
+    {
+      "id": "s39",
+      "type": "decision",
+      "text": "Does a full end-to-end watch-through pass QC (continuity, A/V sync, loudness, titles/subtitles, zero dropped frames)?",
+      "branches": [
+        "Pass: Render Masters",
+        "Patch cut or mix (up to 2 rounds)"
+      ],
+      "rejoins_at": "s42"
+    },
+    {
+      "id": "s40",
+      "type": "step",
+      "parent": "s39",
+      "branch": 0,
+      "text": "Deliver ProRes 422 HQ archive master plus H.264/H.265 web encode via Resolve or FFmpeg, and archive workflows, LoRAs, and seeds (https://ffmpeg.org/ffmpeg-filters.html)"
+    },
+    {
+      "id": "s41",
+      "type": "goto",
+      "parent": "s39",
+      "branch": 1,
+      "goto": "s38",
+      "text": "Slip out-of-sync audio by frames, fix loudness peaks, or swap a glitchy shot in the NLE timeline (max 2 rounds)"
+    },
+    {
+      "id": "s42",
+      "type": "end",
+      "text": "Finished >5-minute ComfyUI movie mastered, QC-verified, archived with reproducible workflows, and ready for release"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "branch",
+      "label": "Yes: Train character LoRA"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "branch",
+      "label": "No: Zero-shot reference lock"
+    },
+    {
+      "from": "s6",
+      "to": "s8",
+      "type": "rejoin"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "rejoin"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10b",
+      "type": "branch",
+      "label": "Pass: Lock Bible"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "branch",
+      "label": "Fail: Refine dataset or ref (up to 3 rounds)"
+    },
+    {
+      "from": "s10",
+      "to": "s4",
+      "type": "loop"
+    },
+    {
+      "from": "s10b",
+      "to": "s11",
+      "type": "rejoin"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15a",
+      "type": "branch",
+      "label": "Locked: Export shot sheet"
+    },
+    {
+      "from": "s14",
+      "to": "s15b",
+      "type": "branch",
+      "label": "Needs re-cut (up to 3 rounds)"
+    },
+    {
+      "from": "s15a",
+      "to": "s16",
+      "type": "rejoin"
+    },
+    {
+      "from": "s15b",
+      "to": "s12",
+      "type": "loop"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "Local 12-24GB VRAM"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "branch",
+      "label": "Cloud Burst 48-80GB VRAM"
+    },
+    {
+      "from": "s18",
+      "to": "s20",
+      "type": "rejoin"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "rejoin"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "branch",
+      "label": "Standard 3-8s shots (Wan 2.2 / LTX-2.5)"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "branch",
+      "label": "Long continuous takes >8s (FLF2V / FramePack)"
+    },
+    {
+      "from": "s21",
+      "to": "s24",
+      "type": "branch",
+      "label": "Multi-subject & VFX edits (VACE / Phantom)"
+    },
+    {
+      "from": "s22",
+      "to": "s25",
+      "type": "rejoin"
+    },
+    {
+      "from": "s23",
+      "to": "s25",
+      "type": "rejoin"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "rejoin"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "branch",
+      "label": "Pass: Lock hero takes"
+    },
+    {
+      "from": "s25",
+      "to": "s27",
+      "type": "branch",
+      "label": "Fix drift or re-roll (up to 3 rounds)"
+    },
+    {
+      "from": "s26",
+      "to": "s28",
+      "type": "rejoin"
+    },
+    {
+      "from": "s27",
+      "to": "s21",
+      "type": "loop"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "branch",
+      "label": "Lip-Sync & Performance"
+    },
+    {
+      "from": "s28",
+      "to": "s30",
+      "type": "branch",
+      "label": "Foley & Ambience (V2A)"
+    },
+    {
+      "from": "s28",
+      "to": "s31",
+      "type": "branch",
+      "label": "Score & Leitmotifs"
+    },
+    {
+      "from": "s29",
+      "to": "s32",
+      "type": "rejoin"
+    },
+    {
+      "from": "s30",
+      "to": "s32",
+      "type": "rejoin"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "rejoin"
+    },
+    {
+      "from": "s32",
+      "to": "s33",
+      "type": "branch",
+      "label": "Pass: Lock 48kHz stems"
+    },
+    {
+      "from": "s32",
+      "to": "s34",
+      "type": "branch",
+      "label": "Re-sync or regen audio (up to 3 rounds)"
+    },
+    {
+      "from": "s33",
+      "to": "s35",
+      "type": "rejoin"
+    },
+    {
+      "from": "s34",
+      "to": "s28",
+      "type": "loop"
+    },
+    {
+      "from": "s35",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "next"
+    },
+    {
+      "from": "s37",
+      "to": "s38",
+      "type": "next"
+    },
+    {
+      "from": "s38",
+      "to": "s39",
+      "type": "next"
+    },
+    {
+      "from": "s39",
+      "to": "s40",
+      "type": "branch",
+      "label": "Pass: Render Masters"
+    },
+    {
+      "from": "s39",
+      "to": "s41",
+      "type": "branch",
+      "label": "Patch cut or mix (up to 2 rounds)"
+    },
+    {
+      "from": "s40",
+      "to": "s42",
+      "type": "rejoin"
+    },
+    {
+      "from": "s41",
+      "to": "s38",
+      "type": "loop"
+    }
+  ]
+}
