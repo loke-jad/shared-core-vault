@@ -68,6 +68,7 @@ export type RunState = {
   steps: number;
   tokens: number;
   startedAt: string;
+  pausedAt?: string | null;
   lessonsUsed: { id: string; kind: string; body: string }[];
   checklist: { nodeId: string; text: string; done: boolean }[];
   flowSet: FlowDoc[];

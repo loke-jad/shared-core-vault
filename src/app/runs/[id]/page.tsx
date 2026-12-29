@@ -13,6 +13,7 @@ type Run = {
   status: string;
   steps: number;
   tokens: number;
+  budget?: { maxSteps: number; maxTokens: number; maxMs: number };
   current: string[];
   pending: { kind: string; question?: string; reason?: string; tool?: string } | null;
   checklist: { nodeId: string; text: string; done: boolean }[];
@@ -28,6 +29,7 @@ export default function RunPage() {
   const [run, setRun] = useState<Run | null>(null);
   const [answer, setAnswer] = useState("");
   const [lesson, setLesson] = useState("");
+  const [raiseSteps, setRaiseSteps] = useState("");
   const [error, setError] = useState("");
 
   async function load() {
@@ -67,13 +69,29 @@ export default function RunPage() {
         <button className="btn" onClick={() => act(`/runs/${id}/pause`)}>
           Pause
         </button>
-        <button className="btn" onClick={() => act(`/runs/${id}/resume`)}>
+        <button
+          className="btn"
+          onClick={() => act(`/runs/${id}/resume`, raiseSteps ? { max_steps: Number(raiseSteps) } : undefined)}
+        >
           Resume
         </button>
         <button className="btn" onClick={() => act(`/runs/${id}/cancel`)}>
           Cancel
         </button>
       </div>
+      {run.status === "paused" && run.transcript.at(-1)?.kind === "budget" ? (
+        <section className="card stack">
+          <h2 style={{ margin: 0 }}>Paused for review</h2>
+          <p>
+            This run used its budget of {run.budget?.maxSteps ?? "the configured"} steps. It is paused so you can inspect it.
+            Raise the step budget if the loop still has useful work, then resume.
+          </p>
+          <label>
+            New step budget
+            <input type="number" min={run.steps + 1} max={2000} value={raiseSteps} onChange={(e) => setRaiseSteps(e.target.value)} placeholder={String((run.budget?.maxSteps || run.steps) + 200)} />
+          </label>
+        </section>
+      ) : null}
       {run.pending ? (
         <section className="card stack">
           <h2 style={{ margin: 0 }}>{run.pending.kind === "approval" ? "Approval needed" : "Your turn"}</h2>

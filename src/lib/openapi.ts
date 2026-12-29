@@ -83,11 +83,11 @@ export const openApiSpec = {
     "/admin/housekeeping": { post: { summary: "Run housekeeping", responses: { "200": { description: "Report" } } } },
     "/runs": {
       get: { summary: "List your flow runs", responses: { "200": { description: "Runs" } } },
-      post: { summary: "Start a flow run", responses: { "200": { description: "Run" } } },
+      post: { summary: "Start a flow run. Optional max_steps, max_tokens, and max_ms set this run's budget. Using up the budget pauses the run for review.", responses: { "200": { description: "Run" } } },
     },
     "/runs/{id}": { get: { summary: "Inspect a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
     "/runs/{id}/pause": { post: { summary: "Pause a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
-    "/runs/{id}/resume": { post: { summary: "Resume a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/runs/{id}/resume": { post: { summary: "Resume a flow run. Optional max_steps, max_tokens, and max_ms raise this run's budget before it continues.", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
     "/runs/{id}/cancel": { post: { summary: "Cancel a flow run", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
     "/runs/{id}/approve": { post: { summary: "Approve or deny a risky runner tool", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
     "/runs/{id}/answer": { post: { summary: "Answer a human checkpoint", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },

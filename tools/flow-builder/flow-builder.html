@@ -577,6 +577,7 @@ function load(t){              // one flow, or a set of them
   let g=[];try{const j=JSON.parse(t);g=(j?.format==='flow-set/1'&&Array.isArray(j.flows)?j.flows.slice(0,100):[j]).map(input).filter(Boolean)}catch{}
   if(!g.length)return false;const now=Date.now();
   const made=g.map((x,i)=>{const f={...fresh(),...x,at:now+g.length-i};S.flows[f.id]=f;return f});
+  for(const f of Object.values(S.flows))if(!made.includes(f)&&f.name==='Untitled flow'&&!(f.steps||[]).length)delete S.flows[f.id];
   push();swap(made[0].id);center();if(made.length>1){note(`Opened ${made.length} flows. Tap the flow name to switch between them.`);draw()}return true;
 }
 const isLong=t=>t.trim()!==EX&&t.trim()[0]!=='{'&&(t.length>260||(t.match(/[.!?]\s+\S/g)||[]).length>3);

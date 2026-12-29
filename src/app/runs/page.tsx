@@ -17,6 +17,7 @@ function RunsInner() {
   const [flowNames, setFlowNames] = useState<string[]>([]);
   const [goal, setGoal] = useState("");
   const [context, setContext] = useState("");
+  const [maxSteps, setMaxSteps] = useState("");
   const [error, setError] = useState("");
 
   async function refresh() {
@@ -57,7 +58,13 @@ function RunsInner() {
           try {
             const run = await api<{ id: string }>("/runs", {
               method: "POST",
-              body: JSON.stringify({ note_id: noteId, flow_name: flowName, goal, context }),
+              body: JSON.stringify({
+                note_id: noteId,
+                flow_name: flowName,
+                goal,
+                context,
+                ...(maxSteps ? { max_steps: Number(maxSteps) } : {}),
+              }),
             });
             window.location.href = `/runs/${run.id}`;
           } catch (err) {
@@ -93,6 +100,17 @@ function RunsInner() {
         <label>
           Context
           <textarea value={context} onChange={(e) => setContext(e.target.value)} placeholder="Facts, constraints, or evidence the runner should use" />
+        </label>
+        <label>
+          Step budget for this run
+          <input
+            type="number"
+            min={1}
+            max={2000}
+            value={maxSteps}
+            onChange={(e) => setMaxSteps(e.target.value)}
+            placeholder="Leave blank to use the generous default"
+          />
         </label>
         <button className="btn primary" type="submit">
           Start run

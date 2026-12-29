@@ -133,6 +133,9 @@ const TOOLS = [
         flow_name: { type: "string" },
         goal: { type: "string" },
         context: { type: "string" },
+        max_steps: { type: "number", description: "Optional step budget for this run. The default is generous enough for the closed loop. The run pauses for review when the budget is used up." },
+        max_tokens: { type: "number" },
+        max_ms: { type: "number" },
       },
       required: ["note_id", "goal"],
     },
@@ -167,7 +170,16 @@ const TOOLS = [
   {
     name: "resume_flow_run",
     description: "Resume a paused flow run.",
-    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        max_steps: { type: "number" },
+        max_tokens: { type: "number" },
+        max_ms: { type: "number" },
+      },
+      required: ["id"],
+    },
     scope: "write",
   },
   {
@@ -278,6 +290,7 @@ async function callTool(actor: Actor, name: string, args: Record<string, unknown
         flowName: args.flow_name ? String(args.flow_name) : undefined,
         goal: String(args.goal || ""),
         context: String(args.context || ""),
+        budget: args,
       });
     }
     case "get_flow_run": {
@@ -294,7 +307,7 @@ async function callTool(actor: Actor, name: string, args: Record<string, unknown
     }
     case "resume_flow_run": {
       const { resumeRun } = await import("./runner/store");
-      return resumeRun(actor, String(args.id || ""));
+      return resumeRun(actor, String(args.id || ""), args);
     }
     case "cancel_flow_run": {
       const { cancelRun } = await import("./runner/store");

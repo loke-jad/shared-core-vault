@@ -33,7 +33,7 @@ To prepare another release from `/workspace/heutagogy-playbooks`, run `python3 b
 
 ## Before offering this as a service
 
-- The playbooks are marked `staged` because they have not been reviewed for redistribution. The Obsidian guide retains references to Loke and their fleet.
+- The playbooks are marked `staged` because they have not been reviewed for redistribution. Personal fleet references were removed from the Obsidian guide before it was copied into the app.
 - Search is keyword-based; there are no embeddings.
 - This prototype has a REST API, but no MCP endpoint, web interface, user login system, TLS, or encryption at rest for personal data.
 - Do not expose this local server directly to the internet.

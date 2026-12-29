@@ -81,10 +81,12 @@ export async function advanceRun(actor: Actor, state: RunState, status: RunStatu
   let guard = 0;
   while (guard++ < 2000) {
     if (budgetExceeded(state)) {
-      state.report = reportFor(state, "Stopped because the run budget was used up.");
-      event(state, { kind: "budget", summary: "Stopped because the run budget was used up." });
-      await saveFailureReport(actor, state);
-      return { status: "failed", state };
+      state.pausedAt = new Date().toISOString();
+      event(state, {
+        kind: "budget",
+        summary: "Paused for review because the run budget was used up. Resume to continue, or raise this run's budget first.",
+      });
+      return { status: "paused", state };
     }
     const frame = frameOf(state);
     const graph = graphOf(state, frame);
