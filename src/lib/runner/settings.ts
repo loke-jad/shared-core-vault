@@ -13,7 +13,7 @@ export const RUNNER_FALLBACK: RunnerSettings = {
   provider: "mock",
   baseUrl: "https://api.openai.com/v1",
   model: "gpt-4o-mini",
-  budgets: { maxSteps: 800, maxTokens: 120000, maxMs: 180000 },
+  budgets: { maxSteps: 800, maxTokens: 120000, maxMs: 30 * 60 * 1000 },
   allowedTools: [...SAFE_TOOLS],
 };
 
@@ -41,8 +41,8 @@ export async function saveRunnerSettings(patch: Partial<RunnerSettings>): Promis
     baseUrl: patch.baseUrl ? String(patch.baseUrl).replace(/\/$/, "") : current.baseUrl,
     model: patch.model ? String(patch.model).slice(0, 120) : current.model,
     budgets: {
-      maxSteps: clamp(patch.budgets?.maxSteps, 1, 400, current.budgets.maxSteps),
-      maxTokens: clamp(patch.budgets?.maxTokens, 100, 200000, current.budgets.maxTokens),
+      maxSteps: clamp(patch.budgets?.maxSteps, 1, 2000, current.budgets.maxSteps),
+      maxTokens: clamp(patch.budgets?.maxTokens, 100, 400000, current.budgets.maxTokens),
       maxMs: clamp(patch.budgets?.maxMs, 1000, 30 * 60 * 1000, current.budgets.maxMs),
     },
     allowedTools: Array.isArray(patch.allowedTools) ? patch.allowedTools.map(String) : current.allowedTools,
@@ -55,4 +55,15 @@ function clamp(value: unknown, min: number, max: number, fallback: number) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+export function resolveBudget(defaults: Budget, input?: Record<string, unknown> | null): Budget {
+  const src = input || {};
+  const pick = (camel: keyof Budget, snake: string) => (src[camel] ?? src[snake]);
+  const given = (value: unknown) => value !== undefined && value !== null && value !== "";
+  return {
+    maxSteps: given(pick("maxSteps", "max_steps")) ? clamp(pick("maxSteps", "max_steps"), 1, 2000, defaults.maxSteps) : defaults.maxSteps,
+    maxTokens: given(pick("maxTokens", "max_tokens")) ? clamp(pick("maxTokens", "max_tokens"), 100, 400000, defaults.maxTokens) : defaults.maxTokens,
+    maxMs: given(pick("maxMs", "max_ms")) ? clamp(pick("maxMs", "max_ms"), 1000, 30 * 60 * 1000, defaults.maxMs) : defaults.maxMs,
+  };
 }

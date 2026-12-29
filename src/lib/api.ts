@@ -296,6 +296,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
           context: String(body.context || ""),
           choices: (body.choices as Record<string, string[] | string>) || undefined,
           flow: body.flow,
+          budget: body,
         }),
       );
     }
@@ -309,7 +310,8 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
     if (path[0] === "runs" && path[1] && path[2] === "resume" && method === "POST") {
       requireScope(actor, "write");
-      return json(await resumeRun(actor, path[1]));
+      const body = await readJson(request).catch(() => ({}));
+      return json(await resumeRun(actor, path[1], body));
     }
     if (path[0] === "runs" && path[1] && path[2] === "cancel" && method === "POST") {
       requireScope(actor, "write");

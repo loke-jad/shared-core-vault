@@ -39,7 +39,7 @@ Personal notes use `id`, `title`, `type: note`, `status`, `tags`. Annotations us
 
 - Search first (`search_notes` / `GET /api/v1/search`).
 - Manual lookup for the heutagogy loop is `consult_manual` / `GET /api/v1/manuals/consult`. It searches only the requested domain cards and returns at most two.
-- To execute a flow, start a run with `POST /api/v1/runs` or MCP `start_flow_run`. Inspect with `get_flow_run`. Approve risky tools with `approve_flow_run`. Answer a human checkpoint with `answer_flow_run`. Lessons stay scoped to the same user and the same flow key.
+- To execute a flow, start a run with `POST /api/v1/runs` or MCP `start_flow_run`. Optional `max_steps`, `max_tokens`, and `max_ms` set that run's budget. Inspect with `get_flow_run`. Approve risky tools with `approve_flow_run`. Answer a human checkpoint with `answer_flow_run`. If a budget is used up, the run pauses for review; resume it, and raise the budget first if the loop still has useful work. Lessons stay scoped to the same user and the same flow key.
 - Open `_Index` / Home before browsing folders.
 - Read at most the top few hits in full.
 - Wikilinks use `[[Core/group/slug|Title]]` or `[[id]]`.

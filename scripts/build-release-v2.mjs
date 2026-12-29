@@ -143,7 +143,12 @@ for (const note of additions) {
     group: note.group,
     path: pageRel,
     flow: flowRel,
-    related: note.group === "heutagogy-v2" ? ["heutagogy-v2-loop"] : [],
+    related:
+      note.id === "heutagogy-v2-loop"
+        ? additions.filter((item) => item.group === "heutagogy-v2" && item.id !== "heutagogy-v2-loop").map((item) => item.id)
+        : note.group === "heutagogy-v2"
+          ? ["heutagogy-v2-loop"]
+          : [],
   };
 }
 

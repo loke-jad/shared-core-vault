@@ -6,13 +6,13 @@
     {
       "id": "s1",
       "type": "trigger",
-      "text": "Start building an Obsidian agentic second brain: a plain-Markdown vault that you, your phone, and headless agents on your own computers and cloud VMs can all read and write safely (https://obsidian.md/help/obsidian-flavored-markdown)",
+      "text": "Start building an Obsidian agentic second brain: a plain-Markdown vault that you, your phone, and headless agents on desktops and servers can all read and write safely (https://obsidian.md/help/obsidian-flavored-markdown)",
       "starts_by": "manual"
     },
     {
       "id": "s2",
       "type": "step",
-      "text": "P1 Vault architecture: create the vault with 00_Inbox (agent-staging, clips, voice), 01_Projects, 02_Areas/KB, 03_Resources, 04_Archives, 05_Daily, _Templates, _Index and _Attachments; keep 02_Areas/KB and 04_Archives names to match the existing Drive layout"
+      "text": "P1 Vault architecture: create the vault with 00_Inbox (agent-staging, clips, voice), 01_Projects, 02_Areas/KB, 03_Resources, 04_Archives, 05_Daily, _Templates, _Index and _Attachments; keep 02_Areas/KB and 04_Archives names consistent with the rest of the vault"
     },
     {
       "id": "s3",
@@ -70,7 +70,7 @@
     {
       "id": "s12",
       "type": "decision",
-      "text": "Which sync path fits: fully self-hosted on your own server (any VPS), or official Obsidian Sync with its headless client?",
+      "text": "Which sync path fits: fully self-hosted on a server you control, or official Obsidian Sync with its headless client?",
       "branches": [
         "Self-hosted LiveSync",
         "Official Obsidian Sync"
@@ -79,14 +79,14 @@
     {
       "id": "s13",
       "type": "step",
-      "text": "P3 Run CouchDB on your own server (any VPS) behind TLS and set up Self-hosted LiveSync with end-to-end encryption on desktop and phone; never combine it with Obsidian Sync or iCloud on the same vault (https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md)",
+      "text": "P3 Run CouchDB on a server you control, behind TLS and set up Self-hosted LiveSync with end-to-end encryption on desktop and phone; never combine it with Obsidian Sync or iCloud on the same vault (https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md)",
       "parent": "s12",
       "branch": 0
     },
     {
       "id": "s14",
       "type": "step",
-      "text": "P3 On cloud VM workers, sync the vault headlessly with the Self-hosted LiveSync CLI (Node.js 22.22+), which supports the same encryption and conflict handling without Obsidian running (https://github.com/vrtmrz/obsidian-livesync/blob/main/src/apps/cli/README.md)",
+      "text": "P3 On headless workers, sync the vault headlessly with the Self-hosted LiveSync CLI (Node.js 22.22+), which supports the same encryption and conflict handling without Obsidian running (https://github.com/vrtmrz/obsidian-livesync/blob/main/src/apps/cli/README.md)",
       "parent": "s12",
       "branch": 0
     },

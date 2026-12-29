@@ -363,7 +363,7 @@ export async function readCoreNote(actor: Actor, id: string) {
     group: note.group,
     path: note.path,
     flow: note.flow,
-    related: note.related,
+    related: (note.related || []).filter((rel) => rel !== id && release.manifest.notes[rel]),
     hash: release.manifest.files[note.path],
     version: release.version,
     status: statusRow?.status || String(meta.status || "staged"),
@@ -386,7 +386,8 @@ async function findBacklinks(actor: Actor, id: string, notePath: string) {
     if (nid === id) continue;
     const text = release.files[n.path] || "";
     const links = extractWikilinks(text);
-    if (links.some((l) => needle.includes(l) || needle.includes(l.replace(/\.md$/, "")))) {
+    const relatedHit = (n.related || []).includes(id);
+    if (relatedHit || links.some((l) => needle.includes(l) || needle.includes(l.replace(/\.md$/, "")))) {
       hits.push({ id: nid, title: n.title, layer: "core", href: `/n/${nid}` });
     }
   }

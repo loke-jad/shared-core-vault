@@ -33,7 +33,7 @@ To prepare another release from `the playbook source directory`, run `python3 bu
 
 ## Before offering this as a service
 
-- The playbooks are marked `staged` because they have not been reviewed for redistribution. The Obsidian guide retains personal or infrastructure references.
+- The playbooks are marked `staged` because they have not been reviewed for redistribution. Personal infrastructure references were removed from the Obsidian guide before it was copied into the app.
 - Search is keyword-based; there are no embeddings.
 - This prototype has a REST API, but no MCP endpoint, web interface, user login system, TLS, or encryption at rest for personal data.
 - Do not expose this local server directly to the internet.

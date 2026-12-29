@@ -157,6 +157,45 @@ describe("flow runner", () => {
     expect(denied.transcript.some((item: { kind: string }) => item.kind === "tool")).toBe(false);
   });
 
+  it("pauses for review when a per-run budget is used up, then continues after the budget is raised", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-budget", name: "Alice", role: "admin" });
+    const token = (await issueTokenForTests(alice, ["read", "write"])).token;
+    const started = await (
+      await call("runs", token, {
+        method: "POST",
+        body: JSON.stringify({ note_id: "inline", goal: "finish", flow: decisionFlow, choices: { d: "Yes" }, max_steps: 2 }),
+      })
+    ).json();
+    expect(started.status).toBe("paused");
+    expect(started.report_note_id).toBeFalsy();
+    expect(started.transcript.some((item: { kind: string; summary: string }) => item.kind === "budget" && /Paused for review/.test(item.summary))).toBe(true);
+    const resumed = await (
+      await call(`runs/${started.id}/resume`, token, { method: "POST", body: JSON.stringify({ max_steps: 20 }) })
+    ).json();
+    expect(resumed.status).toBe("completed");
+    expect(resumed.budget.maxSteps).toBe(20);
+  });
+
+  it("lets the heutagogy closed loop finish under the default budget", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-heut", name: "Alice", role: "admin" });
+    const token = (await issueTokenForTests(alice, ["read", "write", "write-staging"])).token;
+    const run = await (
+      await call("runs", token, {
+        method: "POST",
+        body: JSON.stringify({
+          note_id: "heutagogy-v2-loop",
+          flow_name: "Heutagogy v2 Closed Loop",
+          goal: "Walk the playbook",
+          context: "pick",
+        }),
+      })
+    ).json();
+    expect(run.status).toBe("completed");
+    expect(run.steps).toBeGreaterThan(400);
+    expect(run.steps).toBeLessThan(800);
+    expect(run.transcript.some((item: { summary: string }) => /round 40 of 40/.test(item.summary))).toBe(true);
+  }, 30000);
+
   it("keeps lessons inside one user and one flow", async () => {
     const alice = await createTestUser({ identity_sub: "alice-lesson", name: "Alice", role: "admin" });
     const bob = await createTestUser({ identity_sub: "bob-lesson", name: "Bob" });

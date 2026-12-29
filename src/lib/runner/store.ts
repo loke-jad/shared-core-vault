@@ -6,8 +6,8 @@ import { parseJson, type Actor } from "../users";
 import { writeAudit } from "../audit";
 import { asFlowSet, selectFlow } from "./graph";
 import { advanceRun, applyApproval, applyHumanAnswer, lessonFromRun, newState } from "./engine";
-import { getRunnerSettings } from "./settings";
-import type { RunState, RunStatus } from "./types";
+import { getRunnerSettings, resolveBudget } from "./settings";
+import type { Budget, RunState, RunStatus } from "./types";
 
 export type RunRow = {
   id: string;
@@ -118,7 +118,15 @@ async function lessonsFor(userId: string, flowKey: string) {
 
 export async function startRun(
   actor: Actor,
-  input: { noteId: string; flowName?: string; goal: string; context?: string; choices?: Record<string, string[] | string>; flow?: unknown },
+  input: {
+    noteId: string;
+    flowName?: string;
+    goal: string;
+    context?: string;
+    choices?: Record<string, string[] | string>;
+    flow?: unknown;
+    budget?: Record<string, unknown> | Partial<Budget>;
+  },
 ) {
   const goal = String(input.goal || "").trim();
   if (!goal) throw new AppError(400, "invalid_request", "A goal is required");
@@ -144,7 +152,7 @@ export async function startRun(
     choices: input.choices,
     flowSet,
     flowName,
-    budget: settings.budgets,
+    budget: resolveBudget(settings.budgets, (input.budget || null) as Record<string, unknown> | null),
     lessons,
   });
   const id = newId();
@@ -178,17 +186,35 @@ export async function pauseRun(actor: Actor, id: string) {
   if (row.status !== "running" && row.status !== "waiting_human" && row.status !== "waiting_approval") {
     throw new AppError(409, "not_running", "Only an active run can be paused");
   }
-  await sql(`UPDATE runner_runs SET status = 'paused', updated_at = now() WHERE id = $1 AND user_id = $2`, [id, actor.user.id]);
+  row.state.pausedAt = new Date().toISOString();
+  await sql(`UPDATE runner_runs SET status = 'paused', state = $3::jsonb, updated_at = now() WHERE id = $1 AND user_id = $2`, [
+    id,
+    actor.user.id,
+    JSON.stringify(row.state),
+  ]);
   return getRun(actor.user.id, id);
 }
 
-export async function resumeRun(actor: Actor, id: string) {
+export async function resumeRun(actor: Actor, id: string, budget?: Record<string, unknown> | null) {
   const row = await loadRun(actor.user.id, id);
   if (row.status === "cancelled" || row.status === "completed" || row.status === "failed") {
     throw new AppError(409, "finished", "This run has already finished");
   }
+  if (budget && Object.keys(budget).length) row.state.budget = resolveBudget(row.state.budget, budget);
+  if (row.state.pausedAt) {
+    const pausedFor = Date.now() - Date.parse(row.state.pausedAt);
+    if (Number.isFinite(pausedFor) && pausedFor > 0) {
+      row.state.startedAt = new Date(Date.parse(row.state.startedAt) + pausedFor).toISOString();
+    }
+    row.state.pausedAt = null;
+  }
   const next = row.state.pending ? (row.state.pending.kind === "approval" ? "waiting_approval" : "waiting_human") : "running";
-  await sql(`UPDATE runner_runs SET status = $3, updated_at = now() WHERE id = $1 AND user_id = $2`, [id, actor.user.id, next]);
+  await sql(`UPDATE runner_runs SET status = $3, state = $4::jsonb, updated_at = now() WHERE id = $1 AND user_id = $2`, [
+    id,
+    actor.user.id,
+    next,
+    JSON.stringify(row.state),
+  ]);
   if (next !== "running") return getRun(actor.user.id, id);
   return continueRun(actor, id);
 }

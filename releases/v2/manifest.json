@@ -126,7 +126,16 @@
       "path": "Core/heutagogy-v2/heutagogy-v2-loop.md",
       "flow": "_Attachments/flows/heutagogy-v2-loop.flow.json",
       "related": [
-        "heutagogy-v2-loop"
+        "manual-coding-python",
+        "manual-coding-javascript",
+        "manual-coding-c",
+        "manual-coding-bash",
+        "manual-sysadmin",
+        "manual-logic",
+        "manual-extrapolation",
+        "manual-organization",
+        "manual-sports_betting",
+        "heutagogy-manuals-all"
       ]
     },
     "manual-coding-python": {
