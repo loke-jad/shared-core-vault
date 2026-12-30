@@ -67,8 +67,11 @@ async function upsertFromIdentity(identity: VerifiedIdentity): Promise<User> {
   if (n > 0 && settings.registration.mode === "closed") {
     throw new AppError(403, "registration_closed", "This vault is not accepting new readers");
   }
-  const teamAdmin = identity.appVisibility === "team" && identity.kind === "person" && identity.teamRole === "admin";
-  const role = n === 0 || teamAdmin ? "admin" : "user";
+  const adminCount = await sqlOne<{ n: string | number }>(`SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin'`);
+  const hasAdmin = Number(adminCount?.n ?? 0) > 0;
+  const person = identity.kind === "person";
+  const teamAdmin = identity.appVisibility === "team" && person && identity.teamRole === "admin";
+  const role = person && (!hasAdmin || teamAdmin) ? "admin" : "user";
   const user: User = {
     id: newId(),
     identity_sub: identity.sub,

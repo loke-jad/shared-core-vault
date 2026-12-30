@@ -34,6 +34,17 @@ describe("shared core vault", () => {
     expect(wrong.status).toBe(401);
   });
 
+  it("keeps admin APIs closed to ordinary readers", async () => {
+    const reader = await createTestUser({ identity_sub: "reader", name: "Reader", role: "user" });
+    const token = (await issueTokenForTests(reader, ["read", "write"])).token;
+    const health = await call("admin/health", token);
+    expect(health.status).toBe(403);
+    const users = await call("admin/users", token);
+    expect(users.status).toBe(403);
+    const runner = await call("admin/runner", token);
+    expect(runner.status).toBe(403);
+  });
+
   it("seeds staged playbooks, the v2 flows, and keeps hashes honest", async () => {
     const alice = await createTestUser({ identity_sub: "alice", name: "Alice", role: "admin" });
     const token = (await issueTokenForTests(alice, ["read", "write", "admin"])).token;
