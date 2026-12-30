@@ -48,9 +48,39 @@ import {
 import { getRunnerSettings, saveRunnerSettings } from "./runner/settings";
 import { listAudit } from "./audit";
 import { openApiSpec } from "./openapi";
+import { listReleases, overlaySnapshot, releaseArchive, releaseManifest, syncOverlay } from "./sync";
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "cache-control": "private, no-store" } });
+}
+
+async function streamRunEvents(userId: string, id: string) {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      let last = "";
+      for (let i = 0; i < 80; i++) {
+        const run = await getRun(userId, id);
+        const payload = JSON.stringify({
+          id: run.id,
+          status: run.status,
+          steps: run.steps,
+          current: run.current,
+          pending: run.pending,
+        });
+        if (payload !== last) {
+          controller.enqueue(encoder.encode(`event: progress\ndata: ${payload}\n\n`));
+          last = payload;
+        }
+        if (["completed", "failed", "cancelled", "waiting_human", "waiting_approval", "paused"].includes(run.status)) break;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      controller.close();
+    },
+  });
+  return new Response(stream, {
+    headers: { "content-type": "text/event-stream", "cache-control": "private, no-store" },
+  });
 }
 
 async function readJson(request: Request) {
@@ -81,7 +111,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     const actor = await resolveActor(request);
-    rateLimit(`${actor.user.id}:${actor.tokenId || "session"}`);
+    rateLimit(`${actor.user.id}:${actor.tokenId || "session"}`, actor.kind === "token" ? 60 : 120);
     const method = request.method.toUpperCase();
     const route = path.join("/");
 
@@ -99,7 +129,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     if (method === "GET" && route === "vault") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:core");
       return json(await vaultIndex(actor));
     }
 
@@ -135,7 +165,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     if (method === "GET" && path[0] === "notes" && path[1] && path[2] === "flow") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:core");
       const release = await currentRelease();
       const note = release.manifest.notes[path[1]];
       if (!note) throw new AppError(404, "not_found", "Flow not found");
@@ -143,7 +173,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     if (method === "GET" && path[0] === "notes" && path[1]) {
-      requireScope(actor, "read");
+      requireScope(actor, "read:core");
       return json(await readCoreNote(actor, path[1]));
     }
 
@@ -163,53 +193,53 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     if (route === "personal" && method === "GET") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:overlay");
       return json(paginate(await listPersonal(actor.user.id), url));
     }
     if (route === "personal" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       const body = await readJson(request);
       const note = await createPersonalNote(actor, { title: body.title, body: body.body, folder: body.folder, tags: body.tags });
       await dispatchWebhooks(actor.user.id, "note.changed", { id: note.id, action: "create" });
       return json(note);
     }
     if (path[0] === "personal" && path[1] && method === "GET") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:overlay");
       return json(await readPersonalRendered(actor, path[1]));
     }
     if (path[0] === "personal" && path[1] && method === "PATCH") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       const note = await updatePersonalNote(actor, path[1], await readJson(request));
       await dispatchWebhooks(actor.user.id, "note.changed", { id: note.id, action: "update" });
       return json(note);
     }
     if (path[0] === "personal" && path[1] && method === "DELETE") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       const result = await deletePersonalNote(actor, path[1]);
       await dispatchWebhooks(actor.user.id, "note.changed", { id: path[1], action: "delete" });
       return json(result);
     }
 
     if (route === "annotations" && method === "GET") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:overlay");
       return json({ items: await listAnnotations(actor.user.id, url.searchParams.get("target") || undefined) });
     }
     if (route === "annotations" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       const payload = await readJson(request);
       return json(await createAnnotation(actor, { target: payload.target, body: payload.body }));
     }
     if (path[0] === "annotations" && path[1] && method === "GET") {
-      requireScope(actor, "read");
+      requireScope(actor, "read:overlay");
       return json(await getAnnotation(actor.user.id, path[1]));
     }
     if (path[0] === "annotations" && path[1] && method === "PATCH") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       const body = await readJson(request);
       return json(await updateAnnotation(actor, path[1], body.body));
     }
     if (path[0] === "annotations" && path[1] && method === "DELETE") {
-      requireScope(actor, "write");
+      requireScope(actor, "write:overlay");
       return json(await deleteAnnotation(actor, path[1]));
     }
 
@@ -240,9 +270,10 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
     if (route === "tokens" && method === "POST") {
       requireScope(actor, "write");
+      if (actor.kind === "token") throw new AppError(403, "forbidden", "Create tokens from a signed-in session");
       const body = await readJson(request);
       const scopes = Array.isArray(body.scopes) ? body.scopes.map(String) : ["read"];
-      return json(await createToken(actor.user, String(body.name || "API token"), scopes, actor.kind));
+      return json(await createToken(actor.user, String(body.name || "API token"), scopes, actor.kind, body.expires_at ? String(body.expires_at) : null));
     }
     if (path[0] === "tokens" && path[1] && method === "DELETE") {
       requireScope(actor, "write");
@@ -286,11 +317,11 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
     }
 
     if (route === "runs" && method === "GET") {
-      requireScope(actor, "read");
+      requireScope(actor, "run:flows");
       return json({ items: await listRuns(actor.user.id) });
     }
     if (route === "runs" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       const body = await readJson(request);
       return json(
         await startRun(actor, {
@@ -300,38 +331,53 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
           context: String(body.context || ""),
           choices: (body.choices as Record<string, string[] | string>) || undefined,
           flow: body.flow,
+          startNode: body.start_node ? String(body.start_node) : body.node_id ? String(body.node_id) : undefined,
           budget: body,
         }),
       );
     }
     if (path[0] === "runs" && path[1] && method === "GET" && !path[2]) {
-      requireScope(actor, "read");
+      requireScope(actor, "run:flows");
       return json(await getRun(actor.user.id, path[1]));
     }
+    if (path[0] === "runs" && path[1] && path[2] === "events" && method === "GET") {
+      requireScope(actor, "run:flows");
+      return streamRunEvents(actor.user.id, path[1]);
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "transcript" && method === "GET") {
+      requireScope(actor, "run:flows");
+      const run = await getRun(actor.user.id, path[1]);
+      return json({ id: run.id, status: run.status, transcript: run.transcript });
+    }
+    if (path[0] === "runs" && path[1] && path[2] === "report" && method === "GET") {
+      requireScope(actor, "run:flows");
+      const run = await getRun(actor.user.id, path[1]);
+      return json({ id: run.id, status: run.status, report: run.report, report_note_id: run.report_note_id });
+    }
     if (path[0] === "runs" && path[1] && path[2] === "pause" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       return json(await pauseRun(actor, path[1]));
     }
     if (path[0] === "runs" && path[1] && path[2] === "resume" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       const body = await readJson(request).catch(() => ({}));
       return json(await resumeRun(actor, path[1], body));
     }
     if (path[0] === "runs" && path[1] && path[2] === "cancel" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       return json(await cancelRun(actor, path[1]));
     }
     if (path[0] === "runs" && path[1] && path[2] === "tick" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       return json(await continueRun(actor, path[1]));
     }
     if (path[0] === "runs" && path[1] && path[2] === "answer" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       const body = await readJson(request);
       return json(await answerRun(actor, path[1], String(body.answer || ""), body.done !== false));
     }
     if (path[0] === "runs" && path[1] && path[2] === "approve" && method === "POST") {
-      requireScope(actor, "write");
+      requireScope(actor, "run:flows");
       const body = await readJson(request);
       return json(await approveRun(actor, path[1], body.approve !== false));
     }
@@ -343,6 +389,40 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
       requireScope(actor, "write");
       const body = await readJson(request);
       return json(await addLesson(actor, String(body.flow_key || ""), String(body.body || ""), String(body.kind || "correction")));
+    }
+
+    if (route === "releases" && method === "GET") {
+      requireScope(actor, "read:core");
+      return json(await listReleases());
+    }
+    if (path[0] === "releases" && path[1] && path[2] === "manifest" && method === "GET") {
+      requireScope(actor, "read:core");
+      const manifest = await releaseManifest(path[1]);
+      const inm = request.headers.get("if-none-match");
+      if (inm && inm === manifest.etag) return new Response(null, { status: 304, headers: { etag: manifest.etag, "cache-control": "private, no-store" } });
+      return Response.json(manifest, { headers: { etag: manifest.etag, "cache-control": "private, no-store" } });
+    }
+    if (path[0] === "releases" && path[1] && (path[2] === "archive" || path[2] === "zip") && method === "GET") {
+      requireScope(actor, "read:core");
+      const archive = await releaseArchive(path[1]);
+      const inm = request.headers.get("if-none-match");
+      if (inm && inm === archive.etag) return new Response(null, { status: 304, headers: { etag: archive.etag, "cache-control": "private, no-store" } });
+      return new Response(new Uint8Array(archive.zip), {
+        headers: {
+          "content-type": "application/zip",
+          "content-disposition": `attachment; filename="core-${path[1]}.zip"`,
+          etag: archive.etag,
+          "cache-control": "private, no-store",
+        },
+      });
+    }
+    if (route === "sync/overlay" && method === "GET") {
+      requireScope(actor, "read:overlay");
+      return json(await overlaySnapshot(actor.user.id));
+    }
+    if (route === "sync/overlay" && method === "POST") {
+      requireScope(actor, "write:overlay");
+      return json(await syncOverlay(actor, await readJson(request)));
     }
 
     if (method === "DELETE" && route === "account") {

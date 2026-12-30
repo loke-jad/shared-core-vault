@@ -100,5 +100,30 @@ export const openApiSpec = {
       put: { summary: "Update runner settings", responses: { "200": { description: "Runner" } } },
     },
     "/admin/review": { get: { summary: "Content review queue", responses: { "200": { description: "Queue" } } } },
+    "/releases": { get: { summary: "List core releases", responses: { "200": { description: "Releases" } } } },
+    "/releases/{version}/manifest": {
+      get: {
+        summary: "Release manifest with note ids, paths, hashes, and version",
+        parameters: [{ name: "version", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Manifest" }, "304": { description: "Not modified" } },
+      },
+    },
+    "/releases/{version}/archive": {
+      get: {
+        summary: "Download a release zip of core notes, attachments, and flow files",
+        parameters: [{ name: "version", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "ZIP" }, "304": { description: "Not modified" } },
+      },
+    },
+    "/sync/overlay": {
+      get: { summary: "Read the caller's overlay and version vector", responses: { "200": { description: "Overlay" } } },
+      post: { summary: "Push overlay changes. Conflicts are reported and not overwritten.", responses: { "200": { description: "Sync result" } } },
+    },
+    "/runs/{id}/events": { get: { summary: "Server-sent run progress", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "SSE" } } } },
+    "/runs/{id}/transcript": { get: { summary: "Run transcript", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Transcript" } } } },
+    "/runs/{id}/report": { get: { summary: "Run report", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Report" } } } },
+    "/runs/{id}/tick": { post: { summary: "Continue a running flow", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Run" } } } },
+    "/staging/{id}/review": { post: { summary: "Promote, revise, or reject a staging item", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Review" } } } },
+    "/health": { get: { summary: "Public health", responses: { "200": { description: "Status" } } } },
   },
 } as const;

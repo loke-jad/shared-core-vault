@@ -22,6 +22,7 @@ export type RunnerServerSettings = {
   model: string;
   budgets: { maxSteps: number; maxTokens: number; maxMs: number };
   allowedTools: string[];
+  allowedBaseUrls?: { url: string; sendKey: boolean }[];
 };
 
 export type ServerSettings = {

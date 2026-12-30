@@ -11,13 +11,14 @@ type Prefs = {
   agentWrites?: string;
 };
 
-type Token = { id: string; name: string; prefix: string; scopes: string[]; revoked_at: string | null };
+type Token = { id: string; name: string; prefix: string; scopes: string[]; revoked_at: string | null; expires_at: string | null };
 
 export default function SettingsPage() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [tokens, setTokens] = useState<Token[]>([]);
   const [tokenName, setTokenName] = useState("Agent token");
-  const [scopes, setScopes] = useState("read,write-staging");
+  const [scopes, setScopes] = useState("read:core,read:overlay,write:overlay,run:flows");
+  const [expiresAt, setExpiresAt] = useState("");
   const [fresh, setFresh] = useState("");
   const [collections, setCollections] = useState<string[]>([]);
   const [webhook, setWebhook] = useState("");
@@ -112,13 +113,22 @@ export default function SettingsPage() {
       <section className="card stack">
         <h2 style={{ margin: 0 }}>API tokens</h2>
         <input value={tokenName} onChange={(e) => setTokenName(e.target.value)} />
-        <input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder="read,write-staging" />
+        <input value={scopes} onChange={(e) => setScopes(e.target.value)} placeholder="read:core,read:overlay,write:overlay,run:flows" />
+        <label>
+          Expires at
+          <input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
+        </label>
+        <p className="muted">Desktop tokens can use read:core, read:overlay, write:overlay, and run:flows. Grok Bot sign-in stays the web login. Agent writes still go to the Inbox.</p>
         <button
           className="btn primary"
           onClick={async () => {
             const created = await api<{ token: string }>("/tokens", {
               method: "POST",
-              body: JSON.stringify({ name: tokenName, scopes: scopes.split(",").map((s) => s.trim()) }),
+              body: JSON.stringify({
+                name: tokenName,
+                scopes: scopes.split(",").map((s) => s.trim()),
+                expires_at: expiresAt ? new Date(expiresAt).toISOString() : undefined,
+              }),
             });
             setFresh(created.token);
             await load();
@@ -130,7 +140,7 @@ export default function SettingsPage() {
         {tokens.map((token) => (
           <div key={token.id} className="row" style={{ justifyContent: "space-between" }}>
             <span>
-              {token.name} · {token.prefix} · {token.scopes.join(", ")} {token.revoked_at ? "(revoked)" : ""}
+              {token.name} · {token.prefix} · {token.scopes.join(", ")} {token.expires_at ? `· expires ${token.expires_at}` : ""} {token.revoked_at ? "(revoked)" : ""}
             </span>
             {!token.revoked_at ? (
               <button className="btn" onClick={async () => { await api(`/tokens/${token.id}`, { method: "DELETE" }); await load(); }}>

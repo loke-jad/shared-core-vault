@@ -4,9 +4,9 @@ import { newId, newToken } from "./ids";
 import { parseJson, type User } from "./users";
 import { getServerSettings } from "./settings";
 import { writeAudit } from "./audit";
+import { TOKEN_SCOPES, type TokenScope } from "./scopes";
 
-export const TOKEN_SCOPES = ["read", "write", "write-staging", "admin"] as const;
-export type TokenScope = (typeof TOKEN_SCOPES)[number];
+export { TOKEN_SCOPES, type TokenScope };
 
 export async function listTokens(userId: string) {
   const rows = await sql<{
@@ -17,15 +17,16 @@ export async function listTokens(userId: string) {
     created_at: string;
     last_used_at: string | null;
     revoked_at: string | null;
+    expires_at: string | null;
   }>(
-    `SELECT id, name, prefix, scopes, created_at, last_used_at, revoked_at
+    `SELECT id, name, prefix, scopes, created_at, last_used_at, revoked_at, expires_at
      FROM api_tokens WHERE user_id = $1 ORDER BY created_at DESC`,
     [userId],
   );
   return rows.map((r) => ({ ...r, scopes: parseJson<string[]>(r.scopes, []) }));
 }
 
-export async function createToken(user: User, name: string, scopes: string[], actorKind: string) {
+export async function createToken(user: User, name: string, scopes: string[], actorKind: string, expiresAt?: string | null) {
   const settings = await getServerSettings();
   const existing = await sqlOne<{ n: number }>(
     `SELECT COUNT(*)::int AS n FROM api_tokens WHERE user_id = $1 AND revoked_at IS NULL`,
@@ -39,21 +40,31 @@ export async function createToken(user: User, name: string, scopes: string[], ac
   if (clean.includes("admin") && user.role !== "admin") {
     throw new AppError(403, "forbidden", "Only admins can mint admin tokens");
   }
-  if (!clean.includes("read")) clean.unshift("read");
+  if (!clean.some((scope) => scope === "read" || scope === "read:core" || scope === "read:overlay" || scope === "admin")) {
+    clean.unshift("read");
+  }
+  let expiry: string | null = null;
+  if (expiresAt) {
+    const parsed = Date.parse(expiresAt);
+    if (!Number.isFinite(parsed) || parsed <= Date.now()) {
+      throw new AppError(400, "invalid_request", "Token expiry must be a future timestamp");
+    }
+    expiry = new Date(parsed).toISOString();
+  }
   const { token, hash, prefix } = newToken();
   const id = newId();
   await sql(
-    `INSERT INTO api_tokens (id, user_id, name, token_hash, prefix, scopes) VALUES ($1, $2, $3, $4, $5, $6::jsonb)`,
-    [id, user.id, name.slice(0, 80) || "API token", hash, prefix, JSON.stringify(clean)],
+    `INSERT INTO api_tokens (id, user_id, name, token_hash, prefix, scopes, expires_at) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+    [id, user.id, name.slice(0, 80) || "API token", hash, prefix, JSON.stringify(clean), expiry],
   );
   await writeAudit({
     actorUserId: user.id,
     actorKind,
     action: "token.create",
     target: id,
-    detail: { name, scopes: clean, prefix },
+    detail: { name, scopes: clean, prefix, expires_at: expiry },
   });
-  return { id, name, prefix, scopes: clean, token };
+  return { id, name, prefix, scopes: clean, expires_at: expiry, token };
 }
 
 export async function revokeToken(userId: string, tokenId: string, actorKind: string) {

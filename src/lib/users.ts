@@ -4,6 +4,8 @@ import { AppError } from "./errors";
 import { newId, sha256 } from "./ids";
 import { getServerSettings } from "./settings";
 import { ensureCoreSeeded } from "./core";
+import { writeAudit } from "./audit";
+import { scopeSatisfied } from "./scopes";
 
 export type User = {
   id: string;
@@ -24,7 +26,7 @@ export type Actor = {
   identity?: VerifiedIdentity;
 };
 
-const ALL_SCOPES = ["read", "write", "write-staging", "admin"];
+const ALL_SCOPES = ["read", "write", "write-staging", "admin", "read:core", "read:overlay", "write:overlay", "run:flows"];
 
 export function parseJson<T>(value: unknown, fallback: T): T {
   if (value == null) return fallback;
@@ -135,12 +137,23 @@ export async function resolveActor(request: Request): Promise<Actor> {
       user_id: string;
       scopes: unknown;
       revoked_at: string | null;
-    }>(`SELECT id, user_id, scopes, revoked_at FROM api_tokens WHERE token_hash = $1`, [sha256(token)]);
+      expires_at: string | null;
+    }>(`SELECT id, user_id, scopes, revoked_at, expires_at FROM api_tokens WHERE token_hash = $1`, [sha256(token)]);
     if (!row || row.revoked_at) throw new AppError(401, "invalid_token", "Invalid or revoked token");
+    if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) {
+      throw new AppError(401, "token_expired", "This token has expired");
+    }
     const user = await getUserById(row.user_id);
     if (!user) throw new AppError(401, "invalid_token", "Invalid or revoked token");
     if (user.status !== "active") throw new AppError(403, "suspended", "This account is suspended");
     await sql(`UPDATE api_tokens SET last_used_at = now() WHERE id = $1`, [row.id]);
+    await writeAudit({
+      actorUserId: user.id,
+      actorKind: "token",
+      action: "token.use",
+      target: row.id,
+      detail: { path: new URL(request.url).pathname },
+    });
     return { user, kind: "token", scopes: parseJson<string[]>(row.scopes, ["read"]), tokenId: row.id };
   }
 
@@ -151,13 +164,13 @@ export async function resolveActor(request: Request): Promise<Actor> {
   }
   const user = await upsertFromIdentity(identity);
   if (user.status !== "active") throw new AppError(403, "suspended", "This account is suspended");
-  const scopes = user.role === "admin" ? ALL_SCOPES : ["read", "write", "write-staging"];
+  const scopes = user.role === "admin" ? ALL_SCOPES : ["read", "write", "write-staging", "read:core", "read:overlay", "write:overlay", "run:flows"];
   return { user, kind: identity.kind === "key" ? "key" : "person", scopes, identity };
 }
 
 export function requireScope(actor: Actor, scope: string) {
   if (actor.user.role === "admin" && actor.kind !== "token") return;
-  if (actor.scopes.includes("admin") || actor.scopes.includes(scope)) return;
+  if (scopeSatisfied(actor.scopes, scope)) return;
   if (scope === "read" && actor.scopes.length > 0) return;
   throw new AppError(403, "insufficient_scope", `This token needs the ${scope} scope`);
 }

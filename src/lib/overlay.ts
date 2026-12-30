@@ -18,6 +18,7 @@ export type PersonalNote = {
   tags: string[];
   status: string;
   source: string;
+  version: number;
   created_at: string;
   updated_at: string;
 };
@@ -31,6 +32,7 @@ export type Annotation = {
   base_version: string;
   status: string;
   source: string;
+  version: number;
   created_at: string;
   updated_at: string;
   review: "unchanged" | "changed" | "missing";
@@ -151,7 +153,7 @@ export async function updatePersonalNote(
         : current.folder;
   const tags = Array.isArray(input.tags) ? input.tags.filter((t) => typeof t === "string").slice(0, 20) : current.tags;
   await sql(
-    `UPDATE personal_notes SET title = $3, body = $4, folder = $5, tags = $6::jsonb, updated_at = now()
+    `UPDATE personal_notes SET title = $3, body = $4, folder = $5, tags = $6::jsonb, version = version + 1, updated_at = now()
      WHERE id = $1 AND user_id = $2`,
     [id, actor.user.id, title, body, folder, JSON.stringify(tags)],
   );
@@ -212,7 +214,7 @@ export async function updateAnnotation(actor: Actor, id: string, body: unknown) 
   const release = await currentRelease();
   const hash = noteHash(release, current.target) || current.base_hash;
   await sql(
-    `UPDATE annotations SET body = $3, base_hash = $4, base_version = $5, updated_at = now()
+    `UPDATE annotations SET body = $3, base_hash = $4, base_version = $5, version = version + 1, updated_at = now()
      WHERE id = $1 AND user_id = $2`,
     [id, actor.user.id, next, hash, release.version],
   );
