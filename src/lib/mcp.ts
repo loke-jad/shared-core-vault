@@ -5,6 +5,7 @@ import { createStaging } from "./staging";
 import { runHousekeeping } from "./housekeeping";
 import { getServerSettings } from "./settings";
 import { requireScope, type Actor } from "./users";
+import { scopeSatisfied } from "./scopes";
 import { writeAudit } from "./audit";
 
 type JsonRpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
@@ -139,7 +140,7 @@ const TOOLS = [
       },
       required: ["note_id", "goal"],
     },
-    scope: "write",
+    scope: "run:flows",
   },
   {
     name: "get_flow_run",
@@ -155,7 +156,7 @@ const TOOLS = [
       properties: { id: { type: "string" }, approve: { type: "boolean" } },
       required: ["id"],
     },
-    scope: "write",
+    scope: "run:flows",
   },
   {
     name: "answer_flow_run",
@@ -165,7 +166,7 @@ const TOOLS = [
       properties: { id: { type: "string" }, answer: { type: "string" }, done: { type: "boolean" } },
       required: ["id"],
     },
-    scope: "write",
+    scope: "run:flows",
   },
   {
     name: "resume_flow_run",
@@ -180,20 +181,20 @@ const TOOLS = [
       },
       required: ["id"],
     },
-    scope: "write",
+    scope: "run:flows",
   },
   {
     name: "cancel_flow_run",
     description: "Cancel a flow run.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
-    scope: "write",
+    scope: "run:flows",
   },
 ];
 
 function toolsFor(actor: Actor) {
   return TOOLS.filter((tool) => {
     if (tool.scope === "read") return true;
-    if (actor.scopes.includes("admin") || actor.scopes.includes(tool.scope) || actor.scopes.includes("write")) return true;
+    if (scopeSatisfied(actor.scopes, tool.scope) || actor.scopes.includes("write")) return true;
     if (tool.scope === "write" && actor.kind !== "token") return true;
     return actor.kind !== "token" && tool.scope === "write-staging";
   }).map((tool) => ({

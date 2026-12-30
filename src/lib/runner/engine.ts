@@ -46,6 +46,7 @@ export function newState(input: {
   choices?: Record<string, string[] | string>;
   flowSet: FlowDoc[];
   flowName: string;
+  startNode?: string;
   budget: RunState["budget"];
   lessons: RunState["lessonsUsed"];
 }): RunState {
@@ -54,11 +55,15 @@ export function newState(input: {
     choices[key] = Array.isArray(value) ? value.map(String) : [String(value)];
   }
   const graph = buildGraph(selectFlow(input.flowSet, input.flowName));
+  const start = input.startNode && graph.nodes.has(input.startNode) ? input.startNode : graph.start;
+  if (input.startNode && !graph.nodes.has(input.startNode)) {
+    throw new AppError(400, "invalid_request", `No node named ${input.startNode}`);
+  }
   return {
     goal: input.goal,
     context: input.context,
     choices,
-    frames: [{ flowName: graph.name, cursor: graph.start, parallel: null, loops: {}, visits: {} }],
+    frames: [{ flowName: graph.name, cursor: start, parallel: null, loops: {}, visits: {} }],
     evidence: [],
     transcript: [],
     pending: null,

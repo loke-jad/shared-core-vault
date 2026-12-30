@@ -1,5 +1,7 @@
 import type { FlowNode, RunState } from "./types";
-import { getRunnerSettings, requireTrustedRunnerBaseUrl } from "./settings";
+import { getRunnerSettings, runnerAllowList } from "./settings";
+import { matchAllowedUrl, redirectAllowed } from "./allowlist";
+import { writeAudit } from "../audit";
 
 export type ModelDecision = { branch: string; reason: string; tokens: number };
 export type ModelStep = {
@@ -17,7 +19,7 @@ export async function chooseBranch(node: FlowNode, state: RunState): Promise<Mod
     return { branch: labels.includes(next) ? next : labels[0] || next, reason: `Scripted choice: ${next}`, tokens: 8 };
   }
   const settings = await getRunnerSettings();
-  if (settings.provider === "openai" && process.env.RUNNER_API_KEY?.trim()) {
+  if (settings.provider === "openai" && (await canCallModel(settings))) {
     const parsed = await callOpenAi(settings, state, {
       task: "decision",
       question: node.text,
@@ -40,7 +42,7 @@ export async function chooseBranch(node: FlowNode, state: RunState): Promise<Mod
 
 export async function planStep(node: FlowNode, state: RunState): Promise<ModelStep> {
   const settings = await getRunnerSettings();
-  if (settings.provider === "openai" && process.env.RUNNER_API_KEY?.trim()) {
+  if (settings.provider === "openai" && (await canCallModel(settings))) {
     const parsed = await callOpenAi(settings, state, { task: "step", step: node.text });
     const tools = Array.isArray(parsed.tools) ? parsed.tools : [];
     return {
@@ -90,20 +92,30 @@ function mockStep(node: FlowNode, state: RunState): ModelStep {
   return { summary, tools, tokens: 16 };
 }
 
+async function canCallModel(settings: { baseUrl: string; allowedBaseUrls: { url: string; sendKey: boolean }[] }) {
+  const match = matchAllowedUrl(settings.baseUrl, settings.allowedBaseUrls);
+  return Boolean(process.env.RUNNER_API_KEY?.trim()) || !match.sendKey;
+}
+
 async function callOpenAi(
-  settings: { baseUrl: string; model: string },
+  settings: { baseUrl: string; model: string; allowedBaseUrls: { url: string; sendKey: boolean }[] },
   state: RunState,
   payload: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const baseUrl = requireTrustedRunnerBaseUrl(settings.baseUrl);
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    redirect: "error",
-    headers: {
-      authorization: `Bearer ${process.env.RUNNER_API_KEY}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
+  const match = matchAllowedUrl(settings.baseUrl, settings.allowedBaseUrls);
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (match.sendKey) {
+    const key = process.env.RUNNER_API_KEY?.trim();
+    if (!key) throw new Error("RUNNER_API_KEY is not configured");
+    headers.authorization = `Bearer ${key}`;
+  }
+  await writeAudit({
+    actorKind: "runner",
+    action: "runner.key_use",
+    target: match.url,
+    detail: { sendKey: match.sendKey, host: match.url },
+  });
+  const response = await fetchAllowListed(`${match.url}/chat/completions`, headers, runnerAllowList(settings as never), {
       model: settings.model,
       temperature: 0.2,
       response_format: { type: "json_object" },
@@ -124,12 +136,33 @@ async function callOpenAi(
           }),
         },
       ],
-    }),
-  });
+    });
   if (!response.ok) throw new Error(`Model request failed (${response.status})`);
   const body = (await response.json()) as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
   const content = body.choices?.[0]?.message?.content || "{}";
   const parsed = JSON.parse(content) as Record<string, unknown>;
   parsed.tokens = body.usage?.total_tokens || 40;
   return parsed;
+}
+
+async function fetchAllowListed(
+  url: string,
+  headers: Record<string, string>,
+  allowList: { url: string; sendKey: boolean }[],
+  body: unknown,
+): Promise<Response> {
+  const response = await fetch(url, {
+    method: "POST",
+    redirect: "manual",
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (response.status >= 300 && response.status < 400) {
+    const location = response.headers.get("location") || "";
+    if (!redirectAllowed(location, url, allowList)) {
+      throw new Error("Model redirect left the allow-list");
+    }
+    throw new Error("Model redirects are blocked");
+  }
+  return response;
 }

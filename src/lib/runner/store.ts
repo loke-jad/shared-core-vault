@@ -125,6 +125,7 @@ export async function startRun(
     context?: string;
     choices?: Record<string, string[] | string>;
     flow?: unknown;
+    startNode?: string;
     budget?: Record<string, unknown> | Partial<Budget>;
   },
 ) {
@@ -152,6 +153,7 @@ export async function startRun(
     choices: input.choices,
     flowSet,
     flowName,
+    startNode: input.startNode,
     budget: resolveBudget(settings.budgets, (input.budget || null) as Record<string, unknown> | null),
     lessons,
   });
