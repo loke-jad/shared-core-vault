@@ -32,6 +32,38 @@ describe("shared core vault", () => {
     expect(missing.status).toBe(401);
     const wrong = await call("vault", "wrong");
     expect(wrong.status).toBe(401);
+    const health = await call("health");
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ ok: true });
+  });
+
+  it("requires write scope to review staging and admin scope for other readers' items", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-stage", name: "Alice" });
+    const bob = await createTestUser({ identity_sub: "bob-stage", name: "Bob", role: "admin" });
+    const aliceWrite = (await issueTokenForTests(alice, ["read", "write", "write-staging"])).token;
+    const aliceRead = (await issueTokenForTests(alice, ["read"])).token;
+    const bobRead = (await issueTokenForTests(bob, ["read"])).token;
+    const created = await (
+      await call("staging", aliceWrite, {
+        method: "POST",
+        body: JSON.stringify({ kind: "note", title: "Draft", body: "Needs a person" }),
+      })
+    ).json();
+    const readPromote = await call(`staging/${created.id}/review`, aliceRead, {
+      method: "POST",
+      body: JSON.stringify({ decision: "promote" }),
+    });
+    expect(readPromote.status).toBe(403);
+    const adminReadPromote = await call(`staging/${created.id}/review`, bobRead, {
+      method: "POST",
+      body: JSON.stringify({ decision: "promote" }),
+    });
+    expect(adminReadPromote.status).toBe(403);
+    const promoted = await call(`staging/${created.id}/review`, aliceWrite, {
+      method: "POST",
+      body: JSON.stringify({ decision: "promote" }),
+    });
+    expect(promoted.status).toBe(200);
   });
 
   it("keeps admin APIs closed to ordinary readers", async () => {
