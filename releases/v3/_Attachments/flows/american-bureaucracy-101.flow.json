@@ -1,0 +1,290 @@
+{
+  "format": "flow/2",
+  "name": "American Bureaucracy 101 (Universal Agency Playbook)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Need to obtain a permit, benefit, record, correction, refund, or ruling from a US government agency (https://www.usa.gov/agency-index)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Identify the exact level of government (Federal, State, County, or Municipal) and the specific sub-agency, statutory code section, and current official form number + revision date (https://www.usa.gov/agency-index)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Download the latest official form AND its separate official Instructions PDF directly from the `.gov` domain; note filing fee, exact payee wording, mailing address vs courier address, and statutory deadline"
+    },
+    {
+      "id": "s4",
+      "type": "parallel",
+      "text": "Assemble required identity proofs, certifications, and exact fee instrument in parallel",
+      "branches": [
+        "Certified / Notarized Proofs",
+        "Apostille (if foreign use)",
+        "Cover Letter & Checklist"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Gather required primary documents, obtain notarization where mandated (sign only in front of the notary), and verify whether photocopies or raised-seal originals are required (https://www.usa.gov/request-documents)",
+      "parent": "s4",
+      "branch": 0
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "If documents will be submitted to a foreign government, obtain state Secretary of State or US Department of State Apostille/Authentication certificate (https://travel.state.gov/en/replace-certify/authenticate-documents/apostille-certificate.html)",
+      "parent": "s4",
+      "branch": 1
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Write a concise 1-page cover letter listing form number, applicant identifiers, itemized enclosures, and requested action; scan the ENTIRE signed packet to PDF before sending",
+      "parent": "s4",
+      "branch": 2
+    },
+    {
+      "id": "s8",
+      "type": "decision",
+      "text": "Does the agency offer an authenticated online portal or require physical paper submission?",
+      "branches": [
+        "Online `.gov` Portal",
+        "Physical Paper Mail"
+      ]
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Submit via the official `.gov` portal, print-to-PDF the confirmation page with timestamp and confirmation/receipt number, and save the payment receipt",
+      "parent": "s8",
+      "branch": 0
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "text": "Send via USPS Certified Mail with Return Receipt Requested (green card or electronic RRE) so you hold legally admissible proof of postmark and agency receipt (https://faq.usps.com/s/article/Certified-Mail-The-Basics)",
+      "parent": "s8",
+      "branch": 1
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Open a dedicated Case Log (date, agency, confirmation/tracking number, statutory processing window) and log EVERY phone call: date/time, representative name + badge/ID number, summary, and reference number"
+    },
+    {
+      "id": "s12",
+      "type": "wait",
+      "text": "Wait the published processing window (or 30 calendar days if unspecified) while monitoring portal status and USPS Informed Delivery",
+      "wait": {
+        "amount": 30,
+        "unit": "days"
+      }
+    },
+    {
+      "id": "s13",
+      "type": "decision",
+      "text": "Has the agency approved/fulfilled the request within the processing window?",
+      "branches": [
+        "Approved & fulfilled",
+        "Stalled / lost / no response",
+        "Denied or erroneous ruling"
+      ]
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Verify every name, date, and number on the issued document/ruling immediately (clerical errors are easiest to fix within 30 days) and archive the complete case folder",
+      "parent": "s13",
+      "branch": 0
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Run Escalation Rung 1–2: Call early (opening minute of agency phone hours), cite your Case Log and Certified Mail delivery date, and request a Tier-2 specialist or Supervisor callback with a ticket number",
+      "parent": "s13",
+      "branch": 1
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Run Escalation Rung 3: If unresolved after 14 days, file a formal case with the agency's independent Ombudsman or Taxpayer Advocate Service (for IRS cases) (https://www.taxpayeradvocate.irs.gov/contact-us/submit-a-request-for-assistance/ | https://www.taxpayeradvocate.irs.gov/faqs/)",
+      "parent": "s13",
+      "branch": 1
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Run Escalation Rung 4–5: Submit a Privacy Act Release to your US House Representative or Senator's Constituent Services office (or State Legislator for state agencies) and file a targeted FOIA / state Public Records Act request for your case file (https://www.house.gov/representatives/find-your-representative)",
+      "parent": "s13",
+      "branch": 1
+    },
+    {
+      "id": "s18",
+      "type": "goto",
+      "text": "Go back to tracking and logging after escalation inquiry is opened (up to 3 rounds before legal counsel)",
+      "parent": "s13",
+      "branch": 1,
+      "goto": "s11"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "Read the denial notice carefully for the exact statutory reason and strict appeal deadline (often 30 or 60 days from notice date, NOT receipt date)",
+      "parent": "s13",
+      "branch": 2
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Request your underlying administrative file via FOIA / Public Records Act if reasoning is unclear, address each cited deficiency with documentary evidence, and file the formal Administrative Appeal or Motion to Reconsider via Certified Mail before the deadline (https://www.foia.gov/how-wizard-works.html | https://www.foia.gov/agency-search.html)",
+      "parent": "s13",
+      "branch": 2
+    },
+    {
+      "id": "s21",
+      "type": "goto",
+      "text": "Go back to tracking and logging for the appeal docket (up to 2 rounds before judicial review)",
+      "parent": "s13",
+      "branch": 2,
+      "goto": "s11"
+    },
+    {
+      "id": "s22",
+      "type": "end",
+      "text": "Agency request resolved, output verified for clerical accuracy, and complete evidentiary case file archived"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "parallel",
+      "label": "Certified / Notarized Proofs"
+    },
+    {
+      "from": "s4",
+      "to": "s6",
+      "type": "parallel",
+      "label": "Apostille (if foreign use)"
+    },
+    {
+      "from": "s4",
+      "to": "s7",
+      "type": "parallel",
+      "label": "Cover Letter & Checklist"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "branch",
+      "label": "Online `.gov` Portal"
+    },
+    {
+      "from": "s8",
+      "to": "s10",
+      "type": "branch",
+      "label": "Physical Paper Mail"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "branch",
+      "label": "Approved & fulfilled"
+    },
+    {
+      "from": "s13",
+      "to": "s15",
+      "type": "branch",
+      "label": "Stalled / lost / no response"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s19",
+      "type": "branch",
+      "label": "Denied or erroneous ruling"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s11",
+      "type": "loop"
+    },
+    {
+      "from": "s21",
+      "to": "s11",
+      "type": "loop"
+    }
+  ]
+}

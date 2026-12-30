@@ -1,0 +1,161 @@
+{
+  "manual": "coding/python",
+  "domain_key": "python",
+  "title": "Python primer and error decoder",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "python.run",
+      "domain_key": "python",
+      "section": "primer",
+      "title": "Running and reading errors",
+      "text": "Run a snippet with python3 file.py. A traceback lists frames from outermost to innermost; the LAST frame and the final line 'ErrorType: message' name the real fault. Fix that line first, then rerun.",
+      "tags": [
+        "traceback",
+        "error",
+        "debug"
+      ],
+      "source": "Python docs: Errors and Exceptions",
+      "diagnostic": {
+        "symptom": "Program crashes with a traceback",
+        "check": "Read the last line of the traceback: which exception type and message?",
+        "fix": "Fix the line named in the last frame; rerun until no traceback remains"
+      }
+    },
+    {
+      "id": "python.types",
+      "domain_key": "python",
+      "section": "primer",
+      "title": "Core containers",
+      "text": "list keeps order and duplicates; tuple is immutable; dict maps hashable keys to values and keeps insertion order; set holds unique items. dict.get(k, default) avoids KeyError. Never mutate a list while iterating over it; build a new list instead.",
+      "tags": [
+        "list",
+        "dict",
+        "set",
+        "tuple",
+        "get"
+      ],
+      "source": "Python docs: Built-in Types"
+    },
+    {
+      "id": "python.recursion",
+      "domain_key": "python",
+      "section": "idiom",
+      "title": "Recursion over nested structures",
+      "text": "For nested data, decide for each value whether it is a container to descend into or a leaf to emit. Watch the boundary cases: empty containers, None, and mixed types. Pass an accumulator or return a new structure; do not rely on globals.",
+      "tags": [
+        "recursion",
+        "nested",
+        "leaf",
+        "empty"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Nested structure loses or misplaces empty containers",
+        "check": "Is an empty container treated as a leaf or descended into?",
+        "fix": "Check the task rule for empty containers and test the recursion base case explicitly"
+      }
+    },
+    {
+      "id": "python.sort",
+      "domain_key": "python",
+      "section": "idiom",
+      "title": "Sorting with keys",
+      "text": "sorted(items, key=...) and list.sort(key=...) take a key function, not a comparator. For comparator logic use functools.cmp_to_key(cmp). Use a tuple key for multi-field ordering; negate numbers or reverse= for descending order. Sort is stable, so sort by the minor key first.",
+      "tags": [
+        "sorted",
+        "sort",
+        "key",
+        "cmp_to_key",
+        "stable"
+      ],
+      "source": "Python docs: Sorting HOW TO",
+      "diagnostic": {
+        "symptom": "TypeError about an unexpected keyword argument in sort",
+        "check": "Was a comparator passed as cmp=?",
+        "fix": "Replace it with key=functools.cmp_to_key(comparator)"
+      }
+    },
+    {
+      "id": "python.strings",
+      "domain_key": "python",
+      "section": "idiom",
+      "title": "String handling",
+      "text": "Strings are immutable; build pieces in a list and ''.join(parts). Useful methods: split, rsplit, strip, partition, startswith, replace, casefold. For parsing, split with maxsplit when the value may itself contain the separator.",
+      "tags": [
+        "string",
+        "join",
+        "split",
+        "strip",
+        "parse"
+      ],
+      "source": "Python docs: Built-in Types (str)"
+    },
+    {
+      "id": "python.numbers",
+      "domain_key": "python",
+      "section": "primer",
+      "title": "Integer division and rounding",
+      "text": "// floors toward negative infinity, so -7 // 2 == -4. int() truncates toward zero. round() uses banker's rounding (ties to even). Use decimal.Decimal for money.",
+      "tags": [
+        "division",
+        "floor",
+        "round",
+        "decimal"
+      ],
+      "source": "Python docs: Numeric Types",
+      "diagnostic": {
+        "symptom": "Division result off by one for negative numbers",
+        "check": "Does the task want truncation toward zero or floor?",
+        "fix": "Use int(a / b) or a sign-aware correction when truncation toward zero is required"
+      }
+    },
+    {
+      "id": "python.errors",
+      "domain_key": "python",
+      "section": "error-decoder",
+      "title": "Common exceptions decoded",
+      "text": "KeyError: missing dict key. IndexError: list index out of range. TypeError: wrong operand types or unexpected argument. ValueError: right type, bad value (int('x')). AttributeError: method not on that type (often None). UnboundLocalError: local variable used before assignment.",
+      "tags": [
+        "keyerror",
+        "indexerror",
+        "typeerror",
+        "valueerror",
+        "attributeerror"
+      ],
+      "source": "Python docs: Built-in Exceptions",
+      "diagnostic": {
+        "symptom": "AttributeError: 'NoneType' object has no attribute",
+        "check": "Which call returned None (a mutating method such as list.sort returns None)?",
+        "fix": "Use the function that returns a new object (sorted) or assign before using the value"
+      }
+    },
+    {
+      "id": "python.regex",
+      "domain_key": "python",
+      "section": "idiom",
+      "title": "Regular expressions",
+      "text": "import re; re.findall, re.finditer, re.sub, re.fullmatch. Use raw strings r'...'. Groups: m.group(1). Beware greedy .* ; use .*? when you need the shortest match.",
+      "tags": [
+        "regex",
+        "re",
+        "groups",
+        "greedy"
+      ],
+      "source": "Python docs: re module"
+    },
+    {
+      "id": "python.output",
+      "domain_key": "python",
+      "section": "checklist",
+      "title": "Output and self-test checklist",
+      "text": "Before finishing: test empty input, one-element input, duplicates, and boundary numbers. Make sure the function returns a value rather than printing it, unless output is requested. Do not hardcode sample answers.",
+      "tags": [
+        "tests",
+        "edge",
+        "return"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

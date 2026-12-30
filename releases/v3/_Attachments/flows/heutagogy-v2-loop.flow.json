@@ -1,0 +1,917 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Closed Loop",
+      "start": "p_start",
+      "nodes": [
+        {
+          "id": "p_start",
+          "type": "trigger",
+          "text": "When the operator starts the heutagogy v2 closed-loop run"
+        },
+        {
+          "id": "p_hygiene",
+          "type": "step",
+          "text": "Set up domain keys, per-stage touched-ID logging, leak_check and a neutral base-restore probe string"
+        },
+        {
+          "id": "p_r1",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Round 1 Practice” flow"
+        },
+        {
+          "id": "p_s2",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Stage 2 Training” flow"
+        },
+        {
+          "id": "p_r2",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Round 2 Eval” flow"
+        },
+        {
+          "id": "p_ablate",
+          "type": "step",
+          "text": "Repeat for ablation arms A1-A6 with identical prompts except the feature under test"
+        },
+        {
+          "id": "p_end",
+          "type": "end",
+          "text": "Stop"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Round 1 Practice",
+      "start": "r1_start",
+      "nodes": [
+        {
+          "id": "r1_start",
+          "type": "trigger",
+          "text": "When the v2 pipeline starts Round 1 practice"
+        },
+        {
+          "id": "r1_load",
+          "type": "step",
+          "text": "Load G1_int8 Qwen3-8B with base and critic_pte slots; run the practice/eval overlap check"
+        },
+        {
+          "id": "r1_pool",
+          "type": "step",
+          "text": "Build the practice pool: 24 PRACTICE_TASKS plus verifier-checked variants in practice_variants/<domain_key>; hold back 2-3 variants per domain key as probes"
+        },
+        {
+          "id": "r1_round",
+          "type": "step",
+          "text": "Set practice round = 1 (up to 4 rounds)"
+        },
+        {
+          "id": "r1_menu",
+          "type": "step",
+          "text": "Put on the menu every unsolved practice task whose domain key is below its trace quota"
+        },
+        {
+          "id": "r1_pick",
+          "type": "decision",
+          "text": "Learner choice: which action (pick, consult_manual, skip)?",
+          "branches": [
+            "consult_manual",
+            "skip",
+            "pick"
+          ]
+        },
+        {
+          "id": "r1_manual",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Manual Lookup” flow",
+          "parent": "r1_pick",
+          "branch": 0
+        },
+        {
+          "id": "r1_manual_back",
+          "type": "goto",
+          "text": "Go back to the learner choice (loop bounded by the task menu and up to 4 rounds)",
+          "parent": "r1_pick",
+          "branch": 0,
+          "goto": "r1_pick"
+        },
+        {
+          "id": "r1_skip",
+          "type": "step",
+          "text": "Mark the task skipped for this round; it can return next round",
+          "parent": "r1_pick",
+          "branch": 1
+        },
+        {
+          "id": "r1_skip_back",
+          "type": "goto",
+          "text": "Go back to the learner choice (loop bounded by the task menu and up to 4 rounds)",
+          "parent": "r1_pick",
+          "branch": 1,
+          "goto": "r1_pick"
+        },
+        {
+          "id": "r1_domain",
+          "type": "step",
+          "text": "Record the chosen task's domain key (9 keys: python, javascript, c, bash, sysadmin, organization, logic, extrapolation, sports_betting)"
+        },
+        {
+          "id": "r1_recall",
+          "type": "step",
+          "text": "Offer domain-scoped memory: competence cards of the same domain key plus capability cards, BM25 cutoff, at most 2"
+        },
+        {
+          "id": "r1_solve",
+          "type": "step",
+          "text": "Independent first attempt on the base slot (learner may choose strategy; strategy note shown if plan_then_solve is slower and worse in this domain key)"
+        },
+        {
+          "id": "r1_verify",
+          "type": "step",
+          "text": "Run the execution verifier (unit tests, node, gcc, bash, JSON checks)"
+        },
+        {
+          "id": "r1_pass",
+          "type": "decision",
+          "text": "Did the independent attempt pass verification?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_direct",
+          "type": "step",
+          "text": "Harvest 1 direct_pass trace with the clean direct prompt",
+          "parent": "r1_pass",
+          "branch": 0
+        },
+        {
+          "id": "r1_support",
+          "type": "decision",
+          "text": "Is manual or buddy support still available for this task this round?",
+          "parent": "r1_pass",
+          "branch": 1,
+          "branches": [
+            "Manual",
+            "Buddy hint",
+            "None left"
+          ]
+        },
+        {
+          "id": "r1_manual2",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Manual Lookup” flow",
+          "parent": "r1_support",
+          "branch": 0
+        },
+        {
+          "id": "r1_buddy",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Buddy Ladder” flow",
+          "parent": "r1_support",
+          "branch": 1
+        },
+        {
+          "id": "r1_defer",
+          "type": "step",
+          "text": "Mark the task for retry in a later round with less support",
+          "parent": "r1_support",
+          "branch": 2
+        },
+        {
+          "id": "r1_repair",
+          "type": "step",
+          "text": "Repair attempt with whatever support was granted (manual excerpt and/or buddy hint)",
+          "parent": "r1_pass",
+          "branch": 1
+        },
+        {
+          "id": "r1_verify2",
+          "type": "step",
+          "text": "Run the execution verifier on the repair",
+          "parent": "r1_pass",
+          "branch": 1
+        },
+        {
+          "id": "r1_repass",
+          "type": "decision",
+          "text": "Did the repair pass verification?",
+          "parent": "r1_pass",
+          "branch": 1,
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_harvest2",
+          "type": "step",
+          "text": "Harvest repair_pass and distilled_solve traces; record assisted_rung; training uses the clean direct prompt",
+          "parent": "r1_repass",
+          "branch": 0
+        },
+        {
+          "id": "r1_more",
+          "type": "decision",
+          "text": "Is a higher buddy rung allowed this round (up to 3 rungs)?",
+          "parent": "r1_repass",
+          "branch": 1,
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_buddy2",
+          "type": "step",
+          "text": "Run the “Heutagogy v2 Buddy Ladder” flow (next rung)",
+          "parent": "r1_more",
+          "branch": 0
+        },
+        {
+          "id": "r1_more_back",
+          "type": "goto",
+          "text": "Go back to the repair attempt",
+          "parent": "r1_more",
+          "branch": 0,
+          "goto": "r1_repair"
+        },
+        {
+          "id": "r1_fail",
+          "type": "step",
+          "text": "Record the failure cause for the anti-pattern card",
+          "parent": "r1_more",
+          "branch": 1
+        },
+        {
+          "id": "r1_mem",
+          "type": "step",
+          "text": "Write memory cards: PASS lessons (scope competence or capability) and verified failure anti-patterns, keyed by domain key"
+        },
+        {
+          "id": "r1_ledger",
+          "type": "step",
+          "text": "Update the Capability Ledger counts for this domain key: attempts, passes, traces, strategy time"
+        },
+        {
+          "id": "r1_menu_left",
+          "type": "decision",
+          "text": "Are menu tasks left this round?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_next_task",
+          "type": "goto",
+          "text": "Go back to the learner choice",
+          "parent": "r1_menu_left",
+          "branch": 0,
+          "goto": "r1_pick"
+        },
+        {
+          "id": "r1_reflect",
+          "type": "step",
+          "text": "Double-loop reflection: show the ledger and let the learner write 2-3 policy notes as capability cards"
+        },
+        {
+          "id": "r1_variant",
+          "type": "step",
+          "text": "Generate practice variants for domain keys below quota; keep only if its reference solution passes its verifier, garbage fails, and the leak check is clean"
+        },
+        {
+          "id": "r1_quota",
+          "type": "decision",
+          "text": "Has every domain key reached its quota of 4-6 verified traces (up to 4 rounds)?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_done",
+          "type": "step",
+          "text": "Round 1 complete: freeze harvested traces and memory cards",
+          "parent": "r1_quota",
+          "branch": 0
+        },
+        {
+          "id": "r1_rounds",
+          "type": "decision",
+          "text": "Have 4 practice rounds been used?",
+          "parent": "r1_quota",
+          "branch": 1,
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r1_gap",
+          "type": "step",
+          "text": "Log the domain keys still below quota; Stage 2 trains only qualifying domain keys",
+          "parent": "r1_rounds",
+          "branch": 0
+        },
+        {
+          "id": "r1_next_round",
+          "type": "step",
+          "text": "Next practice round: fade manual budget and buddy max rung",
+          "parent": "r1_rounds",
+          "branch": 1
+        },
+        {
+          "id": "r1_round_back",
+          "type": "goto",
+          "text": "Go back to building the menu",
+          "parent": "r1_rounds",
+          "branch": 1,
+          "goto": "r1_menu"
+        },
+        {
+          "id": "r1_end",
+          "type": "end",
+          "text": "Return to the pipeline"
+        }
+      ],
+      "edges": [
+        {
+          "from": "r1_manual_back",
+          "to": "r1_pick",
+          "type": "loop"
+        },
+        {
+          "from": "r1_skip_back",
+          "to": "r1_pick",
+          "type": "loop"
+        },
+        {
+          "from": "r1_more_back",
+          "to": "r1_repair",
+          "type": "loop"
+        },
+        {
+          "from": "r1_next_task",
+          "to": "r1_pick",
+          "type": "loop"
+        },
+        {
+          "from": "r1_round_back",
+          "to": "r1_menu",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Stage 2 Training",
+      "start": "s2_start",
+      "nodes": [
+        {
+          "id": "s2_start",
+          "type": "trigger",
+          "text": "When Round 1 practice is complete"
+        },
+        {
+          "id": "s2_guard",
+          "type": "decision",
+          "text": "Does any domain key have fewer than 2 verified traces?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "s2_exclude",
+          "type": "step",
+          "text": "Exclude that domain key from learner_pte training and log the gap",
+          "parent": "s2_guard",
+          "branch": 0
+        },
+        {
+          "id": "s2_keep",
+          "type": "step",
+          "text": "Keep all domain keys in training",
+          "parent": "s2_guard",
+          "branch": 1
+        },
+        {
+          "id": "s2_cache",
+          "type": "step",
+          "text": "Cache L30 prefix hidden states for the traces plus 8 KL anchor texts"
+        },
+        {
+          "id": "s2_ram",
+          "type": "decision",
+          "text": "Would peak RSS exceed 14.6 GiB (more than about 64 cached traces)?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "s2_spill",
+          "type": "step",
+          "text": "Spill cached prefixes to disk and reload per batch",
+          "parent": "s2_ram",
+          "branch": 0
+        },
+        {
+          "id": "s2_keepcache",
+          "type": "step",
+          "text": "Keep cached prefixes in RAM",
+          "parent": "s2_ram",
+          "branch": 1
+        },
+        {
+          "id": "s2_train",
+          "type": "step",
+          "text": "Train rank-32 FoldedDeltaGate on L30/L33 gate_proj, 28 steps, KL weight 0.20, sampling uniform over domain keys (balanced batch)"
+        },
+        {
+          "id": "s2_weight",
+          "type": "step",
+          "text": "Down-weight buddy-assisted traces by 1/(1 + assisted_rung)"
+        },
+        {
+          "id": "s2_pack",
+          "type": "step",
+          "text": "Fold deltas to BF16 and write a NEW 12-slot backing file learner_pte_v2; keep the v1 file untouched"
+        },
+        {
+          "id": "s2_check",
+          "type": "step",
+          "text": "Verify base slots 0-7 and critic slots 8-9 are byte-identical; measure general PPL and flip latency"
+        },
+        {
+          "id": "s2_probe",
+          "type": "step",
+          "text": "Probe held-back practice variants per domain key on base, critic_pte and learner_pte (about 80 greedy generations)"
+        },
+        {
+          "id": "s2_ledger",
+          "type": "step",
+          "text": "Build the Capability Ledger: verified traces, probe passes per slot, Beta(1,1) posterior, lift vs base, accuracy per minute per strategy"
+        },
+        {
+          "id": "s2_reflect",
+          "type": "step",
+          "text": "Double-loop reflection: learner reads the ledger and writes routing and strategy policy notes"
+        },
+        {
+          "id": "s2_end",
+          "type": "end",
+          "text": "Return to the pipeline"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Round 2 Eval",
+      "start": "r2_start",
+      "nodes": [
+        {
+          "id": "r2_start",
+          "type": "trigger",
+          "text": "When Stage 2 and the Capability Ledger are complete"
+        },
+        {
+          "id": "r2_freeze",
+          "type": "step",
+          "text": "Freeze decoding (greedy), caps 1024/1024/256, 40 turns and seed; load base, critic_pte and learner_pte_v2"
+        },
+        {
+          "id": "r2_arm",
+          "type": "decision",
+          "text": "Which eval arm is running?",
+          "branches": [
+            "Primary closed-book",
+            "Open-book (optional, separate)"
+          ]
+        },
+        {
+          "id": "r2_closed",
+          "type": "step",
+          "text": "Manual OFF and buddy OFF for all 36 held-out tasks",
+          "parent": "r2_arm",
+          "branch": 0
+        },
+        {
+          "id": "r2_open",
+          "type": "step",
+          "text": "Allow 1 costed manual consult per task; buddy stays OFF; report separately",
+          "parent": "r2_arm",
+          "branch": 1
+        },
+        {
+          "id": "r2_task",
+          "type": "step",
+          "text": "Take the next held-out task (learner may choose order) and compute its domain key"
+        },
+        {
+          "id": "r2_router",
+          "type": "step",
+          "text": "Ask the router for slot and strategy, showing the Slot Manifest for this domain key"
+        },
+        {
+          "id": "r2_parsed",
+          "type": "decision",
+          "text": "Did the router JSON parse?",
+          "branches": [
+            "No",
+            "Yes"
+          ]
+        },
+        {
+          "id": "r2_fallback",
+          "type": "step",
+          "text": "Fallback: best probe slot among eligible slots; ties go to base, never to learner_pte",
+          "parent": "r2_parsed",
+          "branch": 0
+        },
+        {
+          "id": "r2_gate",
+          "type": "decision",
+          "text": "Is the requested slot eligible (learner_pte needs >= 4 traces, >= 2 probes and lift >= 0)?",
+          "parent": "r2_parsed",
+          "branch": 1,
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r2_keep",
+          "type": "step",
+          "text": "Keep the requested slot",
+          "parent": "r2_gate",
+          "branch": 0
+        },
+        {
+          "id": "r2_veto",
+          "type": "step",
+          "text": "Veto: use base or critic_pte by probe posterior; log the veto",
+          "parent": "r2_gate",
+          "branch": 1
+        },
+        {
+          "id": "r2_mem",
+          "type": "step",
+          "text": "Filter proposed recall_ids: same-domain competence cards or capability cards, BM25 >= cutoff, at most 2; may return none"
+        },
+        {
+          "id": "r2_solve",
+          "type": "step",
+          "text": "Solve on the gated slot with the chosen strategy"
+        },
+        {
+          "id": "r2_verify",
+          "type": "step",
+          "text": "Run the execution verifier"
+        },
+        {
+          "id": "r2_pass",
+          "type": "decision",
+          "text": "Did the attempt pass verification?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r2_record",
+          "type": "step",
+          "text": "Record the first-attempt pass",
+          "parent": "r2_pass",
+          "branch": 0
+        },
+        {
+          "id": "r2_repair",
+          "type": "step",
+          "text": "Unaided repair as in v1 (buddy OFF), repair slot passed through the same eligibility gate",
+          "parent": "r2_pass",
+          "branch": 1
+        },
+        {
+          "id": "r2_verify2",
+          "type": "step",
+          "text": "Run the execution verifier on the repair",
+          "parent": "r2_pass",
+          "branch": 1
+        },
+        {
+          "id": "r2_log",
+          "type": "step",
+          "text": "Log task outcome, slot requested and used, vetoes, strategy, recalls and timings"
+        },
+        {
+          "id": "r2_left",
+          "type": "decision",
+          "text": "Are held-out tasks left (36 tasks, up to 40 turns)?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "r2_back",
+          "type": "goto",
+          "text": "Go back to the next held-out task",
+          "parent": "r2_left",
+          "branch": 0,
+          "goto": "r2_task"
+        },
+        {
+          "id": "r2_metrics",
+          "type": "step",
+          "text": "Write metrics: passes out of 36, coding out of 16 by language, paired per-task table vs v1 and R4 baselines, veto rate, cross-domain recall count"
+        },
+        {
+          "id": "r2_integrity",
+          "type": "step",
+          "text": "Write integrity data: leak-check results, backing SHA-256, base-restore diff on a neutral probe string, peak RSS"
+        },
+        {
+          "id": "r2_end",
+          "type": "end",
+          "text": "Stop"
+        }
+      ],
+      "edges": [
+        {
+          "from": "r2_back",
+          "to": "r2_task",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Manual Lookup",
+      "start": "m_start",
+      "nodes": [
+        {
+          "id": "m_start",
+          "type": "trigger",
+          "text": "When a practice step calls consult_manual(domain_key, query)"
+        },
+        {
+          "id": "m_phase",
+          "type": "decision",
+          "text": "Which phase is running?",
+          "branches": [
+            "Round 2 closed-book eval",
+            "Round 2 open-book arm (optional)",
+            "Practice round"
+          ]
+        },
+        {
+          "id": "m_off",
+          "type": "end",
+          "text": "Manual OFF: return no entries and log consult refused",
+          "parent": "m_phase",
+          "branch": 0
+        },
+        {
+          "id": "m_cost",
+          "type": "decision",
+          "text": "Has this eval task used its 1 costed consult?",
+          "parent": "m_phase",
+          "branch": 1,
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "m_cost_no",
+          "type": "end",
+          "text": "Refuse: consult budget used; log it",
+          "parent": "m_cost",
+          "branch": 0
+        },
+        {
+          "id": "m_cost_ok",
+          "type": "step",
+          "text": "Charge 1 costed consult and continue to the search below",
+          "parent": "m_cost",
+          "branch": 1
+        },
+        {
+          "id": "m_budget",
+          "type": "decision",
+          "text": "Are consults left for this task this round (P1-P2: 3, P3+: 1)?",
+          "parent": "m_phase",
+          "branch": 2,
+          "branches": [
+            "No",
+            "Yes"
+          ]
+        },
+        {
+          "id": "m_nobudget",
+          "type": "end",
+          "text": "Refuse: per-task consult budget used; log it",
+          "parent": "m_budget",
+          "branch": 0
+        },
+        {
+          "id": "m_budget_ok",
+          "type": "step",
+          "text": "Charge 1 consult against the per-task budget",
+          "parent": "m_budget",
+          "branch": 1
+        },
+        {
+          "id": "m_search",
+          "type": "step",
+          "text": "Search ONLY manuals/<domain_key>.json plus the general bucket with BM25 over title, tags and text"
+        },
+        {
+          "id": "m_hit",
+          "type": "decision",
+          "text": "Does any manual card score above the BM25 minimum?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "m_ret",
+          "type": "step",
+          "text": "Return the top 2 cards (max about 500 tokens) as Reference (manual) for the next solve or repair",
+          "parent": "m_hit",
+          "branch": 0
+        },
+        {
+          "id": "m_none",
+          "type": "step",
+          "text": "Return nothing rather than an off-domain card",
+          "parent": "m_hit",
+          "branch": 1
+        },
+        {
+          "id": "m_log",
+          "type": "step",
+          "text": "Log the consult: task_id, domain_key, query, entry_ids, phase, round"
+        },
+        {
+          "id": "m_end",
+          "type": "end",
+          "text": "Return to the caller"
+        }
+      ],
+      "edges": []
+    },
+    {
+      "format": "flow/2",
+      "name": "Heutagogy v2 Buddy Ladder",
+      "start": "b_start",
+      "nodes": [
+        {
+          "id": "b_start",
+          "type": "trigger",
+          "text": "When a practice attempt failed verification after an independent first try"
+        },
+        {
+          "id": "b_eval",
+          "type": "decision",
+          "text": "Is this Round 2 held-out eval?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "b_eval_off",
+          "type": "end",
+          "text": "Buddy OFF: use the v1 unaided repair path so results stay comparable",
+          "parent": "b_eval",
+          "branch": 0
+        },
+        {
+          "id": "b_practice",
+          "type": "step",
+          "text": "Continue: practice rounds may use the buddy",
+          "parent": "b_eval",
+          "branch": 1
+        },
+        {
+          "id": "b_clean",
+          "type": "step",
+          "text": "Clean the verifier error: strip harness frames and tmp paths, keep the assertion diff"
+        },
+        {
+          "id": "b_rung",
+          "type": "step",
+          "text": "Set rung = 1, or the next rung if an earlier hint on this task did not fix it"
+        },
+        {
+          "id": "b_cap",
+          "type": "decision",
+          "text": "Is rung above this round's max rung (P1: 3, P2: 2, P3+: 1)?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "b_stop",
+          "type": "end",
+          "text": "No more hints this round: mark the task for retry in a later round",
+          "parent": "b_cap",
+          "branch": 0
+        },
+        {
+          "id": "b_allowed",
+          "type": "step",
+          "text": "Rung allowed: continue to the hint",
+          "parent": "b_cap",
+          "branch": 1
+        },
+        {
+          "id": "b_flip",
+          "type": "step",
+          "text": "Flip to the loaded critic_pte slot (about 0.007 ms, 0 extra RAM)"
+        },
+        {
+          "id": "b_which",
+          "type": "decision",
+          "text": "Which rung is requested (max 3 rungs)?",
+          "branches": [
+            "Rung 1",
+            "Rung 2",
+            "Rung 3"
+          ]
+        },
+        {
+          "id": "b_r1",
+          "type": "step",
+          "text": "Rung 1: localize the fault and ask ONE Socratic question; no code",
+          "parent": "b_which",
+          "branch": 0
+        },
+        {
+          "id": "b_r2",
+          "type": "step",
+          "text": "Rung 2: give one API or edge-case nudge, at most one line of pseudo-code",
+          "parent": "b_which",
+          "branch": 1
+        },
+        {
+          "id": "b_r3",
+          "type": "step",
+          "text": "Rung 3: show ONE analogous micro-pattern from patterns/<domain_key> built from TRAIN_DEBUG_ITEMS, never this task",
+          "parent": "b_which",
+          "branch": 2
+        },
+        {
+          "id": "b_gen",
+          "type": "step",
+          "text": "Generate the hint on critic_pte, at most 120 tokens"
+        },
+        {
+          "id": "b_leak",
+          "type": "decision",
+          "text": "Does the hint contain the task's solution body?",
+          "branches": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "b_trim",
+          "type": "step",
+          "text": "Reject the hint and regenerate once as a question only",
+          "parent": "b_leak",
+          "branch": 0
+        },
+        {
+          "id": "b_keep",
+          "type": "step",
+          "text": "Keep the hint as written",
+          "parent": "b_leak",
+          "branch": 1
+        },
+        {
+          "id": "b_hand",
+          "type": "step",
+          "text": "Hand the hint to the learner on its chosen slot for the repair attempt"
+        },
+        {
+          "id": "b_end",
+          "type": "end",
+          "text": "Return the hint and rung to the caller"
+        }
+      ],
+      "edges": []
+    }
+  ]
+}

@@ -1,0 +1,3061 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Modern Web & App Design (PWA and Web App, Research to Launch)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Start a modern web app or PWA project: write a one-paragraph brief with the core user jobs, target audience, devices, locales, business goal and deadline (https://web.dev/learn/pwa/welcome)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "P1 Discovery: interview 5-8 target users, review 3 competing products, and list the top tasks with their pain points; record findings as jobs-to-be-done statements"
+        },
+        {
+          "id": "s3",
+          "type": "decision",
+          "text": "Which delivery model do the requirements demand: offline use, install, push, device hardware, app stores, or one shared codebase?",
+          "branches": [
+            "Web app (site)",
+            "Installable PWA",
+            "Cross-platform shell",
+            "Native apps"
+          ]
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Build a responsive web app with no install requirement; still apply the performance, accessibility and security baselines below (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)",
+          "parent": "s3",
+          "branch": 0
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Build an installable PWA: one HTTPS codebase, Web App Manifest, service worker, offline fallback and optional push; works in the browser and installs from it (https://web.dev/learn/pwa/installation)",
+          "parent": "s3",
+          "branch": 1
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Wrap the web app in a cross-platform shell when stores or native APIs are required: Capacitor for web-first apps, Tauri for desktop, React Native or Flutter when native UI is required (https://capacitorjs.com/)",
+          "parent": "s3",
+          "branch": 2
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Build native apps only when the product needs deep platform APIs, heavy graphics or platform-specific UX; keep the web app as the shareable, linkable entry point (https://developer.apple.com/design/human-interface-guidelines/)",
+          "parent": "s3",
+          "branch": 3
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "P2 Platform baseline: list the browser and OS versions you support, then adopt Baseline Widely available features by default and document any Newly available feature with its fallback (https://web.dev/baseline)"
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "P2 Information architecture: map content and navigation (sitemap, URL scheme, deep links), then sketch low-fidelity wireframes for the top 3 user tasks on mobile and desktop"
+        },
+        {
+          "id": "s10",
+          "type": "decision",
+          "text": "Which design tool fits the team: a self-hosted open-source tool, or a hosted collaborative tool?",
+          "branches": [
+            "Penpot (self-hostable)",
+            "Figma (hosted)"
+          ]
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Prototype in Penpot, which is open source (MPL-2.0) and can be self-hosted with Docker; use its design tokens and CSS-native layouts for handoff (https://penpot.app/)",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Prototype in Figma with shared libraries, components and Dev Mode for inspecting specs, measurements and assets during handoff (https://www.figma.com/)",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "P3 Design tokens: define color, type, spacing, radius, elevation and motion as tokens in the Design Tokens Community Group format, with semantic names (e.g. color.surface.default) layered over raw values (https://www.designtokens.org/TR/2025.10/format/)"
+        },
+        {
+          "id": "s14",
+          "type": "parallel",
+          "text": "P3 Design the foundations in parallel: visual system, adaptive layout, and inclusive defaults",
+          "branches": [
+            "Visual system & theme",
+            "Responsive layout",
+            "Accessibility & i18n"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Visual system: pick a platform design language where it helps (Material 3 on Android, Apple HIG on iOS/macOS, Fluent 2 on Windows) and define type scale, iconography and component states (https://m3.material.io/)",
+          "parent": "s14",
+          "branch": 0
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Theme: build light and dark palettes from tokens, honor prefers-color-scheme, set color-scheme so form controls match, and offer a manual override saved per user (https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)",
+          "parent": "s14",
+          "branch": 0
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Layout: design mobile-first with fluid grids, and use container queries so components adapt to their container, not only the viewport (https://developer.mozilla.org/en-US/docs/Web/CSS/@container)",
+          "parent": "s14",
+          "branch": 1
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Respect prefers-reduced-motion, keep touch targets large, and design hover, focus, active, disabled, loading, empty and error states for every component (https://web.dev/articles/prefers-reduced-motion)",
+          "parent": "s14",
+          "branch": 1
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Accessibility: design to WCAG 2.2 AA, including visible focus not hidden by sticky UI, 24x24 CSS px minimum target size, and accessible authentication (https://www.w3.org/TR/WCAG22/)",
+          "parent": "s14",
+          "branch": 2
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Internationalization: externalize all strings, plan for text expansion and right-to-left layouts, and format dates, numbers and plurals with the Intl APIs (https://www.w3.org/International/)",
+          "parent": "s14",
+          "branch": 2
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "P3 High-fidelity prototype: build clickable flows for the top tasks with real copy, and include loading, empty, offline and error states"
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "P4 Usability test: run moderated sessions with 5 representative users per round on the prototype, using task scenarios and think-aloud; log every failure with severity (https://www.nngroup.com/articles/usability-testing-101/)"
+        },
+        {
+          "id": "s23",
+          "type": "decision",
+          "text": "Did every critical task reach at least 80% unassisted completion with no severity-1 usability problems?",
+          "branches": [
+            "No: revise design",
+            "Yes: lock design"
+          ]
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Revise the prototype for the failed tasks, re-test with new participants; limit to 3 design rounds, then escalate scope decisions to the product owner",
+          "parent": "s23",
+          "branch": 0
+        },
+        {
+          "id": "s25",
+          "type": "goto",
+          "text": "Go back to usability testing after the revision, up to 3 rounds",
+          "goto": "s22",
+          "parent": "s23",
+          "branch": 0
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "Lock the design: freeze tokens, components and flows, and write the handoff package (specs, states, assets, accessibility notes, copy deck)",
+          "parent": "s23",
+          "branch": 1
+        },
+        {
+          "id": "s27",
+          "type": "step",
+          "text": "P4 Handoff: publish the component library (e.g. in Storybook) with tokens as CSS custom properties, and agree on naming between design and code (https://storybook.js.org/)"
+        },
+        {
+          "id": "s28",
+          "type": "step",
+          "text": "P5 Performance budgets: set limits before coding, e.g. LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 at the 75th percentile, plus JavaScript and image weight caps per route (https://web.dev/articles/performance-budgets-101)"
+        },
+        {
+          "id": "s29",
+          "type": "decision",
+          "text": "Is the product a PWA or does it need offline support, install or push?",
+          "branches": [
+            "Yes: PWA features",
+            "No: standard web app"
+          ]
+        },
+        {
+          "id": "s30",
+          "type": "step",
+          "text": "Manifest: provide name, short_name, start_url, display standalone, theme and background colors, 192 and 512 px icons including a maskable icon, and shortcuts (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest)",
+          "parent": "s29",
+          "branch": 0
+        },
+        {
+          "id": "s31",
+          "type": "step",
+          "text": "Service worker: precache the app shell, choose per-route caching (cache-first for static assets, network-first for data), add an offline fallback page, and version caches so updates clean up old ones (https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)",
+          "parent": "s29",
+          "branch": 0
+        },
+        {
+          "id": "s32",
+          "type": "step",
+          "text": "Install: serve over HTTPS, meet installability criteria, and show a custom install prompt only after the user has seen value, never on first paint (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)",
+          "parent": "s29",
+          "branch": 0
+        },
+        {
+          "id": "s33",
+          "type": "step",
+          "text": "Push and notifications: ask permission only in context after a user action, explain the benefit first, let users pick notification types, and keep frequency low (https://developer.mozilla.org/en-US/docs/Web/API/Push_API)",
+          "parent": "s29",
+          "branch": 0
+        },
+        {
+          "id": "s34",
+          "type": "step",
+          "text": "Standard web app: skip the service worker unless caching is needed; still add a manifest with icons if users pin the site to a home screen or dock",
+          "parent": "s29",
+          "branch": 1
+        },
+        {
+          "id": "s35",
+          "type": "parallel",
+          "text": "P5 Build cross-cutting requirements in parallel",
+          "branches": [
+            "Security & privacy",
+            "Authentication",
+            "Analytics"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s36",
+          "type": "step",
+          "text": "Security headers: HTTPS with HSTS, a strict Content-Security-Policy, frame-ancestors, Referrer-Policy, Permissions-Policy and X-Content-Type-Options nosniff (https://owasp.org/www-project-secure-headers/)",
+          "parent": "s35",
+          "branch": 0
+        },
+        {
+          "id": "s37",
+          "type": "step",
+          "text": "Privacy: collect the minimum data, self-host fonts and scripts, avoid third-party trackers, and write a plain-language privacy notice",
+          "parent": "s35",
+          "branch": 0
+        },
+        {
+          "id": "s38",
+          "type": "step",
+          "text": "Authentication: offer passkeys (WebAuthn) as the primary sign-in with password or email fallback and account recovery; never block paste in password fields (https://passkeys.dev/)",
+          "parent": "s35",
+          "branch": 1
+        },
+        {
+          "id": "s39",
+          "type": "step",
+          "text": "Analytics: choose a privacy-friendly tool, self-hosted where possible: Umami (MIT) or Plausible Community Edition (AGPL-3.0), or Matomo on-premise; track only the events tied to the brief's goals (https://github.com/umami-software/umami)",
+          "parent": "s35",
+          "branch": 2
+        },
+        {
+          "id": "s40",
+          "type": "step",
+          "text": "P6 Quality audit: run Lighthouse and axe on key routes, test keyboard-only and screen-reader flows, and check Core Web Vitals with field data once real users arrive (https://web.dev/articles/vitals)"
+        },
+        {
+          "id": "s41",
+          "type": "decision",
+          "text": "Do all key routes meet the performance budgets and WCAG 2.2 AA checks?",
+          "branches": [
+            "No: fix and re-audit",
+            "Yes: release candidate"
+          ]
+        },
+        {
+          "id": "s42",
+          "type": "step",
+          "text": "Fix the largest offenders first (render-blocking resources, long tasks over 50 ms that hurt INP, layout shifts, oversized images), then re-audit; limit to 4 fix rounds (https://web.dev/articles/optimize-inp)",
+          "parent": "s41",
+          "branch": 0
+        },
+        {
+          "id": "s43",
+          "type": "goto",
+          "text": "Go back to the quality audit after fixes, up to 4 rounds",
+          "goto": "s40",
+          "parent": "s41",
+          "branch": 0
+        },
+        {
+          "id": "s44",
+          "type": "step",
+          "text": "Tag the release candidate and run Lighthouse CI in the pipeline so budgets fail the build on regressions (https://github.com/GoogleChrome/lighthouse-ci)",
+          "parent": "s41",
+          "branch": 1
+        },
+        {
+          "id": "s45",
+          "type": "step",
+          "text": "P7 Launch: deploy behind HTTPS, verify manifest, service worker update path and security headers in production, and submit the sitemap"
+        },
+        {
+          "id": "s46",
+          "type": "decision",
+          "text": "Should the PWA also be listed in app stores?",
+          "branches": [
+            "Google Play (TWA)",
+            "Microsoft Store",
+            "No stores"
+          ]
+        },
+        {
+          "id": "s47",
+          "type": "step",
+          "text": "Package for Google Play as a Trusted Web Activity with Bubblewrap or PWABuilder, and publish Digital Asset Links at /.well-known/assetlinks.json so the browser UI is hidden (https://developer.chrome.com/docs/android/trusted-web-activity)",
+          "parent": "s46",
+          "branch": 0
+        },
+        {
+          "id": "s48",
+          "type": "step",
+          "text": "Package for the Microsoft Store with PWABuilder, which generates the store package from the live manifest (https://www.pwabuilder.com/)",
+          "parent": "s46",
+          "branch": 1
+        },
+        {
+          "id": "s49",
+          "type": "step",
+          "text": "Distribute by URL only: make install instructions discoverable in the UI for browsers that support installation",
+          "parent": "s46",
+          "branch": 2
+        },
+        {
+          "id": "s50",
+          "type": "wait",
+          "text": "Wait 14 days to collect field Core Web Vitals, install and retention data, and user feedback",
+          "wait": {
+            "amount": 14,
+            "unit": "days"
+          }
+        },
+        {
+          "id": "s51",
+          "type": "decision",
+          "text": "Do field data and feedback show the goals in the brief are met without new severity-1 issues?",
+          "branches": [
+            "No: iterate",
+            "Yes: steady state"
+          ]
+        },
+        {
+          "id": "s52",
+          "type": "step",
+          "text": "Prioritize fixes from field data and feedback, ship them through the same audit gate; limit to 3 post-launch iterations before re-planning",
+          "parent": "s51",
+          "branch": 0
+        },
+        {
+          "id": "s53",
+          "type": "goto",
+          "text": "Go back to the quality audit for the next iteration, up to 3 iterations",
+          "goto": "s40",
+          "parent": "s51",
+          "branch": 0
+        },
+        {
+          "id": "s54",
+          "type": "step",
+          "text": "Move to steady state: monitor vitals and errors, review dependencies and Baseline status quarterly, and keep the design tokens as the single source of truth",
+          "parent": "s51",
+          "branch": 1
+        },
+        {
+          "id": "s55",
+          "type": "end",
+          "text": "Modern web app or PWA designed, tested, launched and monitored against its budgets"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "branch",
+          "label": "Web app (site)"
+        },
+        {
+          "from": "s3",
+          "to": "s5",
+          "type": "branch",
+          "label": "Installable PWA"
+        },
+        {
+          "from": "s3",
+          "to": "s6",
+          "type": "branch",
+          "label": "Cross-platform shell"
+        },
+        {
+          "from": "s3",
+          "to": "s7",
+          "type": "branch",
+          "label": "Native apps"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "type": "rejoin"
+        },
+        {
+          "from": "s5",
+          "to": "s8",
+          "type": "rejoin"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "rejoin"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "rejoin"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "branch",
+          "label": "Penpot (self-hostable)"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "branch",
+          "label": "Figma (hosted)"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "rejoin"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "rejoin"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "parallel",
+          "label": "Visual system & theme"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s17",
+          "type": "parallel",
+          "label": "Responsive layout"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s19",
+          "type": "parallel",
+          "label": "Accessibility & i18n"
+        },
+        {
+          "from": "s16",
+          "to": "s21",
+          "type": "rejoin"
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "type": "rejoin"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "rejoin"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "branch",
+          "label": "No: revise design"
+        },
+        {
+          "from": "s23",
+          "to": "s26",
+          "type": "branch",
+          "label": "Yes: lock design"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "rejoin"
+        },
+        {
+          "from": "s27",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
+          "from": "s31",
+          "to": "s32",
+          "type": "next"
+        },
+        {
+          "from": "s32",
+          "to": "s33",
+          "type": "next"
+        },
+        {
+          "from": "s29",
+          "to": "s30",
+          "type": "branch",
+          "label": "Yes: PWA features"
+        },
+        {
+          "from": "s29",
+          "to": "s34",
+          "type": "branch",
+          "label": "No: standard web app"
+        },
+        {
+          "from": "s33",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s34",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s36",
+          "to": "s37",
+          "type": "next"
+        },
+        {
+          "from": "s35",
+          "to": "s36",
+          "type": "parallel",
+          "label": "Security & privacy"
+        },
+        {
+          "from": "s35",
+          "to": "s38",
+          "type": "parallel",
+          "label": "Authentication"
+        },
+        {
+          "from": "s35",
+          "to": "s39",
+          "type": "parallel",
+          "label": "Analytics"
+        },
+        {
+          "from": "s37",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s38",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s39",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s40",
+          "to": "s41",
+          "type": "next"
+        },
+        {
+          "from": "s42",
+          "to": "s43",
+          "type": "next"
+        },
+        {
+          "from": "s41",
+          "to": "s42",
+          "type": "branch",
+          "label": "No: fix and re-audit"
+        },
+        {
+          "from": "s41",
+          "to": "s44",
+          "type": "branch",
+          "label": "Yes: release candidate"
+        },
+        {
+          "from": "s44",
+          "to": "s45",
+          "type": "rejoin"
+        },
+        {
+          "from": "s45",
+          "to": "s46",
+          "type": "next"
+        },
+        {
+          "from": "s46",
+          "to": "s47",
+          "type": "branch",
+          "label": "Google Play (TWA)"
+        },
+        {
+          "from": "s46",
+          "to": "s48",
+          "type": "branch",
+          "label": "Microsoft Store"
+        },
+        {
+          "from": "s46",
+          "to": "s49",
+          "type": "branch",
+          "label": "No stores"
+        },
+        {
+          "from": "s47",
+          "to": "s50",
+          "type": "rejoin"
+        },
+        {
+          "from": "s48",
+          "to": "s50",
+          "type": "rejoin"
+        },
+        {
+          "from": "s49",
+          "to": "s50",
+          "type": "rejoin"
+        },
+        {
+          "from": "s50",
+          "to": "s51",
+          "type": "next"
+        },
+        {
+          "from": "s52",
+          "to": "s53",
+          "type": "next"
+        },
+        {
+          "from": "s51",
+          "to": "s52",
+          "type": "branch",
+          "label": "No: iterate"
+        },
+        {
+          "from": "s51",
+          "to": "s54",
+          "type": "branch",
+          "label": "Yes: steady state"
+        },
+        {
+          "from": "s54",
+          "to": "s55",
+          "type": "rejoin"
+        },
+        {
+          "from": "s25",
+          "to": "s22",
+          "type": "loop"
+        },
+        {
+          "from": "s43",
+          "to": "s40",
+          "type": "loop"
+        },
+        {
+          "from": "s53",
+          "to": "s40",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Meaning-Preserving Document Translation (Source Analysis to Delivery)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Start a document translation: record source and target languages and locales, document type, deadline, who will read it, and what the reader must be able to do or decide after reading",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "P1 Inventory: collect the source files, note formats (DOCX, PDF, XLIFF, Markdown, HTML, subtitles), word count, embedded images or tables, and whether the source is editable text or a scan needing OCR"
+        },
+        {
+          "id": "s3",
+          "type": "parallel",
+          "text": "P1 Analyze the source on three tracks before translating a single sentence",
+          "branches": [
+            "Audience & purpose",
+            "Language & culture",
+            "Risk & sensitivity"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Audience and purpose: write a one-paragraph translation brief stating the intended effect (inform, persuade, instruct, legally bind), the audience's knowledge level, and the register (formal, neutral, casual)",
+          "parent": "s3",
+          "branch": 0
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Domain: identify the subject field (legal, medical, technical, marketing, literary) and collect reference texts already written in the target language for the same audience",
+          "parent": "s3",
+          "branch": 0
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Language: mark idioms, metaphors, humor, wordplay, tone markers, ambiguous sentences and terms with several possible meanings; note the intended meaning of each in the brief",
+          "parent": "s3",
+          "branch": 1
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Culture: list cultural references, units, currencies, dates, names, honorifics and locale conventions that may need adaptation for the target audience (https://www.w3.org/International/)",
+          "parent": "s3",
+          "branch": 1
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Risk: flag legal, medical, financial or safety-critical content, personal data, and confidentiality limits that restrict which tools may see the text",
+          "parent": "s3",
+          "branch": 2
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "Check whether the recipient requires a certified translation, e.g. USCIS requires a complete translation with the translator's certification of accuracy and competence (https://www.uscis.gov/policy-manual/volume-6-part-b-chapter-4)",
+          "parent": "s3",
+          "branch": 2
+        },
+        {
+          "id": "s10",
+          "type": "decision",
+          "text": "Are there source passages whose intended meaning is ambiguous, contradictory or unclear?",
+          "branches": [
+            "Yes: clarify first",
+            "No: source is clear"
+          ]
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Send a written query list to the author or requester, record the answers in the brief, and update the marked passages; limit to 2 query rounds, then translate the most likely meaning and flag it",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Record in the brief that the source was reviewed and no open meaning questions remain",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "P2 Termbase: build a glossary with source term, approved target term, definition, context example, forbidden variants and domain; store it as TBX, CSV or a Weblate glossary (https://docs.weblate.org/en/latest/)"
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "P2 Style guide: fix register, tone, form of address, spelling variant, number and date formats, quotation marks, heading style, and rules for names, trademarks and untranslatable terms"
+        },
+        {
+          "id": "s15",
+          "type": "decision",
+          "text": "May the text leave your own machines, given confidentiality, personal data and contract terms?",
+          "branches": [
+            "No: local tools only",
+            "Yes: hosted allowed"
+          ]
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Local route: self-host LibreTranslate (AGPL-3.0, built on Argos Translate) or Argos Translate (MIT) for drafts, or run MADLAD-400 (Apache-2.0) or a local LLM through Ollama for context-aware drafts (https://github.com/LibreTranslate/LibreTranslate)",
+          "parent": "s15",
+          "branch": 0
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "Note license limits: NLLB-200 covers 200 languages but its weights are CC-BY-NC-4.0, so use it for research or non-commercial work only (https://huggingface.co/facebook/nllb-200-distilled-1.3B)",
+          "parent": "s15",
+          "branch": 0
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Hosted route: use DeepL or another provider's API with glossary support, after checking its data-retention terms for the document's sensitivity (https://developers.deepl.com/docs)",
+          "parent": "s15",
+          "branch": 1
+        },
+        {
+          "id": "s19",
+          "type": "decision",
+          "text": "Which production method fits the risk, volume and budget?",
+          "branches": [
+            "Human translation",
+            "Machine or LLM draft + human edit",
+            "Machine only (internal use)"
+          ]
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Human route: assign a translator working into their native language, give them the brief, glossary and style guide, and plan a separate reviser (https://www.iso.org/standard/59149.html)",
+          "parent": "s19",
+          "branch": 0
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Hybrid route: produce a machine or LLM draft with the glossary and brief in the prompt, then have a human post-edit for meaning, tone and terminology; never treat raw output as final for published text",
+          "parent": "s19",
+          "branch": 1
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Machine-only route: restrict to internal understanding (gisting), label the output as machine-translated, and do not use it for legal, medical or published material",
+          "parent": "s19",
+          "branch": 2
+        },
+        {
+          "id": "s23",
+          "type": "decision",
+          "text": "Which CAT environment fits the files and team?",
+          "branches": [
+            "OmegaT (desktop)",
+            "Weblate (self-hosted web)",
+            "Plain files"
+          ]
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Use OmegaT, a free desktop CAT tool with translation memory, glossary and segmentation, for documents such as DOCX, ODT, HTML and XLIFF (https://omegat.sourceforge.io/manual-latest/en/)",
+          "parent": "s23",
+          "branch": 0
+        },
+        {
+          "id": "s25",
+          "type": "step",
+          "text": "Use self-hosted Weblate for ongoing or multi-translator projects, software strings and Markdown or text formats, with glossaries, checks and review workflow (https://weblate.org/en/)",
+          "parent": "s23",
+          "branch": 1
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "For short plain-text or Markdown files, translate in place and keep a bilingual review sheet; Pootle is an older self-hosted option with little recent activity (https://github.com/translate/pootle)",
+          "parent": "s23",
+          "branch": 2
+        },
+        {
+          "id": "s27",
+          "type": "step",
+          "text": "P3 Prepare files: extract translatable text while protecting tags, placeholders and layout; convert to XLIFF 2.1 for interchange between tools, using the Okapi Framework or Translate Toolkit where needed (https://docs.oasis-open.org/xliff/xliff-core/v2.1/os/xliff-core-v2.1-os.html)"
+        },
+        {
+          "id": "s28",
+          "type": "step",
+          "text": "P3 Translate segment by segment for meaning, not word for word: carry over intent, tone and register from the brief, apply glossary terms, and leave translator notes on any doubtful segment"
+        },
+        {
+          "id": "s29",
+          "type": "step",
+          "text": "P3 Untranslatables: for terms with no target equivalent, choose one strategy per term (keep and explain, established loan, cultural substitute, descriptive paraphrase) and record it in the glossary"
+        },
+        {
+          "id": "s30",
+          "type": "step",
+          "text": "P3 Layout: rebuild the target file in its original format, check text expansion in tables and slides, mirror right-to-left layout where needed, and keep subtitle line length and timing readable (https://www.unicode.org/reports/tr9/)"
+        },
+        {
+          "id": "s31",
+          "type": "parallel",
+          "text": "P4 Check meaning and quality in parallel before human review",
+          "branches": [
+            "Back-translation & intent",
+            "Automated QA"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s32",
+          "type": "step",
+          "text": "Back-translate key passages (title, claims, instructions, warnings, calls to action) into the source language with a different tool or person, and compare meaning, not wording",
+          "parent": "s31",
+          "branch": 0
+        },
+        {
+          "id": "s33",
+          "type": "step",
+          "text": "Intent check: for each section, write in one sentence what the source asks the reader to understand or do, and confirm the translation produces the same effect for the target audience",
+          "parent": "s31",
+          "branch": 0
+        },
+        {
+          "id": "s34",
+          "type": "step",
+          "text": "Automated QA: check glossary consistency, numbers, dates, units, missing or extra segments, leftover source text, tags and placeholders (https://docs.translatehouse.org/projects/translate-toolkit/en/latest/)",
+          "parent": "s31",
+          "branch": 1
+        },
+        {
+          "id": "s35",
+          "type": "step",
+          "text": "P4 Quality evaluation: annotate errors with the MQM typology (accuracy, fluency, terminology, style, locale, design), rate severity, and score the sample against your pass threshold (https://themqm.org/)"
+        },
+        {
+          "id": "s36",
+          "type": "decision",
+          "text": "Does the document depend on tone, humor, cultural references or persuasion that only a native reader can judge?",
+          "branches": [
+            "Yes: native review",
+            "No: reviser only"
+          ]
+        },
+        {
+          "id": "s37",
+          "type": "step",
+          "text": "Ask a native speaker of the target locale who knows the domain to read the translation as a reader would, and report anything that sounds unnatural, confusing or culturally off",
+          "parent": "s36",
+          "branch": 0
+        },
+        {
+          "id": "s38",
+          "type": "step",
+          "text": "Have a second linguist revise the translation against the source (bilingual revision), as ISO 17100 describes for professional translation services",
+          "parent": "s36",
+          "branch": 1
+        },
+        {
+          "id": "s39",
+          "type": "decision",
+          "text": "Does the translation meet the MQM threshold with no critical accuracy errors and no unresolved reviewer comments?",
+          "branches": [
+            "No: revise",
+            "Yes: approve"
+          ]
+        },
+        {
+          "id": "s40",
+          "type": "step",
+          "text": "Fix the flagged segments, update the glossary with new decisions, and re-run QA and the intent check; limit to 3 revision rounds, then escalate to the requester",
+          "parent": "s39",
+          "branch": 0
+        },
+        {
+          "id": "s41",
+          "type": "goto",
+          "text": "Go back to MQM evaluation after revision, up to 3 rounds",
+          "goto": "s35",
+          "parent": "s39",
+          "branch": 0
+        },
+        {
+          "id": "s42",
+          "type": "step",
+          "text": "Approve the final translation and lock the glossary and translation memory for reuse in later updates",
+          "parent": "s39",
+          "branch": 1
+        },
+        {
+          "id": "s43",
+          "type": "decision",
+          "text": "Is a certified translation required by the receiving authority?",
+          "branches": [
+            "Yes: certify",
+            "No: deliver"
+          ]
+        },
+        {
+          "id": "s44",
+          "type": "step",
+          "text": "Attach the translator's signed certification statement and the complete translation; use a certified translator where the authority or client asks for one (https://www.atanet.org/certification/)",
+          "parent": "s43",
+          "branch": 0
+        },
+        {
+          "id": "s45",
+          "type": "step",
+          "text": "Prepare the delivery package without certification: final files in the original formats plus a PDF proof",
+          "parent": "s43",
+          "branch": 1
+        },
+        {
+          "id": "s46",
+          "type": "step",
+          "text": "P5 Deliver: send final files, bilingual review copy, glossary, style guide and a short note of adaptation decisions; archive source, target and TM together"
+        },
+        {
+          "id": "s47",
+          "type": "end",
+          "text": "Translation delivered with intended meaning, tone and register preserved and quality evidence recorded"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "parallel",
+          "label": "Audience & purpose"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s6",
+          "type": "parallel",
+          "label": "Language & culture"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s8",
+          "type": "parallel",
+          "label": "Risk & sensitivity"
+        },
+        {
+          "from": "s5",
+          "to": "s10",
+          "type": "rejoin"
+        },
+        {
+          "from": "s7",
+          "to": "s10",
+          "type": "rejoin"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "rejoin"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "branch",
+          "label": "Yes: clarify first"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "branch",
+          "label": "No: source is clear"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "rejoin"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "rejoin"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "branch",
+          "label": "No: local tools only"
+        },
+        {
+          "from": "s15",
+          "to": "s18",
+          "type": "branch",
+          "label": "Yes: hosted allowed"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "rejoin"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "rejoin"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "branch",
+          "label": "Human translation"
+        },
+        {
+          "from": "s19",
+          "to": "s21",
+          "type": "branch",
+          "label": "Machine or LLM draft + human edit"
+        },
+        {
+          "from": "s19",
+          "to": "s22",
+          "type": "branch",
+          "label": "Machine only (internal use)"
+        },
+        {
+          "from": "s20",
+          "to": "s23",
+          "type": "rejoin"
+        },
+        {
+          "from": "s21",
+          "to": "s23",
+          "type": "rejoin"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "rejoin"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "branch",
+          "label": "OmegaT (desktop)"
+        },
+        {
+          "from": "s23",
+          "to": "s25",
+          "type": "branch",
+          "label": "Weblate (self-hosted web)"
+        },
+        {
+          "from": "s23",
+          "to": "s26",
+          "type": "branch",
+          "label": "Plain files"
+        },
+        {
+          "from": "s24",
+          "to": "s27",
+          "type": "rejoin"
+        },
+        {
+          "from": "s25",
+          "to": "s27",
+          "type": "rejoin"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "rejoin"
+        },
+        {
+          "from": "s27",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "next"
+        },
+        {
+          "from": "s29",
+          "to": "s30",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
+          "from": "s32",
+          "to": "s33",
+          "type": "next"
+        },
+        {
+          "from": "s31",
+          "to": "s32",
+          "type": "parallel",
+          "label": "Back-translation & intent"
+        },
+        {
+          "from": "s31",
+          "to": "s34",
+          "type": "parallel",
+          "label": "Automated QA"
+        },
+        {
+          "from": "s33",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s34",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s35",
+          "to": "s36",
+          "type": "next"
+        },
+        {
+          "from": "s36",
+          "to": "s37",
+          "type": "branch",
+          "label": "Yes: native review"
+        },
+        {
+          "from": "s36",
+          "to": "s38",
+          "type": "branch",
+          "label": "No: reviser only"
+        },
+        {
+          "from": "s37",
+          "to": "s39",
+          "type": "rejoin"
+        },
+        {
+          "from": "s38",
+          "to": "s39",
+          "type": "rejoin"
+        },
+        {
+          "from": "s40",
+          "to": "s41",
+          "type": "next"
+        },
+        {
+          "from": "s39",
+          "to": "s40",
+          "type": "branch",
+          "label": "No: revise"
+        },
+        {
+          "from": "s39",
+          "to": "s42",
+          "type": "branch",
+          "label": "Yes: approve"
+        },
+        {
+          "from": "s42",
+          "to": "s43",
+          "type": "rejoin"
+        },
+        {
+          "from": "s43",
+          "to": "s44",
+          "type": "branch",
+          "label": "Yes: certify"
+        },
+        {
+          "from": "s43",
+          "to": "s45",
+          "type": "branch",
+          "label": "No: deliver"
+        },
+        {
+          "from": "s44",
+          "to": "s46",
+          "type": "rejoin"
+        },
+        {
+          "from": "s45",
+          "to": "s46",
+          "type": "rejoin"
+        },
+        {
+          "from": "s46",
+          "to": "s47",
+          "type": "next"
+        },
+        {
+          "from": "s41",
+          "to": "s35",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Code Translation with Function Map (Parse, Explain, Translate, Verify)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Start a code-understanding or translation job: record the repository or files, source languages (HTML, TypeScript, Rust, Python, C and others), the goal (explain only, or translate to a target language), and constraints",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "P1 Inventory: list files by language, size and generated or vendored status; find the build system, dependency manifests, tests and entry points; pin the commit so the map refers to one revision"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "P1 Toolchain: install tree-sitter with grammars for each language, Universal Ctags, and the language servers for the repo (e.g. rust-analyzer, typescript-language-server, pyright) (https://tree-sitter.github.io/tree-sitter/)"
+        },
+        {
+          "id": "s4",
+          "type": "parallel",
+          "text": "P1 Extract structure with complementary indexers",
+          "branches": [
+            "Syntax (tree-sitter)",
+            "Semantics (LSP / SCIP)",
+            "Fast outline (ctags)"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Parse every file with tree-sitter into concrete syntax trees; run queries to capture functions, methods, classes, types, imports, exports and HTML elements with ids or event handlers (https://github.com/tree-sitter/tree-sitter)",
+          "parent": "s4",
+          "branch": 0
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Use language servers for definitions, references, hover types and call hierarchy (callHierarchy/incomingCalls, outgoingCalls), which resolve types and overloads that syntax alone cannot (https://microsoft.github.io/language-server-protocol/)",
+          "parent": "s4",
+          "branch": 1
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Where available, generate a SCIP index for precise cross-file definitions and references, and store it beside the map (https://github.com/scip-code/scip)",
+          "parent": "s4",
+          "branch": 1
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Generate a Universal Ctags index as a quick cross-check that no symbol was missed by the other extractors (https://github.com/universal-ctags/ctags)",
+          "parent": "s4",
+          "branch": 2
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "P2 Symbol table: merge the extractors into one list with stable ids (language:path:qualified_name:start_line), kind, signature, visibility, doc comments and source span"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "text": "P2 Graphs: build the call graph (caller to callee), the import and module dependency graph, and type relationships; mark recursion, dynamic dispatch, callbacks and unresolved dynamic calls"
+        },
+        {
+          "id": "s11",
+          "type": "decision",
+          "text": "Does every source file parse without errors, and is at least 95% of call sites resolved to a symbol or marked external?",
+          "branches": [
+            "No: repair extraction",
+            "Yes: structure complete"
+          ]
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Repair: add missing grammars, fix build configuration so language servers can load the project, or mark generated files as excluded with a reason; limit to 3 repair rounds",
+          "parent": "s11",
+          "branch": 0
+        },
+        {
+          "id": "s13",
+          "type": "goto",
+          "text": "Go back to structure extraction after repair, up to 3 rounds",
+          "goto": "s4",
+          "parent": "s11",
+          "branch": 0
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Freeze the structural map and record extractor versions and the commit hash in its metadata",
+          "parent": "s11",
+          "branch": 1
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "P3 Explain each function in plain language: purpose, inputs, outputs, side effects (I/O, state, network, DOM), errors raised or returned, invariants, and callers; cite line spans"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "P3 Explain each module and file: responsibility, public interface, dependencies, and how it fits the program; summarize HTML structure and the scripts and styles it loads"
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Will an AI agent produce or extend the explanations?",
+          "branches": [
+            "Yes: agent run",
+            "No: human authoring"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Give the agent the structural map, source spans and the output spec (function-map.schema.json); require one JSON record per symbol and forbid claims without a cited span",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Write explanations by hand from the code, doc comments and tests, following the same output spec so results stay comparable",
+          "parent": "s17",
+          "branch": 1
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "P3 Review a sample of explanations (all public API symbols plus a random 10%) against the code; check side effects and error paths, which are the most commonly missed"
+        },
+        {
+          "id": "s21",
+          "type": "decision",
+          "text": "Did the sampled explanations match the code with no wrong side effects, inputs or outputs?",
+          "branches": [
+            "No: correct",
+            "Yes: map accepted"
+          ]
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Correct the explanations, add missing fields, and widen the sample; limit to 3 correction rounds",
+          "parent": "s21",
+          "branch": 0
+        },
+        {
+          "id": "s23",
+          "type": "goto",
+          "text": "Go back to the explanation review after corrections, up to 3 rounds",
+          "goto": "s20",
+          "parent": "s21",
+          "branch": 0
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Accept the function map; render the Markdown report with an overview, module summaries, per-function entries, call graph and dependency tables",
+          "parent": "s21",
+          "branch": 1
+        },
+        {
+          "id": "s25",
+          "type": "decision",
+          "text": "Is the goal explanation only, or translation into a target language?",
+          "branches": [
+            "Explain only",
+            "Translate"
+          ]
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "Publish the function map JSON and Markdown report next to the code, and link each entry to its source span",
+          "parent": "s25",
+          "branch": 0
+        },
+        {
+          "id": "s27",
+          "type": "end",
+          "text": "Function map and explanations delivered; no translation requested",
+          "parent": "s25",
+          "branch": 0
+        },
+        {
+          "id": "s28",
+          "type": "step",
+          "text": "Choose the target language and its idioms; decide what stays the same (behavior, public API, data formats) and what may change (internal structure, libraries)",
+          "parent": "s25",
+          "branch": 1
+        },
+        {
+          "id": "s29",
+          "type": "step",
+          "text": "P4 Write a mapping guide: type mapping (e.g. nullable values to Option, dynamic objects to typed structs), collections, strings and encodings, numeric widths and overflow"
+        },
+        {
+          "id": "s30",
+          "type": "parallel",
+          "text": "P4 Plan the hard semantic differences in parallel",
+          "branches": [
+            "Memory & ownership",
+            "Async & concurrency",
+            "Errors & libraries"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s31",
+          "type": "step",
+          "text": "Memory and ownership: map manual or garbage-collected memory to the target model (e.g. Rust ownership and borrowing), and plan how shared mutable state becomes explicit (https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)",
+          "parent": "s30",
+          "branch": 0
+        },
+        {
+          "id": "s32",
+          "type": "step",
+          "text": "Async and concurrency: map event loops, promises, threads and callbacks to the target's model (async/await runtime, goroutines, threads), keeping ordering and cancellation behavior",
+          "parent": "s30",
+          "branch": 1
+        },
+        {
+          "id": "s33",
+          "type": "step",
+          "text": "Error handling: map exceptions, error codes and null returns to the target idiom (Result and ? in Rust, typed errors), and list every error path from the function map (https://doc.rust-lang.org/book/ch09-00-error-handling.html)",
+          "parent": "s30",
+          "branch": 2
+        },
+        {
+          "id": "s34",
+          "type": "step",
+          "text": "Library equivalents: for each dependency, pick a maintained target equivalent or plan a wrapper; record gaps where behavior differs",
+          "parent": "s30",
+          "branch": 2
+        },
+        {
+          "id": "s35",
+          "type": "step",
+          "text": "P4 Trap list: record undefined-behavior and unsafety risks, such as integer overflow, out-of-bounds access, uninitialized memory, data races, implicit type coercion in JavaScript, and DOM injection in HTML (https://doc.rust-lang.org/nomicon/)"
+        },
+        {
+          "id": "s36",
+          "type": "decision",
+          "text": "Which translation approach fits the source and target?",
+          "branches": [
+            "Rule-based transpiler",
+            "LLM-assisted with verification",
+            "Manual rewrite"
+          ]
+        },
+        {
+          "id": "s37",
+          "type": "step",
+          "text": "Use a rule-based transpiler where one exists, e.g. C2Rust for C to unsafe Rust followed by refactoring toward safe Rust; expect mechanical output that needs cleanup (https://github.com/immunant/c2rust)",
+          "parent": "s36",
+          "branch": 0
+        },
+        {
+          "id": "s38",
+          "type": "step",
+          "text": "Use an LLM-assisted translation per module, giving it the function map entry, mapping guide and tests; use structural tools such as ts-morph to read or rewrite TypeScript ASTs for codemods (https://github.com/dsherret/ts-morph)",
+          "parent": "s36",
+          "branch": 1
+        },
+        {
+          "id": "s39",
+          "type": "step",
+          "text": "Rewrite by hand from the function map when behavior is subtle or no tool fits; keep the map open as the checklist of functions to port",
+          "parent": "s36",
+          "branch": 2
+        },
+        {
+          "id": "s40",
+          "type": "step",
+          "text": "P5 Migration order: use the dependency graph to port leaves first, and apply the strangler pattern: route one module or endpoint at a time to the new code behind a stable interface (https://martinfowler.com/bliki/StranglerFigApplication.html)"
+        },
+        {
+          "id": "s41",
+          "type": "step",
+          "text": "P5 Unit: translate the next module, keeping its public interface identical, and compile or type-check it with warnings treated as errors"
+        },
+        {
+          "id": "s42",
+          "type": "step",
+          "text": "P5 Golden outputs: capture inputs and outputs from the original code (characterization tests) before changing behavior, and replay them against the translation"
+        },
+        {
+          "id": "s43",
+          "type": "parallel",
+          "text": "P5 Verify the translated unit in parallel",
+          "branches": [
+            "Differential tests",
+            "Property-based tests",
+            "Static checks"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s44",
+          "type": "step",
+          "text": "Differential testing: run the original and translated code on the same inputs, including golden cases and fuzzed inputs, and compare outputs, errors and side effects",
+          "parent": "s43",
+          "branch": 0
+        },
+        {
+          "id": "s45",
+          "type": "step",
+          "text": "Property-based testing: state invariants (round-trips, ordering, bounds) and let Hypothesis, proptest or fast-check search for counterexamples (https://hypothesis.readthedocs.io/)",
+          "parent": "s43",
+          "branch": 1
+        },
+        {
+          "id": "s46",
+          "type": "step",
+          "text": "Static checks: run the target's linters (e.g. clippy), sanitizers or Miri for unsafe Rust, and a type checker; review every unsafe block against the trap list",
+          "parent": "s43",
+          "branch": 2
+        },
+        {
+          "id": "s47",
+          "type": "decision",
+          "text": "Does the translated unit match the original on all golden, differential and property tests with no new static-check findings?",
+          "branches": [
+            "No: fix translation",
+            "Yes: integrate unit"
+          ]
+        },
+        {
+          "id": "s48",
+          "type": "step",
+          "text": "Fix the mismatch, add the failing input as a regression test, and note the cause in the mapping guide; limit to 5 fix rounds per unit, then flag for manual rewrite",
+          "parent": "s47",
+          "branch": 0
+        },
+        {
+          "id": "s49",
+          "type": "goto",
+          "text": "Go back to verification after the fix, up to 5 rounds per unit",
+          "goto": "s43",
+          "parent": "s47",
+          "branch": 0
+        },
+        {
+          "id": "s50",
+          "type": "step",
+          "text": "Integrate the unit behind the stable interface, run the full test suite, and switch traffic or callers to it",
+          "parent": "s47",
+          "branch": 1
+        },
+        {
+          "id": "s51",
+          "type": "decision",
+          "text": "Are there modules left to translate?",
+          "branches": [
+            "Yes: next module",
+            "No: all ported"
+          ]
+        },
+        {
+          "id": "s52",
+          "type": "goto",
+          "text": "Go back to the next unit, repeating once per module until all are ported (limit: one pass per module)",
+          "goto": "s41",
+          "parent": "s51",
+          "branch": 0
+        },
+        {
+          "id": "s53",
+          "type": "step",
+          "text": "Remove the old implementation only after the new one has run in production or acceptance tests for the agreed period",
+          "parent": "s51",
+          "branch": 1
+        },
+        {
+          "id": "s54",
+          "type": "step",
+          "text": "P6 Document: update the function map for the target code, write a migration report (mapping decisions, behavior differences, unsafe blocks, test evidence) and an architecture note"
+        },
+        {
+          "id": "s55",
+          "type": "end",
+          "text": "Code mapped, explained, translated where requested, verified against the original, and documented"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "parallel",
+          "label": "Syntax (tree-sitter)"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "parallel",
+          "label": "Semantics (LSP / SCIP)"
+        },
+        {
+          "from": "s4",
+          "to": "s8",
+          "type": "parallel",
+          "label": "Fast outline (ctags)"
+        },
+        {
+          "from": "s5",
+          "to": "s9",
+          "type": "rejoin"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "type": "rejoin"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "rejoin"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "branch",
+          "label": "No: repair extraction"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "branch",
+          "label": "Yes: structure complete"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "rejoin"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "Yes: agent run"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "branch",
+          "label": "No: human authoring"
+        },
+        {
+          "from": "s18",
+          "to": "s20",
+          "type": "rejoin"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "rejoin"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "branch",
+          "label": "No: correct"
+        },
+        {
+          "from": "s21",
+          "to": "s24",
+          "type": "branch",
+          "label": "Yes: map accepted"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "rejoin"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "next"
+        },
+        {
+          "from": "s25",
+          "to": "s26",
+          "type": "branch",
+          "label": "Explain only"
+        },
+        {
+          "from": "s25",
+          "to": "s28",
+          "type": "branch",
+          "label": "Translate"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "rejoin"
+        },
+        {
+          "from": "s29",
+          "to": "s30",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "parallel",
+          "label": "Memory & ownership"
+        },
+        {
+          "from": "s30",
+          "to": "s32",
+          "type": "parallel",
+          "label": "Async & concurrency"
+        },
+        {
+          "from": "s33",
+          "to": "s34",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s33",
+          "type": "parallel",
+          "label": "Errors & libraries"
+        },
+        {
+          "from": "s31",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s32",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s34",
+          "to": "s35",
+          "type": "rejoin"
+        },
+        {
+          "from": "s35",
+          "to": "s36",
+          "type": "next"
+        },
+        {
+          "from": "s36",
+          "to": "s37",
+          "type": "branch",
+          "label": "Rule-based transpiler"
+        },
+        {
+          "from": "s36",
+          "to": "s38",
+          "type": "branch",
+          "label": "LLM-assisted with verification"
+        },
+        {
+          "from": "s36",
+          "to": "s39",
+          "type": "branch",
+          "label": "Manual rewrite"
+        },
+        {
+          "from": "s37",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s38",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s39",
+          "to": "s40",
+          "type": "rejoin"
+        },
+        {
+          "from": "s40",
+          "to": "s41",
+          "type": "next"
+        },
+        {
+          "from": "s41",
+          "to": "s42",
+          "type": "next"
+        },
+        {
+          "from": "s42",
+          "to": "s43",
+          "type": "next"
+        },
+        {
+          "from": "s43",
+          "to": "s44",
+          "type": "parallel",
+          "label": "Differential tests"
+        },
+        {
+          "from": "s43",
+          "to": "s45",
+          "type": "parallel",
+          "label": "Property-based tests"
+        },
+        {
+          "from": "s43",
+          "to": "s46",
+          "type": "parallel",
+          "label": "Static checks"
+        },
+        {
+          "from": "s44",
+          "to": "s47",
+          "type": "rejoin"
+        },
+        {
+          "from": "s45",
+          "to": "s47",
+          "type": "rejoin"
+        },
+        {
+          "from": "s46",
+          "to": "s47",
+          "type": "rejoin"
+        },
+        {
+          "from": "s48",
+          "to": "s49",
+          "type": "next"
+        },
+        {
+          "from": "s47",
+          "to": "s48",
+          "type": "branch",
+          "label": "No: fix translation"
+        },
+        {
+          "from": "s47",
+          "to": "s50",
+          "type": "branch",
+          "label": "Yes: integrate unit"
+        },
+        {
+          "from": "s50",
+          "to": "s51",
+          "type": "rejoin"
+        },
+        {
+          "from": "s51",
+          "to": "s52",
+          "type": "branch",
+          "label": "Yes: next module"
+        },
+        {
+          "from": "s51",
+          "to": "s53",
+          "type": "branch",
+          "label": "No: all ported"
+        },
+        {
+          "from": "s53",
+          "to": "s54",
+          "type": "rejoin"
+        },
+        {
+          "from": "s54",
+          "to": "s55",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s4",
+          "type": "loop"
+        },
+        {
+          "from": "s23",
+          "to": "s20",
+          "type": "loop"
+        },
+        {
+          "from": "s49",
+          "to": "s43",
+          "type": "loop"
+        },
+        {
+          "from": "s52",
+          "to": "s41",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Studio-Grade Song Creation with ComfyUI (Concept to Release)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Start a song project: write a one-line concept with genre, mood, tempo range, vocal or instrumental, target length, intended use (personal, release, sync) and deadline (https://docs.comfy.org/)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "P1 Setup: update ComfyUI to a version with native audio nodes (YuE2 needs v0.36.0 or later), and download the audio workflow templates for ACE-Step 1.5, YuE2 and Stable Audio (https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "P1 References: pick 2-3 reference tracks, and note their structure, tempo, key, instrumentation, vocal style and loudness; use them as a target, not as material to copy"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "P2 Structure: write a section map with bar counts (e.g. intro 4, verse 8, pre-chorus 4, chorus 8, verse 8, chorus 8, bridge 8, final chorus 8, outro 4) and mark where energy rises and falls"
+        },
+        {
+          "id": "s5",
+          "type": "decision",
+          "text": "Does the song have lyrics?",
+          "branches": [
+            "Yes: write lyrics",
+            "No: instrumental"
+          ]
+        },
+        {
+          "id": "s6",
+          "type": "step",
+          "text": "Write lyrics to fit the section map: count syllables per line, keep stresses on strong beats, make the chorus hook short and repeatable, and tag sections as [Verse], [Chorus], [Bridge], [Outro]",
+          "parent": "s5",
+          "branch": 0
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Read the lyrics aloud with a metronome at the target tempo; rewrite lines that rush, drag or force unnatural stress",
+          "parent": "s5",
+          "branch": 0
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Instrumental: write a motif and arrangement plan instead of lyrics, listing lead instruments per section",
+          "parent": "s5",
+          "branch": 1
+        },
+        {
+          "id": "s9",
+          "type": "step",
+          "text": "P2 Style prompt: describe genre, vocal type and language, BPM, key and instruments in tags (e.g. 'English, warm female vocal, indie pop, 104 BPM, electric guitar, bass, drums'); keep musical directions out of the lyrics field (https://docs.comfy.org/tutorials/audio/yue2/yue2)"
+        },
+        {
+          "id": "s10",
+          "type": "decision",
+          "text": "Which generator fits the song and your license needs?",
+          "branches": [
+            "ACE-Step 1.5",
+            "YuE2",
+            "Stable Audio (instrumental)",
+            "DiffRhythm or MusicGen"
+          ]
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "ACE-Step 1.5 (native ComfyUI, MIT license): tags plus lyrics, with BPM, key, time signature and duration controls, 10 s to 10 min; use the all-in-one turbo checkpoint to start (https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5)",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "YuE2 (native ComfyUI): full songs with vocals and an editable ABC notation plan for melody and chords; weights are CC BY-NC 4.0 with extra terms, so get a commercial license before selling (https://docs.comfy.org/tutorials/audio/yue2/yue2)",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Stable Audio for instrumentals, loops and textures: Stable Audio Open 1.0 (Community License) or Stable Audio 3 Medium for tracks up to about 6:20 (https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3)",
+          "parent": "s10",
+          "branch": 2
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Alternatives: DiffRhythm (Apache-2.0, community ComfyUI node) for fast full-length songs, or MusicGen (weights CC-BY-NC-4.0) for non-commercial sketches (https://github.com/ASLP-lab/DiffRhythm)",
+          "parent": "s10",
+          "branch": 3
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "P3 Generate a batch of 8-16 candidates with different seeds, fixed style prompt and lyrics; save each workflow JSON with its seed so any take can be reproduced"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "P3 Audition: score each candidate 1-5 on melody, groove, vocal clarity, lyric intelligibility, structure and artifacts (metallic tone, smeared consonants, clipping); shortlist the best 2-3"
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Does at least one candidate score 4 or higher on melody, vocal clarity and structure?",
+          "branches": [
+            "No: revise and regenerate",
+            "Yes: pick the take"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Change one thing at a time: style tags, lyric phrasing, BPM or key, or switch model; regenerate a new batch; limit to 5 generation rounds before rethinking the concept",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s19",
+          "type": "goto",
+          "text": "Go back to batch generation after revision, up to 5 rounds",
+          "goto": "s15",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s20",
+          "type": "step",
+          "text": "Pick the best take, or the best sections from several takes, and note timestamps of weak spots to repair",
+          "parent": "s17",
+          "branch": 1
+        },
+        {
+          "id": "s21",
+          "type": "decision",
+          "text": "Does the chosen take need section repairs, an extension or a style change?",
+          "branches": [
+            "Yes: edit in model",
+            "No: keep as is"
+          ]
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Use ACE-Step editing (repaint a time range, cover or restyle) or YuE2's editable ABC plan to fix weak sections while keeping the rest; regenerate only the problem area (https://github.com/ACE-Music/ACE-Step-1.5)",
+          "parent": "s21",
+          "branch": 0
+        },
+        {
+          "id": "s23",
+          "type": "step",
+          "text": "Keep the take unchanged and export it as 48 kHz WAV for editing",
+          "parent": "s21",
+          "branch": 1
+        },
+        {
+          "id": "s24",
+          "type": "decision",
+          "text": "Do the vocals need a different voice, tuning or replacement?",
+          "branches": [
+            "Yes: voice work",
+            "No: keep vocals"
+          ]
+        },
+        {
+          "id": "s25",
+          "type": "step",
+          "text": "Consent first: only clone or convert to a voice you own or have written permission to use; never imitate a real singer without consent, and keep the consent record with the project",
+          "parent": "s24",
+          "branch": 0
+        },
+        {
+          "id": "s26",
+          "type": "step",
+          "text": "Convert the vocal timbre with RVC (MIT), trained on consented recordings, through a community ComfyUI node or the RVC WebUI; check consonants and breaths for artifacts (https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI)",
+          "parent": "s24",
+          "branch": 0
+        },
+        {
+          "id": "s27",
+          "type": "step",
+          "text": "Keep the generated vocals and note any words that need re-singing or editing in the DAW",
+          "parent": "s24",
+          "branch": 1
+        },
+        {
+          "id": "s28",
+          "type": "step",
+          "text": "P4 Stem separation: split the song into vocals, drums, bass and other with Demucs (htdemucs, MIT; maintained fork) or the Ultimate Vocal Remover GUI, or use a ComfyUI separation node (https://github.com/adefossez/demucs)"
+        },
+        {
+          "id": "s29",
+          "type": "step",
+          "text": "P4 Check stems for bleed and artifacts by soloing each one; re-separate with another model or settings if vocals leak into the instrumental"
+        },
+        {
+          "id": "s30",
+          "type": "decision",
+          "text": "Which DAW fits your platform and budget?",
+          "branches": [
+            "Ardour (open source)",
+            "LMMS (open source)",
+            "Reaper (paid license)"
+          ]
+        },
+        {
+          "id": "s31",
+          "type": "step",
+          "text": "Arrange in Ardour: import stems on separate tracks at 48 kHz, set tempo map and markers for each section (https://ardour.org/)",
+          "parent": "s30",
+          "branch": 0
+        },
+        {
+          "id": "s32",
+          "type": "step",
+          "text": "Arrange in LMMS when you also want built-in synths, beat and bassline editors for adding parts (https://lmms.io/)",
+          "parent": "s30",
+          "branch": 1
+        },
+        {
+          "id": "s33",
+          "type": "step",
+          "text": "Arrange in Reaper, a low-cost commercial DAW with flexible routing, on Windows, macOS or Linux (https://www.reaper.fm/)",
+          "parent": "s30",
+          "branch": 2
+        },
+        {
+          "id": "s34",
+          "type": "step",
+          "text": "P5 Arrangement: align sections to the structure map, comp the best phrases across takes, tighten timing, add transitions, fills, risers or live instruments, and cut dead air"
+        },
+        {
+          "id": "s35",
+          "type": "step",
+          "text": "P5 Editing: tune or re-time problem vocal notes, crossfade every cut, remove clicks, and clean noise between phrases without dulling breaths"
+        },
+        {
+          "id": "s36",
+          "type": "parallel",
+          "text": "P6 Mix the stems in parallel groups, then balance them together",
+          "branches": [
+            "Rhythm section",
+            "Vocals",
+            "Harmony & texture"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s37",
+          "type": "step",
+          "text": "Gain staging: set track peaks around -18 dBFS so plugins and the master bus keep headroom",
+          "parent": "s36",
+          "branch": 0
+        },
+        {
+          "id": "s38",
+          "type": "step",
+          "text": "Drums and bass: high-pass rumble, carve space so kick and bass do not mask each other, compress for punch, and check mono compatibility",
+          "parent": "s36",
+          "branch": 0
+        },
+        {
+          "id": "s39",
+          "type": "step",
+          "text": "Vocals: high-pass below about 80-100 Hz, cut harsh resonances with EQ, compress in 2 gentle stages, de-ess sibilance, and add reverb and delay on sends",
+          "parent": "s36",
+          "branch": 1
+        },
+        {
+          "id": "s40",
+          "type": "step",
+          "text": "Harmony and texture: pan supporting parts wide, EQ them around the vocal's presence range (about 1-4 kHz), and automate levels so the chorus lifts",
+          "parent": "s36",
+          "branch": 2
+        },
+        {
+          "id": "s41",
+          "type": "step",
+          "text": "P6 Mix bus: balance all groups, use gentle bus compression for glue, check on headphones, small speakers and in mono, and export a 24-bit WAV mix with headroom"
+        },
+        {
+          "id": "s42",
+          "type": "decision",
+          "text": "Does the mix translate on all three playback systems with clear vocals and no masking or clipping?",
+          "branches": [
+            "No: revise mix",
+            "Yes: approve mix"
+          ]
+        },
+        {
+          "id": "s43",
+          "type": "step",
+          "text": "Revise the mix: fix the specific problem (level, EQ, dynamics, stereo), take notes per system, and rest; limit to 4 mix rounds",
+          "parent": "s42",
+          "branch": 0
+        },
+        {
+          "id": "s44",
+          "type": "goto",
+          "text": "Go back to mix bus review after revision, up to 4 rounds",
+          "goto": "s41",
+          "parent": "s42",
+          "branch": 0
+        },
+        {
+          "id": "s45",
+          "type": "step",
+          "text": "Approve the mix and export the pre-master WAV plus instrumental and a cappella versions",
+          "parent": "s42",
+          "branch": 1
+        },
+        {
+          "id": "s46",
+          "type": "step",
+          "text": "P7 Master: apply corrective EQ, gentle compression or limiting, and measure integrated loudness and true peak with an EBU R128 meter such as ffmpeg loudnorm or libebur128 (https://ffmpeg.org/ffmpeg-filters.html#loudnorm)"
+        },
+        {
+          "id": "s47",
+          "type": "step",
+          "text": "P7 Targets: aim for about -14 LUFS integrated with true peak at or below -1 dBTP for streaming; Spotify normalizes playback to -14 dB LUFS and leaves 1 dB headroom for lossy encoding (https://support.spotify.com/us/artists/article/loudness-normalization/)"
+        },
+        {
+          "id": "s48",
+          "type": "decision",
+          "text": "Is the master within 1 LU of the target loudness, with true peak at or below -1 dBTP and no audible limiting distortion?",
+          "branches": [
+            "No: adjust master",
+            "Yes: approve master"
+          ]
+        },
+        {
+          "id": "s49",
+          "type": "step",
+          "text": "Adjust limiter ceiling, gain or dynamics, re-measure, and compare loudness-matched against a reference track; limit to 4 mastering rounds",
+          "parent": "s48",
+          "branch": 0
+        },
+        {
+          "id": "s50",
+          "type": "goto",
+          "text": "Go back to loudness check after adjustment, up to 4 rounds",
+          "goto": "s48",
+          "parent": "s48",
+          "branch": 0
+        },
+        {
+          "id": "s51",
+          "type": "step",
+          "text": "Approve the master; export 24-bit WAV for distribution and a 16-bit version with dither if required",
+          "parent": "s48",
+          "branch": 1
+        },
+        {
+          "id": "s52",
+          "type": "parallel",
+          "text": "P8 Prepare release assets in parallel",
+          "branches": [
+            "Metadata & rights",
+            "Licenses & disclosure",
+            "Artwork & lyrics"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s53",
+          "type": "step",
+          "text": "Metadata: title, artist, credits, ISRC per recording, and tags written with MusicBrainz Picard (https://picard.musicbrainz.org/)",
+          "parent": "s52",
+          "branch": 0
+        },
+        {
+          "id": "s54",
+          "type": "step",
+          "text": "Rights: record who wrote lyrics, melody and arrangement, and keep project files and seeds as evidence of your human contribution (https://www.copyright.gov/ai/)",
+          "parent": "s52",
+          "branch": 0
+        },
+        {
+          "id": "s55",
+          "type": "step",
+          "text": "Licenses: re-check each model's license for your use (ACE-Step 1.5 MIT; YuE2 weights non-commercial; Stable Audio Community License; MusicGen weights non-commercial) and keep copies",
+          "parent": "s52",
+          "branch": 1
+        },
+        {
+          "id": "s56",
+          "type": "step",
+          "text": "Disclosure: answer distributor AI questions truthfully, e.g. DistroKid asks whether lyrics, music, all audio or part of the audio was AI-generated (https://support.distrokid.com/hc/en-us/articles/50784709021971-How-to-Fill-Out-AI-Credits)",
+          "parent": "s52",
+          "branch": 1
+        },
+        {
+          "id": "s57",
+          "type": "step",
+          "text": "Artwork and lyrics: prepare cover art at the distributor's required size, a synced or plain lyric sheet, and optional Content Credentials (https://c2pa.org/)",
+          "parent": "s52",
+          "branch": 2
+        },
+        {
+          "id": "s58",
+          "type": "step",
+          "text": "P8 Final QC: listen to the master start to finish on two systems, check for clicks, dropouts, clipping and wrong metadata, and confirm file format and sample rate"
+        },
+        {
+          "id": "s59",
+          "type": "decision",
+          "text": "Where will the song be released?",
+          "branches": [
+            "Streaming distributor",
+            "Direct / self-hosted",
+            "Not releasing"
+          ]
+        },
+        {
+          "id": "s60",
+          "type": "step",
+          "text": "Upload to a distributor for streaming platforms, set the release date, and verify the store pages after delivery",
+          "parent": "s59",
+          "branch": 0
+        },
+        {
+          "id": "s61",
+          "type": "step",
+          "text": "Publish directly on your own site, Bandcamp-style store or self-hosted media server, with license terms stated on the page",
+          "parent": "s59",
+          "branch": 1
+        },
+        {
+          "id": "s62",
+          "type": "step",
+          "text": "Archive the master, stems, session and workflow JSONs for personal use",
+          "parent": "s59",
+          "branch": 2
+        },
+        {
+          "id": "s63",
+          "type": "step",
+          "text": "Archive the project: DAW session, stems, masters, workflow JSONs with seeds, prompts, lyrics, license copies and consent records"
+        },
+        {
+          "id": "s64",
+          "type": "end",
+          "text": "Studio-grade song written, generated, edited, mixed, mastered, documented and ready for its release path"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "branch",
+          "label": "Yes: write lyrics"
+        },
+        {
+          "from": "s5",
+          "to": "s8",
+          "type": "branch",
+          "label": "No: instrumental"
+        },
+        {
+          "from": "s7",
+          "to": "s9",
+          "type": "rejoin"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "rejoin"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "branch",
+          "label": "ACE-Step 1.5"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "branch",
+          "label": "YuE2"
+        },
+        {
+          "from": "s10",
+          "to": "s13",
+          "type": "branch",
+          "label": "Stable Audio (instrumental)"
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "type": "branch",
+          "label": "DiffRhythm or MusicGen"
+        },
+        {
+          "from": "s11",
+          "to": "s15",
+          "type": "rejoin"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "rejoin"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "rejoin"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "rejoin"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "No: revise and regenerate"
+        },
+        {
+          "from": "s17",
+          "to": "s20",
+          "type": "branch",
+          "label": "Yes: pick the take"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "rejoin"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "branch",
+          "label": "Yes: edit in model"
+        },
+        {
+          "from": "s21",
+          "to": "s23",
+          "type": "branch",
+          "label": "No: keep as is"
+        },
+        {
+          "from": "s22",
+          "to": "s24",
+          "type": "rejoin"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "rejoin"
+        },
+        {
+          "from": "s25",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "branch",
+          "label": "Yes: voice work"
+        },
+        {
+          "from": "s24",
+          "to": "s27",
+          "type": "branch",
+          "label": "No: keep vocals"
+        },
+        {
+          "from": "s26",
+          "to": "s28",
+          "type": "rejoin"
+        },
+        {
+          "from": "s27",
+          "to": "s28",
+          "type": "rejoin"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "next"
+        },
+        {
+          "from": "s29",
+          "to": "s30",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "branch",
+          "label": "Ardour (open source)"
+        },
+        {
+          "from": "s30",
+          "to": "s32",
+          "type": "branch",
+          "label": "LMMS (open source)"
+        },
+        {
+          "from": "s30",
+          "to": "s33",
+          "type": "branch",
+          "label": "Reaper (paid license)"
+        },
+        {
+          "from": "s31",
+          "to": "s34",
+          "type": "rejoin"
+        },
+        {
+          "from": "s32",
+          "to": "s34",
+          "type": "rejoin"
+        },
+        {
+          "from": "s33",
+          "to": "s34",
+          "type": "rejoin"
+        },
+        {
+          "from": "s34",
+          "to": "s35",
+          "type": "next"
+        },
+        {
+          "from": "s35",
+          "to": "s36",
+          "type": "next"
+        },
+        {
+          "from": "s37",
+          "to": "s38",
+          "type": "next"
+        },
+        {
+          "from": "s36",
+          "to": "s37",
+          "type": "parallel",
+          "label": "Rhythm section"
+        },
+        {
+          "from": "s36",
+          "to": "s39",
+          "type": "parallel",
+          "label": "Vocals"
+        },
+        {
+          "from": "s36",
+          "to": "s40",
+          "type": "parallel",
+          "label": "Harmony & texture"
+        },
+        {
+          "from": "s38",
+          "to": "s41",
+          "type": "rejoin"
+        },
+        {
+          "from": "s39",
+          "to": "s41",
+          "type": "rejoin"
+        },
+        {
+          "from": "s40",
+          "to": "s41",
+          "type": "rejoin"
+        },
+        {
+          "from": "s41",
+          "to": "s42",
+          "type": "next"
+        },
+        {
+          "from": "s43",
+          "to": "s44",
+          "type": "next"
+        },
+        {
+          "from": "s42",
+          "to": "s43",
+          "type": "branch",
+          "label": "No: revise mix"
+        },
+        {
+          "from": "s42",
+          "to": "s45",
+          "type": "branch",
+          "label": "Yes: approve mix"
+        },
+        {
+          "from": "s45",
+          "to": "s46",
+          "type": "rejoin"
+        },
+        {
+          "from": "s46",
+          "to": "s47",
+          "type": "next"
+        },
+        {
+          "from": "s47",
+          "to": "s48",
+          "type": "next"
+        },
+        {
+          "from": "s49",
+          "to": "s50",
+          "type": "next"
+        },
+        {
+          "from": "s48",
+          "to": "s49",
+          "type": "branch",
+          "label": "No: adjust master"
+        },
+        {
+          "from": "s48",
+          "to": "s51",
+          "type": "branch",
+          "label": "Yes: approve master"
+        },
+        {
+          "from": "s51",
+          "to": "s52",
+          "type": "rejoin"
+        },
+        {
+          "from": "s53",
+          "to": "s54",
+          "type": "next"
+        },
+        {
+          "from": "s52",
+          "to": "s53",
+          "type": "parallel",
+          "label": "Metadata & rights"
+        },
+        {
+          "from": "s55",
+          "to": "s56",
+          "type": "next"
+        },
+        {
+          "from": "s52",
+          "to": "s55",
+          "type": "parallel",
+          "label": "Licenses & disclosure"
+        },
+        {
+          "from": "s52",
+          "to": "s57",
+          "type": "parallel",
+          "label": "Artwork & lyrics"
+        },
+        {
+          "from": "s54",
+          "to": "s58",
+          "type": "rejoin"
+        },
+        {
+          "from": "s56",
+          "to": "s58",
+          "type": "rejoin"
+        },
+        {
+          "from": "s57",
+          "to": "s58",
+          "type": "rejoin"
+        },
+        {
+          "from": "s58",
+          "to": "s59",
+          "type": "next"
+        },
+        {
+          "from": "s59",
+          "to": "s60",
+          "type": "branch",
+          "label": "Streaming distributor"
+        },
+        {
+          "from": "s59",
+          "to": "s61",
+          "type": "branch",
+          "label": "Direct / self-hosted"
+        },
+        {
+          "from": "s59",
+          "to": "s62",
+          "type": "branch",
+          "label": "Not releasing"
+        },
+        {
+          "from": "s60",
+          "to": "s63",
+          "type": "rejoin"
+        },
+        {
+          "from": "s61",
+          "to": "s63",
+          "type": "rejoin"
+        },
+        {
+          "from": "s62",
+          "to": "s63",
+          "type": "rejoin"
+        },
+        {
+          "from": "s63",
+          "to": "s64",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s15",
+          "type": "loop"
+        },
+        {
+          "from": "s44",
+          "to": "s41",
+          "type": "loop"
+        },
+        {
+          "from": "s50",
+          "to": "s48",
+          "type": "loop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "function-map/1",
+  "metadata": {
+    "repository": "example-app",
+    "revision": "0000000",
+    "generated_at": "2026-12-29T00:00:00Z",
+    "generated_by": "agent",
+    "extractors": [
+      {
+        "name": "tree-sitter",
+        "version": "pinned-at-run"
+      },
+      {
+        "name": "typescript-language-server",
+        "version": "pinned-at-run"
+      }
+    ],
+    "target_language": "rust"
+  },
+  "files": [
+    {
+      "path": "src/cart.ts",
+      "language": "typescript",
+      "lines": 40,
+      "generated": false,
+      "parse_errors": 0,
+      "module_summary": "Keeps the shopping cart total and applies discount codes.",
+      "public_interface": [
+        "cartTotal"
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "id": "typescript:src/cart.ts:cartTotal:3",
+      "kind": "function",
+      "name": "cartTotal",
+      "qualified_name": "cartTotal",
+      "visibility": "public",
+      "signature": "function cartTotal(items: Item[], code?: string): number",
+      "location": {
+        "path": "src/cart.ts",
+        "start_line": 3,
+        "end_line": 12
+      },
+      "doc_comment": null,
+      "explanation": {
+        "purpose": "Adds up item prices times quantities and applies a percentage discount when a known code is given.",
+        "inputs": [
+          {
+            "name": "items",
+            "type": "Item[]",
+            "description": "Cart lines with price and quantity"
+          },
+          {
+            "name": "code",
+            "type": "string | undefined",
+            "description": "Optional discount code"
+          }
+        ],
+        "outputs": [
+          {
+            "type": "number",
+            "description": "Total after discount, never below zero"
+          }
+        ],
+        "side_effects": [],
+        "errors": [
+          "Throws RangeError when a quantity is negative"
+        ],
+        "invariants": [
+          "Result is >= 0"
+        ]
+      },
+      "calls": [],
+      "called_by": [],
+      "external_calls": [],
+      "tests": [
+        "src/cart.test.ts"
+      ],
+      "risks": [
+        "JavaScript number precision for currency; consider integer cents in Rust"
+      ],
+      "translation": {
+        "status": "not_started",
+        "target_symbol": null,
+        "mapping_notes": "code?: string maps to Option<&str>; throws maps to Result",
+        "behavior_differences": []
+      },
+      "confidence": "high",
+      "evidence": [
+        "src/cart.ts:3-12"
+      ]
+    }
+  ],
+  "call_graph": [],
+  "dependencies": [
+    {
+      "from": "src/cart.ts",
+      "to": "./types",
+      "kind": "import",
+      "external": false,
+      "target_equivalent": null
+    }
+  ]
+}

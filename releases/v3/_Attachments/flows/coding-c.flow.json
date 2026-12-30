@@ -1,0 +1,118 @@
+{
+  "format": "flow/2",
+  "name": "Manual coding/c",
+  "start": "c_start",
+  "nodes": [
+    {
+      "id": "c_start",
+      "type": "trigger",
+      "text": "When consult_manual is called for domain key coding/c"
+    },
+    {
+      "id": "c_budget",
+      "type": "step",
+      "text": "Confirm the phase allows a consult (practice budget left, or the optional open-book eval arm); otherwise refuse"
+    },
+    {
+      "id": "c_symptom",
+      "type": "decision",
+      "text": "Which symptom best matches the verifier error or the learner query?",
+      "branches": [
+        "warning: implicit declaration of function",
+        "Output truncated or garbage at the end",
+        "Empty fields disappear when splitting",
+        "Overflow value accepted as valid",
+        "Segmentation fault",
+        "No matching symptom"
+      ]
+    },
+    {
+      "id": "c_c0",
+      "type": "step",
+      "text": "Check: Which header declares it, and does it need a feature-test macro?",
+      "parent": "c_symptom",
+      "branch": 0
+    },
+    {
+      "id": "c_f0",
+      "type": "step",
+      "text": "Apply: Include the right header and define the feature-test macro before any #include (card c.compile: Compiling and reading errors)",
+      "parent": "c_symptom",
+      "branch": 0
+    },
+    {
+      "id": "c_c1",
+      "type": "step",
+      "text": "Check: Is there room for the terminating '\u0000', and is it written?",
+      "parent": "c_symptom",
+      "branch": 1
+    },
+    {
+      "id": "c_f1",
+      "type": "step",
+      "text": "Apply: Size the buffer to length + 1 and write the terminator (card c.strings: C strings)",
+      "parent": "c_symptom",
+      "branch": 1
+    },
+    {
+      "id": "c_c2",
+      "type": "step",
+      "text": "Check: Does the splitter merge consecutive delimiters?",
+      "parent": "c_symptom",
+      "branch": 2
+    },
+    {
+      "id": "c_f2",
+      "type": "step",
+      "text": "Apply: Scan character by character or track positions to keep empty fields (card c.tokenize: Tokenizing)",
+      "parent": "c_symptom",
+      "branch": 2
+    },
+    {
+      "id": "c_c3",
+      "type": "step",
+      "text": "Check: Are range and trailing characters checked after conversion?",
+      "parent": "c_symptom",
+      "branch": 3
+    },
+    {
+      "id": "c_f3",
+      "type": "step",
+      "text": "Apply: Use strtol, test errno and end pointer, and compare against INT_MIN/INT_MAX (card c.numbers: Parsing numbers)",
+      "parent": "c_symptom",
+      "branch": 3
+    },
+    {
+      "id": "c_c4",
+      "type": "step",
+      "text": "Check: Which pointer could be NULL or out of bounds at that line?",
+      "parent": "c_symptom",
+      "branch": 4
+    },
+    {
+      "id": "c_f4",
+      "type": "step",
+      "text": "Apply: Add bounds and NULL checks; verify string termination (card c.runtime: Runtime faults decoded)",
+      "parent": "c_symptom",
+      "branch": 4
+    },
+    {
+      "id": "c_bm25",
+      "type": "step",
+      "text": "Search all coding/c cards by BM25 over title, tags and text; return the top 2 above the cutoff, else nothing",
+      "parent": "c_symptom",
+      "branch": 5
+    },
+    {
+      "id": "c_return",
+      "type": "step",
+      "text": "Return the selected card text as Reference (manual) and log entry_ids"
+    },
+    {
+      "id": "c_end",
+      "type": "end",
+      "text": "Return to the caller"
+    }
+  ],
+  "edges": []
+}

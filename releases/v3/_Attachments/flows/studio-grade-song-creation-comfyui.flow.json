@@ -1,0 +1,885 @@
+{
+  "format": "flow/2",
+  "name": "Studio-Grade Song Creation with ComfyUI (Concept to Release)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Start a song project: write a one-line concept with genre, mood, tempo range, vocal or instrumental, target length, intended use (personal, release, sync) and deadline (https://docs.comfy.org/)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "P1 Setup: update ComfyUI to a version with native audio nodes (YuE2 needs v0.36.0 or later), and download the audio workflow templates for ACE-Step 1.5, YuE2 and Stable Audio (https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "P1 References: pick 2-3 reference tracks, and note their structure, tempo, key, instrumentation, vocal style and loudness; use them as a target, not as material to copy"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "P2 Structure: write a section map with bar counts (e.g. intro 4, verse 8, pre-chorus 4, chorus 8, verse 8, chorus 8, bridge 8, final chorus 8, outro 4) and mark where energy rises and falls"
+    },
+    {
+      "id": "s5",
+      "type": "decision",
+      "text": "Does the song have lyrics?",
+      "branches": [
+        "Yes: write lyrics",
+        "No: instrumental"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Write lyrics to fit the section map: count syllables per line, keep stresses on strong beats, make the chorus hook short and repeatable, and tag sections as [Verse], [Chorus], [Bridge], [Outro]",
+      "parent": "s5",
+      "branch": 0
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Read the lyrics aloud with a metronome at the target tempo; rewrite lines that rush, drag or force unnatural stress",
+      "parent": "s5",
+      "branch": 0
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Instrumental: write a motif and arrangement plan instead of lyrics, listing lead instruments per section",
+      "parent": "s5",
+      "branch": 1
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "P2 Style prompt: describe genre, vocal type and language, BPM, key and instruments in tags (e.g. 'English, warm female vocal, indie pop, 104 BPM, electric guitar, bass, drums'); keep musical directions out of the lyrics field (https://docs.comfy.org/tutorials/audio/yue2/yue2)"
+    },
+    {
+      "id": "s10",
+      "type": "decision",
+      "text": "Which generator fits the song and your license needs?",
+      "branches": [
+        "ACE-Step 1.5",
+        "YuE2",
+        "Stable Audio (instrumental)",
+        "DiffRhythm or MusicGen"
+      ]
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "ACE-Step 1.5 (native ComfyUI, MIT license): tags plus lyrics, with BPM, key, time signature and duration controls, 10 s to 10 min; use the all-in-one turbo checkpoint to start (https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5)",
+      "parent": "s10",
+      "branch": 0
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "YuE2 (native ComfyUI): full songs with vocals and an editable ABC notation plan for melody and chords; weights are CC BY-NC 4.0 with extra terms, so get a commercial license before selling (https://docs.comfy.org/tutorials/audio/yue2/yue2)",
+      "parent": "s10",
+      "branch": 1
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Stable Audio for instrumentals, loops and textures: Stable Audio Open 1.0 (Community License) or Stable Audio 3 Medium for tracks up to about 6:20 (https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3)",
+      "parent": "s10",
+      "branch": 2
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Alternatives: DiffRhythm (Apache-2.0, community ComfyUI node) for fast full-length songs, or MusicGen (weights CC-BY-NC-4.0) for non-commercial sketches (https://github.com/ASLP-lab/DiffRhythm)",
+      "parent": "s10",
+      "branch": 3
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "P3 Generate a batch of 8-16 candidates with different seeds, fixed style prompt and lyrics; save each workflow JSON with its seed so any take can be reproduced"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "P3 Audition: score each candidate 1-5 on melody, groove, vocal clarity, lyric intelligibility, structure and artifacts (metallic tone, smeared consonants, clipping); shortlist the best 2-3"
+    },
+    {
+      "id": "s17",
+      "type": "decision",
+      "text": "Does at least one candidate score 4 or higher on melody, vocal clarity and structure?",
+      "branches": [
+        "No: revise and regenerate",
+        "Yes: pick the take"
+      ]
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Change one thing at a time: style tags, lyric phrasing, BPM or key, or switch model; regenerate a new batch; limit to 5 generation rounds before rethinking the concept",
+      "parent": "s17",
+      "branch": 0
+    },
+    {
+      "id": "s19",
+      "type": "goto",
+      "text": "Go back to batch generation after revision, up to 5 rounds",
+      "goto": "s15",
+      "parent": "s17",
+      "branch": 0
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Pick the best take, or the best sections from several takes, and note timestamps of weak spots to repair",
+      "parent": "s17",
+      "branch": 1
+    },
+    {
+      "id": "s21",
+      "type": "decision",
+      "text": "Does the chosen take need section repairs, an extension or a style change?",
+      "branches": [
+        "Yes: edit in model",
+        "No: keep as is"
+      ]
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "Use ACE-Step editing (repaint a time range, cover or restyle) or YuE2's editable ABC plan to fix weak sections while keeping the rest; regenerate only the problem area (https://github.com/ACE-Music/ACE-Step-1.5)",
+      "parent": "s21",
+      "branch": 0
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Keep the take unchanged and export it as 48 kHz WAV for editing",
+      "parent": "s21",
+      "branch": 1
+    },
+    {
+      "id": "s24",
+      "type": "decision",
+      "text": "Do the vocals need a different voice, tuning or replacement?",
+      "branches": [
+        "Yes: voice work",
+        "No: keep vocals"
+      ]
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "text": "Consent first: only clone or convert to a voice you own or have written permission to use; never imitate a real singer without consent, and keep the consent record with the project",
+      "parent": "s24",
+      "branch": 0
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "Convert the vocal timbre with RVC (MIT), trained on consented recordings, through a community ComfyUI node or the RVC WebUI; check consonants and breaths for artifacts (https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI)",
+      "parent": "s24",
+      "branch": 0
+    },
+    {
+      "id": "s27",
+      "type": "step",
+      "text": "Keep the generated vocals and note any words that need re-singing or editing in the DAW",
+      "parent": "s24",
+      "branch": 1
+    },
+    {
+      "id": "s28",
+      "type": "step",
+      "text": "P4 Stem separation: split the song into vocals, drums, bass and other with Demucs (htdemucs, MIT; maintained fork) or the Ultimate Vocal Remover GUI, or use a ComfyUI separation node (https://github.com/adefossez/demucs)"
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "text": "P4 Check stems for bleed and artifacts by soloing each one; re-separate with another model or settings if vocals leak into the instrumental"
+    },
+    {
+      "id": "s30",
+      "type": "decision",
+      "text": "Which DAW fits your platform and budget?",
+      "branches": [
+        "Ardour (open source)",
+        "LMMS (open source)",
+        "Reaper (paid license)"
+      ]
+    },
+    {
+      "id": "s31",
+      "type": "step",
+      "text": "Arrange in Ardour: import stems on separate tracks at 48 kHz, set tempo map and markers for each section (https://ardour.org/)",
+      "parent": "s30",
+      "branch": 0
+    },
+    {
+      "id": "s32",
+      "type": "step",
+      "text": "Arrange in LMMS when you also want built-in synths, beat and bassline editors for adding parts (https://lmms.io/)",
+      "parent": "s30",
+      "branch": 1
+    },
+    {
+      "id": "s33",
+      "type": "step",
+      "text": "Arrange in Reaper, a low-cost commercial DAW with flexible routing, on Windows, macOS or Linux (https://www.reaper.fm/)",
+      "parent": "s30",
+      "branch": 2
+    },
+    {
+      "id": "s34",
+      "type": "step",
+      "text": "P5 Arrangement: align sections to the structure map, comp the best phrases across takes, tighten timing, add transitions, fills, risers or live instruments, and cut dead air"
+    },
+    {
+      "id": "s35",
+      "type": "step",
+      "text": "P5 Editing: tune or re-time problem vocal notes, crossfade every cut, remove clicks, and clean noise between phrases without dulling breaths"
+    },
+    {
+      "id": "s36",
+      "type": "parallel",
+      "text": "P6 Mix the stems in parallel groups, then balance them together",
+      "branches": [
+        "Rhythm section",
+        "Vocals",
+        "Harmony & texture"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s37",
+      "type": "step",
+      "text": "Gain staging: set track peaks around -18 dBFS so plugins and the master bus keep headroom",
+      "parent": "s36",
+      "branch": 0
+    },
+    {
+      "id": "s38",
+      "type": "step",
+      "text": "Drums and bass: high-pass rumble, carve space so kick and bass do not mask each other, compress for punch, and check mono compatibility",
+      "parent": "s36",
+      "branch": 0
+    },
+    {
+      "id": "s39",
+      "type": "step",
+      "text": "Vocals: high-pass below about 80-100 Hz, cut harsh resonances with EQ, compress in 2 gentle stages, de-ess sibilance, and add reverb and delay on sends",
+      "parent": "s36",
+      "branch": 1
+    },
+    {
+      "id": "s40",
+      "type": "step",
+      "text": "Harmony and texture: pan supporting parts wide, EQ them around the vocal's presence range (about 1-4 kHz), and automate levels so the chorus lifts",
+      "parent": "s36",
+      "branch": 2
+    },
+    {
+      "id": "s41",
+      "type": "step",
+      "text": "P6 Mix bus: balance all groups, use gentle bus compression for glue, check on headphones, small speakers and in mono, and export a 24-bit WAV mix with headroom"
+    },
+    {
+      "id": "s42",
+      "type": "decision",
+      "text": "Does the mix translate on all three playback systems with clear vocals and no masking or clipping?",
+      "branches": [
+        "No: revise mix",
+        "Yes: approve mix"
+      ]
+    },
+    {
+      "id": "s43",
+      "type": "step",
+      "text": "Revise the mix: fix the specific problem (level, EQ, dynamics, stereo), take notes per system, and rest; limit to 4 mix rounds",
+      "parent": "s42",
+      "branch": 0
+    },
+    {
+      "id": "s44",
+      "type": "goto",
+      "text": "Go back to mix bus review after revision, up to 4 rounds",
+      "goto": "s41",
+      "parent": "s42",
+      "branch": 0
+    },
+    {
+      "id": "s45",
+      "type": "step",
+      "text": "Approve the mix and export the pre-master WAV plus instrumental and a cappella versions",
+      "parent": "s42",
+      "branch": 1
+    },
+    {
+      "id": "s46",
+      "type": "step",
+      "text": "P7 Master: apply corrective EQ, gentle compression or limiting, and measure integrated loudness and true peak with an EBU R128 meter such as ffmpeg loudnorm or libebur128 (https://ffmpeg.org/ffmpeg-filters.html#loudnorm)"
+    },
+    {
+      "id": "s47",
+      "type": "step",
+      "text": "P7 Targets: aim for about -14 LUFS integrated with true peak at or below -1 dBTP for streaming; Spotify normalizes playback to -14 dB LUFS and leaves 1 dB headroom for lossy encoding (https://support.spotify.com/us/artists/article/loudness-normalization/)"
+    },
+    {
+      "id": "s48",
+      "type": "decision",
+      "text": "Is the master within 1 LU of the target loudness, with true peak at or below -1 dBTP and no audible limiting distortion?",
+      "branches": [
+        "No: adjust master",
+        "Yes: approve master"
+      ]
+    },
+    {
+      "id": "s49",
+      "type": "step",
+      "text": "Adjust limiter ceiling, gain or dynamics, re-measure, and compare loudness-matched against a reference track; limit to 4 mastering rounds",
+      "parent": "s48",
+      "branch": 0
+    },
+    {
+      "id": "s50",
+      "type": "goto",
+      "text": "Go back to loudness check after adjustment, up to 4 rounds",
+      "goto": "s48",
+      "parent": "s48",
+      "branch": 0
+    },
+    {
+      "id": "s51",
+      "type": "step",
+      "text": "Approve the master; export 24-bit WAV for distribution and a 16-bit version with dither if required",
+      "parent": "s48",
+      "branch": 1
+    },
+    {
+      "id": "s52",
+      "type": "parallel",
+      "text": "P8 Prepare release assets in parallel",
+      "branches": [
+        "Metadata & rights",
+        "Licenses & disclosure",
+        "Artwork & lyrics"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s53",
+      "type": "step",
+      "text": "Metadata: title, artist, credits, ISRC per recording, and tags written with MusicBrainz Picard (https://picard.musicbrainz.org/)",
+      "parent": "s52",
+      "branch": 0
+    },
+    {
+      "id": "s54",
+      "type": "step",
+      "text": "Rights: record who wrote lyrics, melody and arrangement, and keep project files and seeds as evidence of your human contribution (https://www.copyright.gov/ai/)",
+      "parent": "s52",
+      "branch": 0
+    },
+    {
+      "id": "s55",
+      "type": "step",
+      "text": "Licenses: re-check each model's license for your use (ACE-Step 1.5 MIT; YuE2 weights non-commercial; Stable Audio Community License; MusicGen weights non-commercial) and keep copies",
+      "parent": "s52",
+      "branch": 1
+    },
+    {
+      "id": "s56",
+      "type": "step",
+      "text": "Disclosure: answer distributor AI questions truthfully, e.g. DistroKid asks whether lyrics, music, all audio or part of the audio was AI-generated (https://support.distrokid.com/hc/en-us/articles/50784709021971-How-to-Fill-Out-AI-Credits)",
+      "parent": "s52",
+      "branch": 1
+    },
+    {
+      "id": "s57",
+      "type": "step",
+      "text": "Artwork and lyrics: prepare cover art at the distributor's required size, a synced or plain lyric sheet, and optional Content Credentials (https://c2pa.org/)",
+      "parent": "s52",
+      "branch": 2
+    },
+    {
+      "id": "s58",
+      "type": "step",
+      "text": "P8 Final QC: listen to the master start to finish on two systems, check for clicks, dropouts, clipping and wrong metadata, and confirm file format and sample rate"
+    },
+    {
+      "id": "s59",
+      "type": "decision",
+      "text": "Where will the song be released?",
+      "branches": [
+        "Streaming distributor",
+        "Direct / self-hosted",
+        "Not releasing"
+      ]
+    },
+    {
+      "id": "s60",
+      "type": "step",
+      "text": "Upload to a distributor for streaming platforms, set the release date, and verify the store pages after delivery",
+      "parent": "s59",
+      "branch": 0
+    },
+    {
+      "id": "s61",
+      "type": "step",
+      "text": "Publish directly on your own site, Bandcamp-style store or self-hosted media server, with license terms stated on the page",
+      "parent": "s59",
+      "branch": 1
+    },
+    {
+      "id": "s62",
+      "type": "step",
+      "text": "Archive the master, stems, session and workflow JSONs for personal use",
+      "parent": "s59",
+      "branch": 2
+    },
+    {
+      "id": "s63",
+      "type": "step",
+      "text": "Archive the project: DAW session, stems, masters, workflow JSONs with seeds, prompts, lyrics, license copies and consent records"
+    },
+    {
+      "id": "s64",
+      "type": "end",
+      "text": "Studio-grade song written, generated, edited, mixed, mastered, documented and ready for its release path"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "branch",
+      "label": "Yes: write lyrics"
+    },
+    {
+      "from": "s5",
+      "to": "s8",
+      "type": "branch",
+      "label": "No: instrumental"
+    },
+    {
+      "from": "s7",
+      "to": "s9",
+      "type": "rejoin"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "rejoin"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "branch",
+      "label": "ACE-Step 1.5"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "branch",
+      "label": "YuE2"
+    },
+    {
+      "from": "s10",
+      "to": "s13",
+      "type": "branch",
+      "label": "Stable Audio (instrumental)"
+    },
+    {
+      "from": "s10",
+      "to": "s14",
+      "type": "branch",
+      "label": "DiffRhythm or MusicGen"
+    },
+    {
+      "from": "s11",
+      "to": "s15",
+      "type": "rejoin"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "rejoin"
+    },
+    {
+      "from": "s13",
+      "to": "s15",
+      "type": "rejoin"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "rejoin"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "No: revise and regenerate"
+    },
+    {
+      "from": "s17",
+      "to": "s20",
+      "type": "branch",
+      "label": "Yes: pick the take"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "rejoin"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "branch",
+      "label": "Yes: edit in model"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "branch",
+      "label": "No: keep as is"
+    },
+    {
+      "from": "s22",
+      "to": "s24",
+      "type": "rejoin"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "rejoin"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "branch",
+      "label": "Yes: voice work"
+    },
+    {
+      "from": "s24",
+      "to": "s27",
+      "type": "branch",
+      "label": "No: keep vocals"
+    },
+    {
+      "from": "s26",
+      "to": "s28",
+      "type": "rejoin"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "rejoin"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s30",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "branch",
+      "label": "Ardour (open source)"
+    },
+    {
+      "from": "s30",
+      "to": "s32",
+      "type": "branch",
+      "label": "LMMS (open source)"
+    },
+    {
+      "from": "s30",
+      "to": "s33",
+      "type": "branch",
+      "label": "Reaper (paid license)"
+    },
+    {
+      "from": "s31",
+      "to": "s34",
+      "type": "rejoin"
+    },
+    {
+      "from": "s32",
+      "to": "s34",
+      "type": "rejoin"
+    },
+    {
+      "from": "s33",
+      "to": "s34",
+      "type": "rejoin"
+    },
+    {
+      "from": "s34",
+      "to": "s35",
+      "type": "next"
+    },
+    {
+      "from": "s35",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s37",
+      "to": "s38",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "parallel",
+      "label": "Rhythm section"
+    },
+    {
+      "from": "s36",
+      "to": "s39",
+      "type": "parallel",
+      "label": "Vocals"
+    },
+    {
+      "from": "s36",
+      "to": "s40",
+      "type": "parallel",
+      "label": "Harmony & texture"
+    },
+    {
+      "from": "s38",
+      "to": "s41",
+      "type": "rejoin"
+    },
+    {
+      "from": "s39",
+      "to": "s41",
+      "type": "rejoin"
+    },
+    {
+      "from": "s40",
+      "to": "s41",
+      "type": "rejoin"
+    },
+    {
+      "from": "s41",
+      "to": "s42",
+      "type": "next"
+    },
+    {
+      "from": "s43",
+      "to": "s44",
+      "type": "next"
+    },
+    {
+      "from": "s42",
+      "to": "s43",
+      "type": "branch",
+      "label": "No: revise mix"
+    },
+    {
+      "from": "s42",
+      "to": "s45",
+      "type": "branch",
+      "label": "Yes: approve mix"
+    },
+    {
+      "from": "s45",
+      "to": "s46",
+      "type": "rejoin"
+    },
+    {
+      "from": "s46",
+      "to": "s47",
+      "type": "next"
+    },
+    {
+      "from": "s47",
+      "to": "s48",
+      "type": "next"
+    },
+    {
+      "from": "s49",
+      "to": "s50",
+      "type": "next"
+    },
+    {
+      "from": "s48",
+      "to": "s49",
+      "type": "branch",
+      "label": "No: adjust master"
+    },
+    {
+      "from": "s48",
+      "to": "s51",
+      "type": "branch",
+      "label": "Yes: approve master"
+    },
+    {
+      "from": "s51",
+      "to": "s52",
+      "type": "rejoin"
+    },
+    {
+      "from": "s53",
+      "to": "s54",
+      "type": "next"
+    },
+    {
+      "from": "s52",
+      "to": "s53",
+      "type": "parallel",
+      "label": "Metadata & rights"
+    },
+    {
+      "from": "s55",
+      "to": "s56",
+      "type": "next"
+    },
+    {
+      "from": "s52",
+      "to": "s55",
+      "type": "parallel",
+      "label": "Licenses & disclosure"
+    },
+    {
+      "from": "s52",
+      "to": "s57",
+      "type": "parallel",
+      "label": "Artwork & lyrics"
+    },
+    {
+      "from": "s54",
+      "to": "s58",
+      "type": "rejoin"
+    },
+    {
+      "from": "s56",
+      "to": "s58",
+      "type": "rejoin"
+    },
+    {
+      "from": "s57",
+      "to": "s58",
+      "type": "rejoin"
+    },
+    {
+      "from": "s58",
+      "to": "s59",
+      "type": "next"
+    },
+    {
+      "from": "s59",
+      "to": "s60",
+      "type": "branch",
+      "label": "Streaming distributor"
+    },
+    {
+      "from": "s59",
+      "to": "s61",
+      "type": "branch",
+      "label": "Direct / self-hosted"
+    },
+    {
+      "from": "s59",
+      "to": "s62",
+      "type": "branch",
+      "label": "Not releasing"
+    },
+    {
+      "from": "s60",
+      "to": "s63",
+      "type": "rejoin"
+    },
+    {
+      "from": "s61",
+      "to": "s63",
+      "type": "rejoin"
+    },
+    {
+      "from": "s62",
+      "to": "s63",
+      "type": "rejoin"
+    },
+    {
+      "from": "s63",
+      "to": "s64",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s15",
+      "type": "loop"
+    },
+    {
+      "from": "s44",
+      "to": "s41",
+      "type": "loop"
+    },
+    {
+      "from": "s50",
+      "to": "s48",
+      "type": "loop"
+    }
+  ]
+}

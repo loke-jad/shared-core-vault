@@ -94,6 +94,10 @@ function labelFor(group: string) {
       knowledge: "Knowledge Management",
       "heutagogy-v2": "Heutagogy v2",
       "pte-optimization": "PTE Optimization",
+      design: "Design",
+      language: "Language",
+      code: "Code",
+      privacy: "Privacy",
     }[group] || group
   );
 }

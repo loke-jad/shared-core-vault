@@ -2,7 +2,7 @@
 
 A modern web app around one shared, versioned, read-only **core** knowledge vault and a private, writable **per-user overlay**. Readers and their agents see one merged vault. Content stays plain Markdown, YAML frontmatter, and wikilinks so anyone can export an Obsidian-ready ZIP.
 
-The v1 core is the twelve how-to playbooks from the original prototype, with personal fleet references removed from the Obsidian guide. Release v2 keeps those playbooks and adds the heutagogy v2 loop, its domain manuals, and the PTE optimization flows. Flow bundles stay downloadable. Every core note is still marked `staged` until an operator promotes it. Flow Builder is served at `/flow-builder`.
+The v1 core is the twelve how-to playbooks from the original prototype, with personal fleet references removed from the Obsidian guide. Release v2 keeps those playbooks and adds the heutagogy v2 loop, its domain manuals, and the PTE optimization flows. Release v3 adds the December 29 design, language, code, and song flows, the abstraction engine, and the `new-flows-dec29-all` bundle. Flow bundles stay downloadable. Every core note is still marked `staged` until an operator promotes it. Flow Builder is served at `/flow-builder`.
 
 ## Run locally
 

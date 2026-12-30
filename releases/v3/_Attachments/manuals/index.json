@@ -1,0 +1,106 @@
+{
+  "manuals": [
+    {
+      "domain_key": "python",
+      "label": "coding/python",
+      "markdown": "coding-python.md",
+      "cards_json": "coding-python.json",
+      "flow_json": "coding-python.flow.json",
+      "flow_name": "Manual coding/python",
+      "n_cards": 9,
+      "n_diagnostics": 5
+    },
+    {
+      "domain_key": "javascript",
+      "label": "coding/javascript",
+      "markdown": "coding-javascript.md",
+      "cards_json": "coding-javascript.json",
+      "flow_json": "coding-javascript.flow.json",
+      "flow_name": "Manual coding/javascript",
+      "n_cards": 9,
+      "n_diagnostics": 5
+    },
+    {
+      "domain_key": "c",
+      "label": "coding/c",
+      "markdown": "coding-c.md",
+      "cards_json": "coding-c.json",
+      "flow_json": "coding-c.flow.json",
+      "flow_name": "Manual coding/c",
+      "n_cards": 8,
+      "n_diagnostics": 5
+    },
+    {
+      "domain_key": "bash",
+      "label": "coding/bash",
+      "markdown": "coding-bash.md",
+      "cards_json": "coding-bash.json",
+      "flow_json": "coding-bash.flow.json",
+      "flow_name": "Manual coding/bash",
+      "n_cards": 8,
+      "n_diagnostics": 7
+    },
+    {
+      "domain_key": "sysadmin",
+      "label": "sysadmin",
+      "markdown": "sysadmin.md",
+      "cards_json": "sysadmin.json",
+      "flow_json": "sysadmin.flow.json",
+      "flow_name": "Manual sysadmin",
+      "n_cards": 8,
+      "n_diagnostics": 6
+    },
+    {
+      "domain_key": "logic",
+      "label": "logic",
+      "markdown": "logic.md",
+      "cards_json": "logic.json",
+      "flow_json": "logic.flow.json",
+      "flow_name": "Manual logic",
+      "n_cards": 6,
+      "n_diagnostics": 4
+    },
+    {
+      "domain_key": "extrapolation",
+      "label": "extrapolation",
+      "markdown": "extrapolation.md",
+      "cards_json": "extrapolation.json",
+      "flow_json": "extrapolation.flow.json",
+      "flow_name": "Manual extrapolation",
+      "n_cards": 6,
+      "n_diagnostics": 2
+    },
+    {
+      "domain_key": "organization",
+      "label": "organization",
+      "markdown": "organization.md",
+      "cards_json": "organization.json",
+      "flow_json": "organization.flow.json",
+      "flow_name": "Manual organization",
+      "n_cards": 6,
+      "n_diagnostics": 4
+    },
+    {
+      "domain_key": "sports_betting",
+      "label": "sports_betting",
+      "markdown": "sports_betting.md",
+      "cards_json": "sports_betting.json",
+      "flow_json": "sports_betting.flow.json",
+      "flow_name": "Manual sports_betting",
+      "n_cards": 6,
+      "n_diagnostics": 4
+    }
+  ],
+  "domain_keys": [
+    "python",
+    "javascript",
+    "c",
+    "bash",
+    "sysadmin",
+    "logic",
+    "extrapolation",
+    "organization",
+    "sports_betting"
+  ],
+  "master_flow_set": "manuals-all.flow.json"
+}

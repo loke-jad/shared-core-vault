@@ -77,17 +77,33 @@ describe("shared core vault", () => {
     expect(runner.status).toBe(403);
   });
 
-  it("seeds staged playbooks, the v2 flows, and keeps hashes honest", async () => {
+  it("seeds staged playbooks, the v3 flows, and keeps hashes honest", async () => {
     const alice = await createTestUser({ identity_sub: "alice", name: "Alice", role: "admin" });
     const token = (await issueTokenForTests(alice, ["read", "write", "admin"])).token;
     const vault = await (await call("vault", token)).json();
-    expect(vault.version).toBe("v2");
-    expect(vault.core).toHaveLength(24);
+    expect(vault.version).toBe("v3");
+    expect(vault.core).toHaveLength(29);
     expect(vault.core.every((n: { status: string }) => n.status === "staged")).toBe(true);
     expect(vault.core.map((n: { id: string }) => n.id)).toEqual(
-      expect.arrayContaining(["heutagogy-v2-loop", "pte-optimization", "manual-coding-python", "heutagogy-manuals-all"]),
+      expect.arrayContaining([
+        "heutagogy-v2-loop",
+        "pte-optimization",
+        "manual-coding-python",
+        "heutagogy-manuals-all",
+        "modern-web-app-design",
+        "meaning-preserving-document-translation",
+        "code-translation-with-function-map",
+        "studio-grade-song-creation-comfyui",
+        "abstraction-engine",
+      ]),
     );
-    expect(vault.bundles).toHaveLength(3);
+    expect(vault.bundles).toHaveLength(4);
+    expect(vault.bundles.map((b: { name: string }) => b.name)).toContain("new-flows-dec29-all.flow.json");
+    const webFlow = await call("notes/modern-web-app-design/flow", token);
+    expect(webFlow.status).toBe(200);
+    const engine = await (await call("notes/abstraction-engine", token)).json();
+    expect(engine.title).toBe("Abstraction engine");
+    expect(JSON.stringify(engine)).not.toMatch(/\bstak\b/i);
     const release = await currentRelease();
     for (const [name, expected] of Object.entries(release.manifest.files)) {
       expect(sha256(release.files[name])).toBe(expected);
