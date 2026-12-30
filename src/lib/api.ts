@@ -362,7 +362,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
 
     if (path[0] === "admin") {
       requireAdmin(actor);
-      return handleAdmin(actor, request, path.slice(1), url, method);
+      return await handleAdmin(actor, request, path.slice(1), url, method);
     }
 
     throw new AppError(404, "not_found", "Unknown endpoint");

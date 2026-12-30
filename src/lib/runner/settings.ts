@@ -1,5 +1,8 @@
+import { AppError } from "../errors";
 import { getServerSettings, updateServerSettings } from "../settings";
 import { RISKY_TOOLS, SAFE_TOOLS, type Budget } from "./types";
+
+export const OPENAI_RUNNER_BASE_URL = "https://api.openai.com/v1";
 
 export type RunnerSettings = {
   provider: "mock" | "openai";
@@ -11,7 +14,7 @@ export type RunnerSettings = {
 
 export const RUNNER_FALLBACK: RunnerSettings = {
   provider: "mock",
-  baseUrl: "https://api.openai.com/v1",
+  baseUrl: OPENAI_RUNNER_BASE_URL,
   model: "gpt-4o-mini",
   budgets: { maxSteps: 800, maxTokens: 120000, maxMs: 30 * 60 * 1000 },
   allowedTools: [...SAFE_TOOLS],
@@ -23,7 +26,7 @@ export async function getRunnerSettings(): Promise<RunnerSettings> {
   const allowed = Array.isArray(stored.allowedTools) ? stored.allowedTools.map(String) : RUNNER_FALLBACK.allowedTools;
   return {
     provider: stored.provider === "openai" ? "openai" : "mock",
-    baseUrl: String(stored.baseUrl || RUNNER_FALLBACK.baseUrl).replace(/\/$/, ""),
+    baseUrl: trustedRunnerBaseUrl(stored.baseUrl || RUNNER_FALLBACK.baseUrl),
     model: String(stored.model || RUNNER_FALLBACK.model),
     budgets: {
       maxSteps: clamp(stored.budgets?.maxSteps, 1, 2000, RUNNER_FALLBACK.budgets.maxSteps),
@@ -38,7 +41,7 @@ export async function saveRunnerSettings(patch: Partial<RunnerSettings>): Promis
   const current = await getRunnerSettings();
   const next: RunnerSettings = {
     provider: patch.provider === "openai" ? "openai" : patch.provider === "mock" ? "mock" : current.provider,
-    baseUrl: patch.baseUrl ? String(patch.baseUrl).replace(/\/$/, "") : current.baseUrl,
+    baseUrl: patch.baseUrl ? requireTrustedRunnerBaseUrl(patch.baseUrl) : current.baseUrl,
     model: patch.model ? String(patch.model).slice(0, 120) : current.model,
     budgets: {
       maxSteps: clamp(patch.budgets?.maxSteps, 1, 2000, current.budgets.maxSteps),
@@ -49,6 +52,31 @@ export async function saveRunnerSettings(patch: Partial<RunnerSettings>): Promis
   };
   await updateServerSettings({ runner: next } as never);
   return { ...next, keyConfigured: Boolean(process.env.RUNNER_API_KEY?.trim()) };
+}
+
+export function trustedRunnerBaseUrl(value: unknown): string {
+  try {
+    return requireTrustedRunnerBaseUrl(value);
+  } catch {
+    return OPENAI_RUNNER_BASE_URL;
+  }
+}
+
+export function requireTrustedRunnerBaseUrl(value: unknown): string {
+  const raw = String(value || "").trim().replace(/\/$/, "");
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new AppError(400, "invalid_request", "The runner model address must be https://api.openai.com/v1");
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "api.openai.com" || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new AppError(400, "invalid_request", "The runner model address must be https://api.openai.com/v1");
+  }
+  if (parsed.pathname !== "/v1" && parsed.pathname !== "/") {
+    throw new AppError(400, "invalid_request", "The runner model address must be https://api.openai.com/v1");
+  }
+  return OPENAI_RUNNER_BASE_URL;
 }
 
 function clamp(value: unknown, min: number, max: number, fallback: number) {

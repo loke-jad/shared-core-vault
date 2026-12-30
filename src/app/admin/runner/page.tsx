@@ -29,7 +29,7 @@ export default function AdminRunnerPage() {
     <div className="stack">
       <h1>Flow runner</h1>
       <p className="muted">
-        The default model is the offline mock, so runs work without a key. An OpenAI-compatible endpoint uses the server secret RUNNER_API_KEY.
+        The default model is the offline mock, so runs work without a key. OpenAI calls go to https://api.openai.com/v1 and use the server secret RUNNER_API_KEY.
         The default budget is generous enough for the heutagogy closed loop. A run can set its own budget. When a budget is used up, the run pauses for review instead of failing.
         {data.keyConfigured ? " A key is configured." : " No key is configured."}
       </p>
@@ -47,7 +47,7 @@ export default function AdminRunnerPage() {
           Provider
           <select value={data.provider} onChange={(e) => setData({ ...data, provider: e.target.value })}>
             <option value="mock">mock</option>
-            <option value="openai">openai-compatible</option>
+            <option value="openai">openai</option>
           </select>
         </label>
         <label>

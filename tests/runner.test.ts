@@ -196,6 +196,22 @@ describe("flow runner", () => {
     expect(run.transcript.some((item: { summary: string }) => /round 40 of 40/.test(item.summary))).toBe(true);
   }, 30000);
 
+  it("only accepts the official OpenAI model address", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-runner-admin", name: "Alice", role: "admin" });
+    const token = (await issueTokenForTests(alice, ["read", "admin"])).token;
+    const rejected = await call("admin/runner", token, {
+      method: "PUT",
+      body: JSON.stringify({ provider: "openai", baseUrl: "https://example.invalid/v1" }),
+    });
+    expect(rejected.status).toBe(400);
+    const saved = await call("admin/runner", token, {
+      method: "PUT",
+      body: JSON.stringify({ provider: "openai", baseUrl: "https://api.openai.com/v1" }),
+    });
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).baseUrl).toBe("https://api.openai.com/v1");
+  });
+
   it("keeps lessons inside one user and one flow", async () => {
     const alice = await createTestUser({ identity_sub: "alice-lesson", name: "Alice", role: "admin" });
     const bob = await createTestUser({ identity_sub: "bob-lesson", name: "Bob" });
