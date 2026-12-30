@@ -1,0 +1,316 @@
+{
+  "format": "flow/2",
+  "name": "Creating & Locking Down Your Legal and Digital Identity",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Identity hardening audit initiated (turning 18, major move, document loss, or post-breach lockdown) (https://www.usa.gov/request-documents)",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "parallel",
+      "text": "Verify or acquire all four foundational US identity documents in parallel",
+      "branches": [
+        "Certified Birth Certificate",
+        "Social Security Card",
+        "REAL ID / State DL",
+        "US Passport + Card"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Order 2 certified raised-seal copies of your Birth Certificate from your birth state's Vital Records office (never rely on hospital keepsake certificates) (https://www.usa.gov/birth-certificate)",
+      "parent": "s2",
+      "branch": 0
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Verify you hold an original unlaminated Social Security card (or request a free replacement via SSA.gov / local SSA office); store securely at home, never in your wallet (https://www.ssa.gov/number-card/replace-card)",
+      "parent": "s2",
+      "branch": 1
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Upgrade state driver's license or state ID to REAL ID compliance (gold star) at DMV using identity proof, SSN proof, and two residency proofs (https://www.dhs.gov/real-id)",
+      "parent": "s2",
+      "branch": 2
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Apply for or renew a US Passport Book AND Passport Card (serves as a wallet-sized federal REAL ID and citizenship proof without carrying your book) and calendar renewal 9 months before expiration (https://travel.state.gov/en/passports/apply/adults.html | https://travel.state.gov/en/passports/renew-replace.html)",
+      "parent": "s2",
+      "branch": 3
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Store original vital records in a fireproof/waterproof home safe or bank safe-deposit box, and save encrypted high-DPI scans in an offline encrypted vault"
+    },
+    {
+      "id": "s8",
+      "type": "parallel",
+      "text": "Freeze all three credit bureaus, ChexSystems banking bureau, and enroll in IRS Identity Protection PIN in parallel",
+      "branches": [
+        "Equifax / Experian / TransUnion",
+        "ChexSystems Freeze",
+        "IRS IP PIN"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; temporarily thaw only when applying for credit (https://www.usa.gov/credit-freeze | https://www.equifax.com/personal/credit-report-services/credit-freeze/ | https://www.experian.com/freeze/center.html | https://www.transunion.com/credit-freeze)",
+      "parent": "s8",
+      "branch": 0
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "text": "Place a free ChexSystems Security Freeze to prevent fraudulent checking/savings account openings under your SSN (https://www.chexsystems.com/security-freeze/information)",
+      "parent": "s8",
+      "branch": 1
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Enroll in the IRS Identity Protection PIN (IP PIN) program so no federal tax return can be e-filed using your SSN without your annual 6-digit PIN (https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin)",
+      "parent": "s8",
+      "branch": 2
+    },
+    {
+      "id": "s12",
+      "type": "parallel",
+      "text": "Harden core digital identity accounts, recovery codes, and physical mail monitoring in parallel",
+      "branches": [
+        "Password Manager & Passkeys",
+        "Offline Recovery Kit",
+        "USPS Informed Delivery"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "Migrate all logins into a zero-knowledge password manager with unique 20+ char passwords, enable hardware security keys / passkeys (FIDO2) on primary email, banking, and carrier accounts, and set a carrier port-out PIN (https://www.cisa.gov/secure-our-world/turn-mfa)",
+      "parent": "s12",
+      "branch": 0
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Print master password emergency sheet and 2FA recovery codes onto paper, seal in a tamper-evident envelope inside your fireproof safe, and register a backup hardware key",
+      "parent": "s12",
+      "branch": 1
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Enroll your residential address in USPS Informed Delivery to receive daily morning scans of incoming physical mail and spot missing tax/bank notices early (https://www.usps.com/manage/informed-delivery.htm)",
+      "parent": "s12",
+      "branch": 2
+    },
+    {
+      "id": "s16",
+      "type": "decision",
+      "text": "Are all 4 vital documents secured, all 4 bureau freezes + IP PIN active, and zero unauthorized accounts or lost documents detected?",
+      "branches": [
+        "Locked down & clean",
+        "Missing document or freeze gap",
+        "Suspected identity theft or lost ID"
+      ]
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Set an annual calendar reminder to pull free credit reports, rotate IRS IP PIN retrieval, and check passport/DL expiration dates",
+      "parent": "s16",
+      "branch": 0
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Submit replacement vital-record applications or complete any unconfirmed bureau freeze PIN/account verifications",
+      "parent": "s16",
+      "branch": 1
+    },
+    {
+      "id": "s19",
+      "type": "goto",
+      "text": "Go back to core vital records and lockdown audit (up to 3 rounds until all controls confirm active)",
+      "parent": "s16",
+      "branch": 1,
+      "goto": "s2"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "File an official FTC Identity Theft Report at IdentityTheft.gov to generate a personalized recovery affidavit, place a 1-year Fraud Alert (or 7-year Extended Alert), and file a local police report (https://www.identitytheft.gov/Steps)",
+      "parent": "s16",
+      "branch": 2
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Dispute fraudulent accounts in writing with each bureau and creditor enclosing the FTC Affidavit, report lost passport via Form DS-64, and rotate all compromised credentials (https://travel.state.gov/en/passports/renew-replace.html)",
+      "parent": "s16",
+      "branch": 2
+    },
+    {
+      "id": "s22",
+      "type": "goto",
+      "text": "Go back to verification gate after disputes clear (up to 3 rounds before escalating to CFPB/State AG)",
+      "parent": "s16",
+      "branch": 2,
+      "goto": "s16"
+    },
+    {
+      "id": "s23",
+      "type": "end",
+      "text": "Legal vital records, credit/banking freezes, IRS IP PIN, and digital identity fully locked down and recoverable"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "parallel",
+      "label": "Certified Birth Certificate"
+    },
+    {
+      "from": "s2",
+      "to": "s4",
+      "type": "parallel",
+      "label": "Social Security Card"
+    },
+    {
+      "from": "s2",
+      "to": "s5",
+      "type": "parallel",
+      "label": "REAL ID / State DL"
+    },
+    {
+      "from": "s2",
+      "to": "s6",
+      "type": "parallel",
+      "label": "US Passport + Card"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "parallel",
+      "label": "Equifax / Experian / TransUnion"
+    },
+    {
+      "from": "s8",
+      "to": "s10",
+      "type": "parallel",
+      "label": "ChexSystems Freeze"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "parallel",
+      "label": "IRS IP PIN"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "parallel",
+      "label": "Password Manager & Passkeys"
+    },
+    {
+      "from": "s12",
+      "to": "s14",
+      "type": "parallel",
+      "label": "Offline Recovery Kit"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "parallel",
+      "label": "USPS Informed Delivery"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "branch",
+      "label": "Locked down & clean"
+    },
+    {
+      "from": "s16",
+      "to": "s18",
+      "type": "branch",
+      "label": "Missing document or freeze gap"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s20",
+      "type": "branch",
+      "label": "Suspected identity theft or lost ID"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s2",
+      "type": "loop"
+    },
+    {
+      "from": "s22",
+      "to": "s16",
+      "type": "loop"
+    }
+  ]
+}

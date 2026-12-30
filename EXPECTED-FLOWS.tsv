@@ -1,0 +1,34 @@
+sha256	file	name	box_path
+fbf810f8050f90142c940304e5a91d4cfa7b57c6132afb9039686f88807de163	abstraction-engine.flow.json	Abstraction engine	vault-additions/flows/abstraction-engine/abstraction-engine.flow.json
+481d077e4b7b9f628fc3a44bf5ac4a7a996b1bc58f393d6cdf629992e505a8cb	all-10-playbooks.flow.json	None	heutagogy-playbooks/bundle/all-10-playbooks.flow.json
+d0c774fb44f22dfba8c6e337b5aa10c9282b2bba06d5a3be494d24fd6202d7a1	american-bureaucracy-101.flow.json	American Bureaucracy 101 (Universal Agency Playbook)	core-vault-prototype/releases/v1/_Attachments/flows/american-bureaucracy-101.flow.json
+2e7e638bfc0b525fb616f0a8c0c86ddf88e027bec81a6c9c2415bbf19293bfc0	app-release.flow.json	Releasing an App (End-to-End Playbook)	core-vault-prototype/releases/v1/_Attachments/flows/app-release.flow.json
+340477d32e8cc39d4329fc504bfc5596e24db5faf560da657e6d895ca0d3c028	apps-and-life-playbooks.flow.json	None	heutagogy-playbooks/bundle/apps-and-life-playbooks.flow.json
+5227884e8c842f6e9ebba283c3eb30338c18151b5b4a7886cc254a5d35b343bc	code-translation-with-function-map.flow.json	Code Translation with Function Map (Parse, Explain, Translate, Verify)	heutagogy-playbooks/new-flows-dec29/code-translation-with-function-map/code-translation-with-function-map.flow.json
+1a6532a8dc53938f64ebac578afe744d23aae5fd2ba85008253f2e6e875d9ba9	coding-bash.flow.json	Manual coding/bash	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/coding-bash.flow.json
+1bc49c557e0365c99b87f2a3a3e6fdd93c2809d70fbe57f8fc12205b23ae58b8	coding-c.flow.json	Manual coding/c	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/coding-c.flow.json
+a2fb58df2df15dcd55eafcc536a5057c7a9d9203beb0bc4a5251953813896ad3	coding-javascript.flow.json	Manual coding/javascript	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/coding-javascript.flow.json
+17258fdfdce7a09b579827491b60f22b677693b2723252c862f637382e5a251d	coding-python.flow.json	Manual coding/python	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/coding-python.flow.json
+27030215acdd9dc54953f666696f87c630f9f916e3397c6f9374692c9bbdf22e	comfyui-filmmaking.flow.json	ComfyUI End-to-End Filmmaking (>5-Min Movie)	core-vault-prototype/releases/v1/_Attachments/flows/comfyui-filmmaking.flow.json
+971bfe6465ea99bbf30c610ed8ebb32ae2787dc39af78bc3151d4699094a4cac	cross-surface-adaptation.flow.json	Adapting an App Between Different Surfaces	core-vault-prototype/releases/v1/_Attachments/flows/cross-surface-adaptation.flow.json
+d09479b2666daf10d5155c77573800ca7dea4a0a6d50217e77674897b9f2670a	extrapolation.flow.json	Manual extrapolation	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/extrapolation.flow.json
+69cf48653c84f291f969502e4734fd5b9c33fdadd36b2aa02c5a69424d5428d7	heutagogy-v2-loop.flow.json	None	vault-extras/flows-and-builder/flows/heutagogy-v2/heutagogy-v2-loop.flow.json
+64d0f481b3a37830e6672735db29f92e92e13a3b785abfe58cbdfeae76e04bbe	how-to-gcp.flow.json	How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)	core-vault-prototype/releases/v1/_Attachments/flows/how-to-gcp.flow.json
+6c1c0719c1016b1f173b3da0607b0d69cd2fa1f2a551ac75c1f4fff0ef62663a	how-to-notion.flow.json	How to Notion (Workspace, Databases, API & Hygiene)	core-vault-prototype/releases/v1/_Attachments/flows/how-to-notion.flow.json
+e7ae5bb4ecf6bab3b2855317bd68a7307cf4352aaff354241c34e6be1e0ffc01	how-to-supabase.flow.json	How to Supabase (Local Dev to Production)	core-vault-prototype/releases/v1/_Attachments/flows/how-to-supabase.flow.json
+d831d58c1c47a4a4930b0233b8205069d5b01819c12c116ff93764a92894ad47	identity-and-vital-records.flow.json	Creating & Locking Down Your Legal and Digital Identity	core-vault-prototype/releases/v1/_Attachments/flows/identity-and-vital-records.flow.json
+823949cf4e05bb94055acc357f34c2568481448af69553c9dbe9af136acaa156	logic.flow.json	Manual logic	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/logic.flow.json
+ae2d6a371bfb560b92446f4b5fa2c1a7ba26b9b6d8716427f3058c4a1a653d3c	manuals-all.flow.json	None	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/manuals-all.flow.json
+16647f1a9877a9815e1f3b1b5b8c410c1d4d0013bd5eea9ea8ca677ed629e62d	marketing-campaign.flow.json	Running a Successful Marketing Campaign	core-vault-prototype/releases/v1/_Attachments/flows/marketing-campaign.flow.json
+cda99b25969db3d05de149cb085553a06b5fa034efc5c922579c44fcb89281c7	meaning-preserving-document-translation.flow.json	Meaning-Preserving Document Translation (Source Analysis to Delivery)	heutagogy-playbooks/new-flows-dec29/meaning-preserving-document-translation/meaning-preserving-document-translation.flow.json
+d5057d0a5849cb5a2df2d44e5edb3149896db3741c01be6322285a5872991a09	modern-web-app-design.flow.json	Modern Web & App Design (PWA and Web App, Research to Launch)	heutagogy-playbooks/new-flows-dec29/modern-web-app-design/modern-web-app-design.flow.json
+7cb792cd6d0fc5e3cd2e0d4fb1e002b5dbf039424b335cbfb4a05c82451bd749	new-flows-dec29-all.flow.json	None	heutagogy-playbooks/new-flows-dec29/new-flows-dec29-all.flow.json
+d9173177d3636777f48964060d6b572d4c8a7aa5fa52724298320ffe5f18c249	obsidian-agentic-second-brain.flow.json	Obsidian Agentic Second Brain (Setup to Daily Agent Loop)	core-vault-prototype/releases/v1/_Attachments/flows/obsidian-agentic-second-brain.flow.json
+b7eff384dde73e95a66f87f396458029ebb2a8da9ceed593c4da2f204882d017	operational-playbooks-all.flow.json	None	heutagogy-playbooks/bundle/operational/operational-playbooks-all.flow.json
+d41016639d2dad5da7970054c5bc1f79b866120c06450f7db71ba11522225155	organization.flow.json	Manual organization	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/organization.flow.json
+3c1f9eff3b2207ffabf2630f674d1ce1c5e8a3fd3c5bb9b727b66e266cb9dca7	pte-optimization.flow.json	None	vault-extras/flows-and-builder/flows/pte-optimization/pte-optimization.flow.json
+7f4306aa83fedbf437c5f3ad4b24b4f11a75bdaf1f72a50ca034b290d94dd6e5	sports_betting.flow.json	Manual sports_betting	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/sports_betting.flow.json
+b3bdb719a7fbaa31b8dc98f69e5882184c61a95a646eaa0e145a0edcf8811566	starting-a-business-us.flow.json	Starting a US Business (LLC Formation to Compliance)	core-vault-prototype/releases/v1/_Attachments/flows/starting-a-business-us.flow.json
+8cb904d1c5d5323865a9806e4af28862e6c40b30b501847478ad0426413e41ca	studio-grade-song-creation-comfyui.flow.json	Studio-Grade Song Creation with ComfyUI (Concept to Release)	heutagogy-playbooks/new-flows-dec29/studio-grade-song-creation-comfyui/studio-grade-song-creation-comfyui.flow.json
+8ba47e9e161555fb28b99f5930543522d02bae3fe31774c60ff6a79284fa66b4	sysadmin.flow.json	Manual sysadmin	vault-extras/flows-and-builder/flows/heutagogy-v2/manuals/sysadmin.flow.json
+a1a33494fb493b850e2d70e1401988cd2154a58714f61d841a8b6208d2a71ed3	us-taxes-101.flow.json	Doing US Taxes 101 (Individual & Single-Member LLC)	core-vault-prototype/releases/v1/_Attachments/flows/us-taxes-101.flow.json

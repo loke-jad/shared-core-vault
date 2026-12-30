@@ -1,0 +1,351 @@
+{
+  "version": "v3",
+  "notes": {
+    "app-release": {
+      "title": "Releasing an App (End-to-End Playbook)",
+      "group": "operational",
+      "path": "Core/operational/app-release.md",
+      "flow": "_Attachments/flows/app-release.flow.json",
+      "related": [
+        "how-to-gcp",
+        "how-to-supabase",
+        "marketing-campaign",
+        "cross-surface-adaptation"
+      ]
+    },
+    "cross-surface-adaptation": {
+      "title": "Adapting an App Between Different Surfaces",
+      "group": "operational",
+      "path": "Core/operational/cross-surface-adaptation.md",
+      "flow": "_Attachments/flows/cross-surface-adaptation.flow.json",
+      "related": [
+        "app-release",
+        "marketing-campaign"
+      ]
+    },
+    "marketing-campaign": {
+      "title": "Running a Successful Marketing Campaign",
+      "group": "operational",
+      "path": "Core/operational/marketing-campaign.md",
+      "flow": "_Attachments/flows/marketing-campaign.flow.json",
+      "related": [
+        "app-release",
+        "cross-surface-adaptation"
+      ]
+    },
+    "how-to-gcp": {
+      "title": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-gcp.md",
+      "flow": "_Attachments/flows/how-to-gcp.flow.json",
+      "related": [
+        "how-to-supabase",
+        "app-release"
+      ]
+    },
+    "how-to-notion": {
+      "title": "How to Notion (Workspace, Databases, API & Hygiene)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-notion.md",
+      "flow": "_Attachments/flows/how-to-notion.flow.json",
+      "related": [
+        "obsidian-agentic-second-brain"
+      ]
+    },
+    "how-to-supabase": {
+      "title": "How to Supabase (Local Dev to Production)",
+      "group": "apps-and-infra",
+      "path": "Core/apps-and-infra/how-to-supabase.md",
+      "flow": "_Attachments/flows/how-to-supabase.flow.json",
+      "related": [
+        "how-to-gcp",
+        "app-release"
+      ]
+    },
+    "american-bureaucracy-101": {
+      "title": "American Bureaucracy 101 (Universal Agency Playbook)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/american-bureaucracy-101.md",
+      "flow": "_Attachments/flows/american-bureaucracy-101.flow.json",
+      "related": [
+        "identity-and-vital-records",
+        "starting-a-business-us"
+      ]
+    },
+    "identity-and-vital-records": {
+      "title": "Creating & Locking Down Your Legal and Digital Identity",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/identity-and-vital-records.md",
+      "flow": "_Attachments/flows/identity-and-vital-records.flow.json",
+      "related": [
+        "american-bureaucracy-101",
+        "us-taxes-101"
+      ]
+    },
+    "starting-a-business-us": {
+      "title": "Starting a US Business (LLC Formation to Compliance)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/starting-a-business-us.md",
+      "flow": "_Attachments/flows/starting-a-business-us.flow.json",
+      "related": [
+        "us-taxes-101",
+        "american-bureaucracy-101"
+      ]
+    },
+    "us-taxes-101": {
+      "title": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+      "group": "real-life-us",
+      "path": "Core/real-life-us/us-taxes-101.md",
+      "flow": "_Attachments/flows/us-taxes-101.flow.json",
+      "related": [
+        "starting-a-business-us",
+        "american-bureaucracy-101"
+      ]
+    },
+    "comfyui-filmmaking": {
+      "title": "ComfyUI End-to-End Filmmaking (>5-Min Movie)",
+      "group": "creative",
+      "path": "Core/creative/comfyui-filmmaking.md",
+      "flow": "_Attachments/flows/comfyui-filmmaking.flow.json",
+      "related": [
+        "marketing-campaign"
+      ]
+    },
+    "obsidian-agentic-second-brain": {
+      "title": "Obsidian Agentic Second Brain (Setup to Daily Agent Loop)",
+      "group": "knowledge",
+      "path": "Core/knowledge/obsidian-agentic-second-brain.md",
+      "flow": "_Attachments/flows/obsidian-agentic-second-brain.flow.json",
+      "related": [
+        "how-to-notion"
+      ]
+    },
+    "heutagogy-v2-loop": {
+      "title": "Heutagogy v2 Closed Loop",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/heutagogy-v2-loop.md",
+      "flow": "_Attachments/flows/heutagogy-v2-loop.flow.json",
+      "related": [
+        "manual-coding-python",
+        "manual-coding-javascript",
+        "manual-coding-c",
+        "manual-coding-bash",
+        "manual-sysadmin",
+        "manual-logic",
+        "manual-extrapolation",
+        "manual-organization",
+        "manual-sports_betting",
+        "heutagogy-manuals-all"
+      ]
+    },
+    "manual-coding-python": {
+      "title": "Manual coding/python",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-coding-python.md",
+      "flow": "_Attachments/flows/coding-python.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-coding-javascript": {
+      "title": "Manual coding/javascript",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-coding-javascript.md",
+      "flow": "_Attachments/flows/coding-javascript.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-coding-c": {
+      "title": "Manual coding/c",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-coding-c.md",
+      "flow": "_Attachments/flows/coding-c.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-coding-bash": {
+      "title": "Manual coding/bash",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-coding-bash.md",
+      "flow": "_Attachments/flows/coding-bash.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-sysadmin": {
+      "title": "Manual sysadmin",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-sysadmin.md",
+      "flow": "_Attachments/flows/sysadmin.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-logic": {
+      "title": "Manual logic",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-logic.md",
+      "flow": "_Attachments/flows/logic.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-extrapolation": {
+      "title": "Manual extrapolation",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-extrapolation.md",
+      "flow": "_Attachments/flows/extrapolation.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-organization": {
+      "title": "Manual organization",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-organization.md",
+      "flow": "_Attachments/flows/organization.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "manual-sports_betting": {
+      "title": "Manual sports_betting",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/manual-sports_betting.md",
+      "flow": "_Attachments/flows/sports_betting.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "heutagogy-manuals-all": {
+      "title": "Heutagogy v2 manuals",
+      "group": "heutagogy-v2",
+      "path": "Core/heutagogy-v2/heutagogy-manuals-all.md",
+      "flow": "_Attachments/flows/manuals-all.flow.json",
+      "related": [
+        "heutagogy-v2-loop"
+      ]
+    },
+    "pte-optimization": {
+      "title": "PTE Optimization as Run (Qwen3-8B)",
+      "group": "pte-optimization",
+      "path": "Core/pte-optimization/pte-optimization.md",
+      "flow": "_Attachments/flows/pte-optimization.flow.json",
+      "related": []
+    },
+    "modern-web-app-design": {
+      "title": "Modern Web & App Design (PWA and Web App, Research to Launch)",
+      "group": "design",
+      "path": "Core/design/modern-web-app-design.md",
+      "flow": "_Attachments/flows/modern-web-app-design.flow.json",
+      "related": []
+    },
+    "meaning-preserving-document-translation": {
+      "title": "Meaning-Preserving Document Translation (Source Analysis to Delivery)",
+      "group": "language",
+      "path": "Core/language/meaning-preserving-document-translation.md",
+      "flow": "_Attachments/flows/meaning-preserving-document-translation.flow.json",
+      "related": []
+    },
+    "code-translation-with-function-map": {
+      "title": "Code Translation with Function Map (Parse, Explain, Translate, Verify)",
+      "group": "code",
+      "path": "Core/code/code-translation-with-function-map.md",
+      "flow": "_Attachments/flows/code-translation-with-function-map.flow.json",
+      "related": []
+    },
+    "studio-grade-song-creation-comfyui": {
+      "title": "Studio-Grade Song Creation with ComfyUI (Concept to Release)",
+      "group": "creative",
+      "path": "Core/creative/studio-grade-song-creation-comfyui.md",
+      "flow": "_Attachments/flows/studio-grade-song-creation-comfyui.flow.json",
+      "related": [
+        "comfyui-filmmaking"
+      ]
+    },
+    "abstraction-engine": {
+      "title": "Abstraction engine",
+      "group": "privacy",
+      "path": "Core/privacy/abstraction-engine.md",
+      "flow": "_Attachments/flows/abstraction-engine.flow.json",
+      "related": []
+    }
+  },
+  "files": {
+    "Core/apps-and-infra/how-to-gcp.md": "7e79d0d55a9197abcce2930971330bb47f3a9a83952037ed563d5b83c38276ed",
+    "Core/apps-and-infra/how-to-notion.md": "a57e96b3a491417ad5a2fe34dcea167c8a35fa58c5a3c06d3a2899b495bac772",
+    "Core/apps-and-infra/how-to-supabase.md": "0d17ac15a31a0e59ad279754bdf938fd0c1ce60a98b173b1bcc497e98184e07a",
+    "Core/code/code-translation-with-function-map.md": "5a23f937b3f631302c058cf95ba54059643b879e1774b5e09c36c9d356f01359",
+    "Core/creative/comfyui-filmmaking.md": "a722b4a0f66528d243c17e54a09e0fe3f943ff68823b134dcc238f9cbdb9d46f",
+    "Core/creative/studio-grade-song-creation-comfyui.md": "2c07b948b7471884cdc1c1f5651b026b56129cd5922f631369cbb9ba515eea54",
+    "Core/design/modern-web-app-design.md": "393b3f303cf0fd793d22d31d93f0665025da7e95f8112581de246a021c009751",
+    "Core/heutagogy-v2/heutagogy-manuals-all.md": "d021637091d5ee9f70c2ce735e2673e1a204662a1bec68c80a473617a4e941b3",
+    "Core/heutagogy-v2/heutagogy-v2-loop.md": "9fe2b8cffdb3cb3af2cb674cd546fb0a09a9f9c52634c4745e8c82466b488b2e",
+    "Core/heutagogy-v2/manual-coding-bash.md": "475bf6b6b1ac55a4170b38dafe76fb3cf3d02a28426fbe8f3858e99e85151871",
+    "Core/heutagogy-v2/manual-coding-c.md": "ac6ad05249797ce029dbdd2779f44411e1ae5de659cd5e0da46f80c7cddbfcf7",
+    "Core/heutagogy-v2/manual-coding-javascript.md": "77e9a0fbf22dc8d707c81385caa0a90b8deb9f4c18f0d30bce66d7cc4d4b3040",
+    "Core/heutagogy-v2/manual-coding-python.md": "a709af81c4442e337da7a5490021010c817893ad2c57f8dd8418a11486c8e60e",
+    "Core/heutagogy-v2/manual-extrapolation.md": "50ccda894e3e5874d75ba288884ebf07c5e9885ac27483db01c4f763d73affd9",
+    "Core/heutagogy-v2/manual-logic.md": "b267590ffa5711834c73b36c57272503aab5ee53e3da6ab2d555d78fdc1af434",
+    "Core/heutagogy-v2/manual-organization.md": "157044afe8521d6b83891a183d7b7fd24a7e4c1c19908e1c516496f9b85b000e",
+    "Core/heutagogy-v2/manual-sports_betting.md": "373f69cd2c38b706b0657ae85bcbf3f284c62e9641d76ff67d102e0624313183",
+    "Core/heutagogy-v2/manual-sysadmin.md": "5b938edbb7fbc10121653acb4c809602d784b280e1d749f78d0634915cef2e6c",
+    "Core/knowledge/obsidian-agentic-second-brain.md": "383b232788c6e9f4d3a18f88606f0a76e9a8f8ef53e4d1a2438a5742af02d775",
+    "Core/language/meaning-preserving-document-translation.md": "8446415ff6a0f4c9468da38669033263cc6676576a7f035ca25156fd3b5f287f",
+    "Core/operational/app-release.md": "7529179136b822ac4d579f2419d8b820b1917f442e40329580ecbebf5769c34e",
+    "Core/operational/cross-surface-adaptation.md": "ad8a1c9c1d1a1bade93ff244b788ac82a95d29681a1d55dcdbda9398cc6edefa",
+    "Core/operational/marketing-campaign.md": "7c58e676d53ffe80007b04699e0386c7dd29bb797bf00e1e5468772ef1db6ab4",
+    "Core/privacy/abstraction-engine.md": "513a9836c473f277878e88ff09fa35fc79d10d8dc989ff8c7ca45aa462c0db9e",
+    "Core/pte-optimization/pte-optimization.md": "da800162a5834e937db616f69a59bcd185d363a2d95213dfdd0d03b63021a369",
+    "Core/real-life-us/american-bureaucracy-101.md": "925f37d75bd08f1944d43766aaa6533f344efed1cca6abe4209b744ec644640c",
+    "Core/real-life-us/identity-and-vital-records.md": "5e37d79d110f033fbce3345b92540b6cceaa5ad133693df7d145103720179e95",
+    "Core/real-life-us/starting-a-business-us.md": "ae4ccdc38fea13201bc4a5d1a0885c86baac82d5787a0780bb8eb42a866be50b",
+    "Core/real-life-us/us-taxes-101.md": "70229731d2f1cd09a1220bf475def8565cf253c5ee39100bbda2460dee32ef7b",
+    "Home.md": "3447d14af91487e84fc667a11bcf1b1ff460eb0d806dcd14762517487b41ec37",
+    "_Attachments/bundles/all-10-playbooks.flow.json": "481d077e4b7b9f628fc3a44bf5ac4a7a996b1bc58f393d6cdf629992e505a8cb",
+    "_Attachments/bundles/apps-and-life-playbooks.flow.json": "340477d32e8cc39d4329fc504bfc5596e24db5faf560da657e6d895ca0d3c028",
+    "_Attachments/bundles/new-flows-dec29-all.flow.json": "7cb792cd6d0fc5e3cd2e0d4fb1e002b5dbf039424b335cbfb4a05c82451bd749",
+    "_Attachments/bundles/operational-playbooks-all.flow.json": "b7eff384dde73e95a66f87f396458029ebb2a8da9ceed593c4da2f204882d017",
+    "_Attachments/flows/abstraction-engine.flow.json": "fbf810f8050f90142c940304e5a91d4cfa7b57c6132afb9039686f88807de163",
+    "_Attachments/flows/american-bureaucracy-101.flow.json": "d0c774fb44f22dfba8c6e337b5aa10c9282b2bba06d5a3be494d24fd6202d7a1",
+    "_Attachments/flows/app-release.flow.json": "2e7e638bfc0b525fb616f0a8c0c86ddf88e027bec81a6c9c2415bbf19293bfc0",
+    "_Attachments/flows/code-translation-with-function-map.flow.json": "5227884e8c842f6e9ebba283c3eb30338c18151b5b4a7886cc254a5d35b343bc",
+    "_Attachments/flows/coding-bash.flow.json": "1a6532a8dc53938f64ebac578afe744d23aae5fd2ba85008253f2e6e875d9ba9",
+    "_Attachments/flows/coding-c.flow.json": "1bc49c557e0365c99b87f2a3a3e6fdd93c2809d70fbe57f8fc12205b23ae58b8",
+    "_Attachments/flows/coding-javascript.flow.json": "a2fb58df2df15dcd55eafcc536a5057c7a9d9203beb0bc4a5251953813896ad3",
+    "_Attachments/flows/coding-python.flow.json": "17258fdfdce7a09b579827491b60f22b677693b2723252c862f637382e5a251d",
+    "_Attachments/flows/comfyui-filmmaking.flow.json": "27030215acdd9dc54953f666696f87c630f9f916e3397c6f9374692c9bbdf22e",
+    "_Attachments/flows/cross-surface-adaptation.flow.json": "971bfe6465ea99bbf30c610ed8ebb32ae2787dc39af78bc3151d4699094a4cac",
+    "_Attachments/flows/extrapolation.flow.json": "d09479b2666daf10d5155c77573800ca7dea4a0a6d50217e77674897b9f2670a",
+    "_Attachments/flows/heutagogy-v2-loop.flow.json": "a112ed1d9f750d34294f59daf16c3b7f07898ee746fe9e93313e25c395e07630",
+    "_Attachments/flows/how-to-gcp.flow.json": "64d0f481b3a37830e6672735db29f92e92e13a3b785abfe58cbdfeae76e04bbe",
+    "_Attachments/flows/how-to-notion.flow.json": "6c1c0719c1016b1f173b3da0607b0d69cd2fa1f2a551ac75c1f4fff0ef62663a",
+    "_Attachments/flows/how-to-supabase.flow.json": "e7ae5bb4ecf6bab3b2855317bd68a7307cf4352aaff354241c34e6be1e0ffc01",
+    "_Attachments/flows/identity-and-vital-records.flow.json": "d831d58c1c47a4a4930b0233b8205069d5b01819c12c116ff93764a92894ad47",
+    "_Attachments/flows/logic.flow.json": "823949cf4e05bb94055acc357f34c2568481448af69553c9dbe9af136acaa156",
+    "_Attachments/flows/manuals-all.flow.json": "ae2d6a371bfb560b92446f4b5fa2c1a7ba26b9b6d8716427f3058c4a1a653d3c",
+    "_Attachments/flows/marketing-campaign.flow.json": "16647f1a9877a9815e1f3b1b5b8c410c1d4d0013bd5eea9ea8ca677ed629e62d",
+    "_Attachments/flows/meaning-preserving-document-translation.flow.json": "cda99b25969db3d05de149cb085553a06b5fa034efc5c922579c44fcb89281c7",
+    "_Attachments/flows/modern-web-app-design.flow.json": "d5057d0a5849cb5a2df2d44e5edb3149896db3741c01be6322285a5872991a09",
+    "_Attachments/flows/obsidian-agentic-second-brain.flow.json": "5b09f3302831f1bd8b5b8f402f151712917c38fa2327765373726f7c934f9025",
+    "_Attachments/flows/organization.flow.json": "d41016639d2dad5da7970054c5bc1f79b866120c06450f7db71ba11522225155",
+    "_Attachments/flows/pte-optimization.flow.json": "683245ea11e23418796ab403d79b8aa5f103a1eb05ac3d7e71e8583efff235af",
+    "_Attachments/flows/sports_betting.flow.json": "7f4306aa83fedbf437c5f3ad4b24b4f11a75bdaf1f72a50ca034b290d94dd6e5",
+    "_Attachments/flows/starting-a-business-us.flow.json": "b3bdb719a7fbaa31b8dc98f69e5882184c61a95a646eaa0e145a0edcf8811566",
+    "_Attachments/flows/studio-grade-song-creation-comfyui.flow.json": "8cb904d1c5d5323865a9806e4af28862e6c40b30b501847478ad0426413e41ca",
+    "_Attachments/flows/sysadmin.flow.json": "8ba47e9e161555fb28b99f5930543522d02bae3fe31774c60ff6a79284fa66b4",
+    "_Attachments/flows/us-taxes-101.flow.json": "a1a33494fb493b850e2d70e1401988cd2154a58714f61d841a8b6208d2a71ed3",
+    "_Attachments/manuals/coding-bash.json": "88c0cafd1e29e7d9f4ca11e1c7b13da2f59d11448feba4e3421c1e5a3468b00e",
+    "_Attachments/manuals/coding-c.json": "857eca12dc32d6d69ce3954908feccb522aaf50549dcc6362a3c8f6e3c6f4e04",
+    "_Attachments/manuals/coding-javascript.json": "6c4bd12be7c2d70c017749444a6b7e51baf35d679461bb98c7d23e239877ca53",
+    "_Attachments/manuals/coding-python.json": "d29a6e106c908ed3fd1fcd2d2708a0a7308ce1b9a90e87ee855445aaa3810950",
+    "_Attachments/manuals/extrapolation.json": "a3e28ac644480cdb10ca03221f36656de6772ba580dc0c3bce02e7408b2897b9",
+    "_Attachments/manuals/index.json": "9a8d256be6f1aab19384cc21704d2df443a95f5df1bb79b2bbb3868ab6b407d7",
+    "_Attachments/manuals/logic.json": "97ff65bddd7b3442d68c4c54174227d6b3f195e81e3bbd40ea700a814f1c84a2",
+    "_Attachments/manuals/organization.json": "0dd77ed99ecab2a8dad30c11ca40d11d41756d051150b768f24214e75cffac58",
+    "_Attachments/manuals/sports_betting.json": "4469cf1da2a285384f48b4d07afaa9dbe02b99b9b4d5e6f1fe141865172aaa78",
+    "_Attachments/manuals/sysadmin.json": "c43daaad7d47de461a99df24f472d56eb58bde59b6643d6325408387216ff2fa"
+  }
+}

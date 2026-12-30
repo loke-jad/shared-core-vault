@@ -1,0 +1,447 @@
+{
+  "format": "flow/2",
+  "name": "Running a Successful Marketing Campaign",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "New product launch, major release, or growth campaign initiated",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "Define target ICP, competitive alternatives, unique value, and single primary conversion goal (https://review.firstround.com/Positioning-Your-Startup-is-Vital-Heres-How-to-Do-It-Right/)"
+    },
+    {
+      "id": "s3",
+      "type": "step",
+      "text": "Draft positioning doc & messaging hierarchy: 1-line hook, 3 proof pillars, and objection map (https://review.firstround.com/positioning-playbook-for-ai-products/)"
+    },
+    {
+      "id": "s4",
+      "type": "decision",
+      "text": "Do >=5 target ICP interviews validate the hook and value claim without confusion?",
+      "branches": [
+        "Validated",
+        "Unclear - sharpen copy"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "parent": "s4",
+      "branch": 0,
+      "text": "Lock canonical messaging brief and channel-specific copy variants"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "parent": "s4",
+      "branch": 1,
+      "text": "Rewrite value proposition using exact customer language and re-test with 3-5 prospects"
+    },
+    {
+      "id": "s7",
+      "type": "goto",
+      "parent": "s4",
+      "branch": 1,
+      "text": "Go back to messaging hierarchy (up to 3 rounds)",
+      "goto": "s3"
+    },
+    {
+      "id": "s8",
+      "type": "parallel",
+      "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel",
+      "branches": [
+        "Attribution & Funnel",
+        "Landing Page & Proof",
+        "Email & Creator Kit"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "parent": "s8",
+      "branch": 0,
+      "text": "Standardize UTM taxonomy (source/medium/campaign/content) and instrument PostHog funnel + activation events (https://ga-dev-tools.google/campaign-url-builder/ | https://posthog.com/docs/data/utm-segmentation)"
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "parent": "s8",
+      "branch": 1,
+      "text": "Ship conversion landing page with interactive demo, social proof, and Core Web Vitals green (LCP <2.5s) (https://web.dev/articles/vitals)"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "parent": "s8",
+      "branch": 2,
+      "text": "Verify SPF/DKIM/DMARC email auth, warm sending domain, and assemble press/creator media kit (https://dmarc.org/overview/ | https://www.cloudflare.com/learning/dns/dns-records/dns-spf-record/)"
+    },
+    {
+      "id": "s12",
+      "type": "decision",
+      "text": "Do end-to-end test clicks record clean UTMs, funnel events, and inbox delivery?",
+      "branches": [
+        "Verified",
+        "Broken tracking or deliverability"
+      ]
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "parent": "s12",
+      "branch": 0,
+      "text": "Freeze campaign URLs, OG meta tags, and launch-day runbook with owner roster"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "parent": "s12",
+      "branch": 1,
+      "text": "Debug dropped UTMs, redirect stripping, or DNS auth failures (https://posthog.com/docs/web-analytics/campaign-attribution-troubleshooting)"
+    },
+    {
+      "id": "s15",
+      "type": "goto",
+      "parent": "s12",
+      "branch": 1,
+      "text": "Go back to infrastructure build and re-verify (up to 3 rounds)",
+      "goto": "s8"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Seed pre-launch waitlist, beta champions, and partner/creator embargoes 7 days ahead (https://review.firstround.com/how-to-launch-your-startup-out-of-stealth/)"
+    },
+    {
+      "id": "s17",
+      "type": "parallel",
+      "text": "Execute sequenced launch-day wave across owned, community, and social channels",
+      "branches": [
+        "Owned (Email & Blog)",
+        "Communities (HN & PH)",
+        "Social & Partners"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "parent": "s17",
+      "branch": 0,
+      "text": "Publish launch post, send segmented waitlist/newsletter emails, and activate in-app banner"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "parent": "s17",
+      "branch": 1,
+      "text": "Post Show HN (substantive maker comment, no hype) and Product Hunt launch (https://news.ycombinator.com/showhn.html | https://www.producthunt.com/p/producthunt/the-new-product-hunt-launch-guide-is-live)"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "parent": "s17",
+      "branch": 2,
+      "text": "Publish native short-video/thread demos, partner cross-posts, and small capped paid tests (https://posthog.com/tutorials/performance-marketing)"
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Run live launch-day triage: reply to every technical comment within 15m, fix onboarding bugs, and log objections"
+    },
+    {
+      "id": "s22",
+      "type": "wait",
+      "text": "Wait 48 hours to accumulate initial traffic, signup, and activation cohort signal",
+      "wait": {
+        "amount": 48,
+        "unit": "hours"
+      }
+    },
+    {
+      "id": "s23",
+      "type": "decision",
+      "text": "48h Gate: Are landing conversion and Day-1 activation above baseline targets?",
+      "branches": [
+        "On target - continue",
+        "Below target - diagnose"
+      ]
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "parent": "s23",
+      "branch": 0,
+      "text": "Double down on top-converting channel/creative and publish follow-up customer proof (https://posthog.com/docs/web-analytics/marketing-analytics)"
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "parent": "s23",
+      "branch": 1,
+      "text": "Pause underperforming spend, inspect drop-off step (hero vs signup vs activation), and ship rapid landing/onboarding fix (https://posthog.com/product-engineers/activation-metrics)"
+    },
+    {
+      "id": "s26",
+      "type": "goto",
+      "parent": "s23",
+      "branch": 1,
+      "text": "Go back to 48h measurement window after landing/copy fix (up to 2 rounds)",
+      "goto": "s22"
+    },
+    {
+      "id": "s27",
+      "type": "wait",
+      "text": "Wait 7 days to evaluate cohort retention, CAC payback, and channel quality",
+      "wait": {
+        "amount": 7,
+        "unit": "days"
+      }
+    },
+    {
+      "id": "s28",
+      "type": "decision",
+      "text": "7d/30d Gate: Does channel cohort meet retention & unit-economics bar (D7/D30 retention, CAC)?",
+      "branches": [
+        "Scale winners",
+        "Iterate messaging/channel",
+        "Kill channel"
+      ]
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "parent": "s28",
+      "branch": 0,
+      "text": "Increase budget/cadence on winning channels and build programmatic/SEO evergreen pages (https://posthog.com/docs/new-to-posthog/retention | https://www.ycombinator.com/library/KT-consumer-startup-metrics)"
+    },
+    {
+      "id": "s30",
+      "type": "goto",
+      "parent": "s28",
+      "branch": 1,
+      "text": "Go back to positioning & messaging for next campaign sprint (up to 2 rounds)",
+      "goto": "s3"
+    },
+    {
+      "id": "s31",
+      "type": "step",
+      "parent": "s28",
+      "branch": 2,
+      "text": "Sunset negative-ROI channel, archive creative learnings, and reallocate budget to organic/evergreen"
+    },
+    {
+      "id": "s32",
+      "type": "step",
+      "text": "Capture compounding assets: turn top questions into docs/FAQ, publish post-mortem, and feed objections back to product"
+    },
+    {
+      "id": "s33",
+      "type": "end",
+      "text": "Campaign closed with winning evergreen loops active"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s32",
+      "to": "s33",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "branch",
+      "label": "Validated"
+    },
+    {
+      "from": "s4",
+      "to": "s6",
+      "type": "branch",
+      "label": "Unclear - sharpen copy"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "parallel",
+      "label": "Attribution & Funnel"
+    },
+    {
+      "from": "s8",
+      "to": "s10",
+      "type": "parallel",
+      "label": "Landing Page & Proof"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "parallel",
+      "label": "Email & Creator Kit"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "branch",
+      "label": "Verified"
+    },
+    {
+      "from": "s12",
+      "to": "s14",
+      "type": "branch",
+      "label": "Broken tracking or deliverability"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "parallel",
+      "label": "Owned (Email & Blog)"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "parallel",
+      "label": "Communities (HN & PH)"
+    },
+    {
+      "from": "s17",
+      "to": "s20",
+      "type": "parallel",
+      "label": "Social & Partners"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "branch",
+      "label": "On target - continue"
+    },
+    {
+      "from": "s23",
+      "to": "s25",
+      "type": "branch",
+      "label": "Below target - diagnose"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "branch",
+      "label": "Scale winners"
+    },
+    {
+      "from": "s28",
+      "to": "s30",
+      "type": "branch",
+      "label": "Iterate messaging/channel"
+    },
+    {
+      "from": "s28",
+      "to": "s31",
+      "type": "branch",
+      "label": "Kill channel"
+    },
+    {
+      "from": "s7",
+      "to": "s3",
+      "type": "loop"
+    },
+    {
+      "from": "s15",
+      "to": "s8",
+      "type": "loop"
+    },
+    {
+      "from": "s26",
+      "to": "s22",
+      "type": "loop"
+    },
+    {
+      "from": "s30",
+      "to": "s3",
+      "type": "loop"
+    }
+  ]
+}

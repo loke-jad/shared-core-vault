@@ -1,0 +1,104 @@
+{
+  "manual": "extrapolation",
+  "domain_key": "extrapolation",
+  "title": "Design-brief and specification primer",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "extrapolation.method",
+      "domain_key": "extrapolation",
+      "section": "primer",
+      "title": "Turning a vague brief into a spec",
+      "text": "Restate the goal, list actors, inputs and outputs, then write functional requirements, non-functional requirements (security, reliability, latency, cost), and explicit assumptions. Cover failure modes and edge cases.",
+      "tags": [
+        "spec",
+        "requirements",
+        "assumptions",
+        "brief"
+      ],
+      "source": "general method",
+      "diagnostic": {
+        "symptom": "Verifier says the spec lacks substantive detail",
+        "check": "Which required topic is missing or only named without detail?",
+        "fix": "Add concrete mechanisms, data fields and failure handling for that topic"
+      }
+    },
+    {
+      "id": "extrapolation.structure",
+      "domain_key": "extrapolation",
+      "section": "idiom",
+      "title": "Typical spec sections",
+      "text": "Overview; goals and non-goals; API or interface; data model; flow; error handling and retries; security and privacy; observability; rollout and migration; milestones; open questions.",
+      "tags": [
+        "sections",
+        "api",
+        "data model",
+        "milestones"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "extrapolation.reliability",
+      "domain_key": "extrapolation",
+      "section": "idiom",
+      "title": "Reliability hazards to consider",
+      "text": "Duplicate requests (idempotency keys), timeouts and retries with backoff, dead-letter queues for poison messages, partial failure, ordering guarantees, backpressure and rate limits.",
+      "tags": [
+        "idempotency",
+        "retry",
+        "dead-letter",
+        "timeout",
+        "backpressure"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Spec misses critical hazards",
+        "check": "Are retries, duplicates, timeouts and poison messages addressed?",
+        "fix": "Add a hazards section naming each risk and its mitigation"
+      }
+    },
+    {
+      "id": "extrapolation.migration",
+      "domain_key": "extrapolation",
+      "section": "idiom",
+      "title": "Data migration hazards",
+      "text": "Plan dual writes or change-data-capture, backfill, consistency checks and parity validation, read switching, rollback, and monitoring during cutover.",
+      "tags": [
+        "migration",
+        "dual-write",
+        "cdc",
+        "rollback",
+        "parity"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "extrapolation.security",
+      "domain_key": "extrapolation",
+      "section": "idiom",
+      "title": "Security hazards to consider",
+      "text": "Authentication and authorization, secret storage (hash secrets at rest), encryption in transit, least privilege, audit logs, key rotation, and abuse prevention.",
+      "tags": [
+        "security",
+        "hash",
+        "secrets",
+        "audit",
+        "rotation"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "extrapolation.output",
+      "domain_key": "extrapolation",
+      "section": "checklist",
+      "title": "Output format",
+      "text": "If JSON is requested, output only valid JSON with the requested keys. Make each field substantive: at least one concrete detail per item.",
+      "tags": [
+        "json",
+        "format",
+        "detail"
+      ],
+      "source": "general checklist"
+    }
+  ]
+}

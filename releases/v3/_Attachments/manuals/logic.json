@@ -1,0 +1,111 @@
+{
+  "manual": "logic",
+  "domain_key": "logic",
+  "title": "Logic and constraint puzzle primer",
+  "retrieval": "BM25 over title + tags + text, restricted to this domain_key (+ general)",
+  "cards": [
+    {
+      "id": "logic.method",
+      "domain_key": "logic",
+      "section": "primer",
+      "title": "General method",
+      "text": "List the entities and the slots. Write each clue as a constraint. Start with the most restrictive clue. Propagate: when one assignment is fixed, remove it from other candidates. Keep a candidate table and update it after every deduction.",
+      "tags": [
+        "constraints",
+        "propagate",
+        "candidates",
+        "clues"
+      ],
+      "source": "general method",
+      "diagnostic": {
+        "symptom": "Answer contradicts a clue",
+        "check": "Which clue is violated by the current assignment?",
+        "fix": "Re-check that clue and propagate its consequences before continuing"
+      }
+    },
+    {
+      "id": "logic.ordering",
+      "domain_key": "logic",
+      "section": "idiom",
+      "title": "Ordering and ranking",
+      "text": "For 'A before B' or 'A heavier than B' clues, build a precedence graph and produce an order consistent with all edges (topological order). If several orders work, the task usually adds tie constraints; list all constraints before choosing.",
+      "tags": [
+        "ordering",
+        "ranking",
+        "precedence",
+        "topological"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Order mismatch",
+        "check": "Which pair is in the wrong relative order?",
+        "fix": "Find the violated precedence clue and reorder"
+      }
+    },
+    {
+      "id": "logic.truth",
+      "domain_key": "logic",
+      "section": "idiom",
+      "title": "Truth-tellers and liars",
+      "text": "Assume one person is the liar (or knight/knave assignment), evaluate every statement under that assumption, and keep the assumption that makes the stated number of liars true. Check all cases systematically.",
+      "tags": [
+        "liar",
+        "truth",
+        "knights",
+        "cases"
+      ],
+      "source": "general idiom",
+      "diagnostic": {
+        "symptom": "Wrong liar or role identified",
+        "check": "Does the chosen assignment make every statement consistent with the rules?",
+        "fix": "Enumerate each candidate assignment and eliminate inconsistent ones"
+      }
+    },
+    {
+      "id": "logic.grid",
+      "domain_key": "logic",
+      "section": "idiom",
+      "title": "Grid and assignment puzzles",
+      "text": "Make a table of entities vs attributes. Mark impossible pairs with x and confirmed pairs with o. A confirmed pair eliminates the same attribute for other entities. Use negative clues to eliminate, positive clues to fix.",
+      "tags": [
+        "grid",
+        "table",
+        "elimination",
+        "assignment"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "logic.coloring",
+      "domain_key": "logic",
+      "section": "idiom",
+      "title": "Graph constraints",
+      "text": "For colouring or allocation with conflicts, handle pinned or fixed items first, then the most constrained node (highest degree). Check each edge after assignment.",
+      "tags": [
+        "graph",
+        "coloring",
+        "pinned",
+        "degree"
+      ],
+      "source": "general idiom"
+    },
+    {
+      "id": "logic.output",
+      "domain_key": "logic",
+      "section": "checklist",
+      "title": "Output format",
+      "text": "Return exactly the requested JSON keys and value spellings. Validate that the output parses as JSON and that every entity appears once.",
+      "tags": [
+        "json",
+        "format",
+        "keys"
+      ],
+      "source": "general checklist",
+      "diagnostic": {
+        "symptom": "Could not parse valid JSON object from output",
+        "check": "Is there extra commentary, single quotes, or trailing commas?",
+        "fix": "Output only the JSON object with double quotes"
+      }
+    }
+  ]
+}

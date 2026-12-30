@@ -1,0 +1,652 @@
+{
+  "format": "flow/2",
+  "name": "Meaning-Preserving Document Translation (Source Analysis to Delivery)",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "Start a document translation: record source and target languages and locales, document type, deadline, who will read it, and what the reader must be able to do or decide after reading",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "step",
+      "text": "P1 Inventory: collect the source files, note formats (DOCX, PDF, XLIFF, Markdown, HTML, subtitles), word count, embedded images or tables, and whether the source is editable text or a scan needing OCR"
+    },
+    {
+      "id": "s3",
+      "type": "parallel",
+      "text": "P1 Analyze the source on three tracks before translating a single sentence",
+      "branches": [
+        "Audience & purpose",
+        "Language & culture",
+        "Risk & sensitivity"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Audience and purpose: write a one-paragraph translation brief stating the intended effect (inform, persuade, instruct, legally bind), the audience's knowledge level, and the register (formal, neutral, casual)",
+      "parent": "s3",
+      "branch": 0
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "Domain: identify the subject field (legal, medical, technical, marketing, literary) and collect reference texts already written in the target language for the same audience",
+      "parent": "s3",
+      "branch": 0
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Language: mark idioms, metaphors, humor, wordplay, tone markers, ambiguous sentences and terms with several possible meanings; note the intended meaning of each in the brief",
+      "parent": "s3",
+      "branch": 1
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Culture: list cultural references, units, currencies, dates, names, honorifics and locale conventions that may need adaptation for the target audience (https://www.w3.org/International/)",
+      "parent": "s3",
+      "branch": 1
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Risk: flag legal, medical, financial or safety-critical content, personal data, and confidentiality limits that restrict which tools may see the text",
+      "parent": "s3",
+      "branch": 2
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Check whether the recipient requires a certified translation, e.g. USCIS requires a complete translation with the translator's certification of accuracy and competence (https://www.uscis.gov/policy-manual/volume-6-part-b-chapter-4)",
+      "parent": "s3",
+      "branch": 2
+    },
+    {
+      "id": "s10",
+      "type": "decision",
+      "text": "Are there source passages whose intended meaning is ambiguous, contradictory or unclear?",
+      "branches": [
+        "Yes: clarify first",
+        "No: source is clear"
+      ]
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Send a written query list to the author or requester, record the answers in the brief, and update the marked passages; limit to 2 query rounds, then translate the most likely meaning and flag it",
+      "parent": "s10",
+      "branch": 0
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Record in the brief that the source was reviewed and no open meaning questions remain",
+      "parent": "s10",
+      "branch": 1
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "P2 Termbase: build a glossary with source term, approved target term, definition, context example, forbidden variants and domain; store it as TBX, CSV or a Weblate glossary (https://docs.weblate.org/en/latest/)"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "P2 Style guide: fix register, tone, form of address, spelling variant, number and date formats, quotation marks, heading style, and rules for names, trademarks and untranslatable terms"
+    },
+    {
+      "id": "s15",
+      "type": "decision",
+      "text": "May the text leave your own machines, given confidentiality, personal data and contract terms?",
+      "branches": [
+        "No: local tools only",
+        "Yes: hosted allowed"
+      ]
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Local route: self-host LibreTranslate (AGPL-3.0, built on Argos Translate) or Argos Translate (MIT) for drafts, or run MADLAD-400 (Apache-2.0) or a local LLM through Ollama for context-aware drafts (https://github.com/LibreTranslate/LibreTranslate)",
+      "parent": "s15",
+      "branch": 0
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Note license limits: NLLB-200 covers 200 languages but its weights are CC-BY-NC-4.0, so use it for research or non-commercial work only (https://huggingface.co/facebook/nllb-200-distilled-1.3B)",
+      "parent": "s15",
+      "branch": 0
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Hosted route: use DeepL or another provider's API with glossary support, after checking its data-retention terms for the document's sensitivity (https://developers.deepl.com/docs)",
+      "parent": "s15",
+      "branch": 1
+    },
+    {
+      "id": "s19",
+      "type": "decision",
+      "text": "Which production method fits the risk, volume and budget?",
+      "branches": [
+        "Human translation",
+        "Machine or LLM draft + human edit",
+        "Machine only (internal use)"
+      ]
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Human route: assign a translator working into their native language, give them the brief, glossary and style guide, and plan a separate reviser (https://www.iso.org/standard/59149.html)",
+      "parent": "s19",
+      "branch": 0
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "Hybrid route: produce a machine or LLM draft with the glossary and brief in the prompt, then have a human post-edit for meaning, tone and terminology; never treat raw output as final for published text",
+      "parent": "s19",
+      "branch": 1
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "Machine-only route: restrict to internal understanding (gisting), label the output as machine-translated, and do not use it for legal, medical or published material",
+      "parent": "s19",
+      "branch": 2
+    },
+    {
+      "id": "s23",
+      "type": "decision",
+      "text": "Which CAT environment fits the files and team?",
+      "branches": [
+        "OmegaT (desktop)",
+        "Weblate (self-hosted web)",
+        "Plain files"
+      ]
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "text": "Use OmegaT, a free desktop CAT tool with translation memory, glossary and segmentation, for documents such as DOCX, ODT, HTML and XLIFF (https://omegat.sourceforge.io/manual-latest/en/)",
+      "parent": "s23",
+      "branch": 0
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "text": "Use self-hosted Weblate for ongoing or multi-translator projects, software strings and Markdown or text formats, with glossaries, checks and review workflow (https://weblate.org/en/)",
+      "parent": "s23",
+      "branch": 1
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "For short plain-text or Markdown files, translate in place and keep a bilingual review sheet; Pootle is an older self-hosted option with little recent activity (https://github.com/translate/pootle)",
+      "parent": "s23",
+      "branch": 2
+    },
+    {
+      "id": "s27",
+      "type": "step",
+      "text": "P3 Prepare files: extract translatable text while protecting tags, placeholders and layout; convert to XLIFF 2.1 for interchange between tools, using the Okapi Framework or Translate Toolkit where needed (https://docs.oasis-open.org/xliff/xliff-core/v2.1/os/xliff-core-v2.1-os.html)"
+    },
+    {
+      "id": "s28",
+      "type": "step",
+      "text": "P3 Translate segment by segment for meaning, not word for word: carry over intent, tone and register from the brief, apply glossary terms, and leave translator notes on any doubtful segment"
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "text": "P3 Untranslatables: for terms with no target equivalent, choose one strategy per term (keep and explain, established loan, cultural substitute, descriptive paraphrase) and record it in the glossary"
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "text": "P3 Layout: rebuild the target file in its original format, check text expansion in tables and slides, mirror right-to-left layout where needed, and keep subtitle line length and timing readable (https://www.unicode.org/reports/tr9/)"
+    },
+    {
+      "id": "s31",
+      "type": "parallel",
+      "text": "P4 Check meaning and quality in parallel before human review",
+      "branches": [
+        "Back-translation & intent",
+        "Automated QA"
+      ],
+      "join": "all"
+    },
+    {
+      "id": "s32",
+      "type": "step",
+      "text": "Back-translate key passages (title, claims, instructions, warnings, calls to action) into the source language with a different tool or person, and compare meaning, not wording",
+      "parent": "s31",
+      "branch": 0
+    },
+    {
+      "id": "s33",
+      "type": "step",
+      "text": "Intent check: for each section, write in one sentence what the source asks the reader to understand or do, and confirm the translation produces the same effect for the target audience",
+      "parent": "s31",
+      "branch": 0
+    },
+    {
+      "id": "s34",
+      "type": "step",
+      "text": "Automated QA: check glossary consistency, numbers, dates, units, missing or extra segments, leftover source text, tags and placeholders (https://docs.translatehouse.org/projects/translate-toolkit/en/latest/)",
+      "parent": "s31",
+      "branch": 1
+    },
+    {
+      "id": "s35",
+      "type": "step",
+      "text": "P4 Quality evaluation: annotate errors with the MQM typology (accuracy, fluency, terminology, style, locale, design), rate severity, and score the sample against your pass threshold (https://themqm.org/)"
+    },
+    {
+      "id": "s36",
+      "type": "decision",
+      "text": "Does the document depend on tone, humor, cultural references or persuasion that only a native reader can judge?",
+      "branches": [
+        "Yes: native review",
+        "No: reviser only"
+      ]
+    },
+    {
+      "id": "s37",
+      "type": "step",
+      "text": "Ask a native speaker of the target locale who knows the domain to read the translation as a reader would, and report anything that sounds unnatural, confusing or culturally off",
+      "parent": "s36",
+      "branch": 0
+    },
+    {
+      "id": "s38",
+      "type": "step",
+      "text": "Have a second linguist revise the translation against the source (bilingual revision), as ISO 17100 describes for professional translation services",
+      "parent": "s36",
+      "branch": 1
+    },
+    {
+      "id": "s39",
+      "type": "decision",
+      "text": "Does the translation meet the MQM threshold with no critical accuracy errors and no unresolved reviewer comments?",
+      "branches": [
+        "No: revise",
+        "Yes: approve"
+      ]
+    },
+    {
+      "id": "s40",
+      "type": "step",
+      "text": "Fix the flagged segments, update the glossary with new decisions, and re-run QA and the intent check; limit to 3 revision rounds, then escalate to the requester",
+      "parent": "s39",
+      "branch": 0
+    },
+    {
+      "id": "s41",
+      "type": "goto",
+      "text": "Go back to MQM evaluation after revision, up to 3 rounds",
+      "goto": "s35",
+      "parent": "s39",
+      "branch": 0
+    },
+    {
+      "id": "s42",
+      "type": "step",
+      "text": "Approve the final translation and lock the glossary and translation memory for reuse in later updates",
+      "parent": "s39",
+      "branch": 1
+    },
+    {
+      "id": "s43",
+      "type": "decision",
+      "text": "Is a certified translation required by the receiving authority?",
+      "branches": [
+        "Yes: certify",
+        "No: deliver"
+      ]
+    },
+    {
+      "id": "s44",
+      "type": "step",
+      "text": "Attach the translator's signed certification statement and the complete translation; use a certified translator where the authority or client asks for one (https://www.atanet.org/certification/)",
+      "parent": "s43",
+      "branch": 0
+    },
+    {
+      "id": "s45",
+      "type": "step",
+      "text": "Prepare the delivery package without certification: final files in the original formats plus a PDF proof",
+      "parent": "s43",
+      "branch": 1
+    },
+    {
+      "id": "s46",
+      "type": "step",
+      "text": "P5 Deliver: send final files, bilingual review copy, glossary, style guide and a short note of adaptation decisions; archive source, target and TM together"
+    },
+    {
+      "id": "s47",
+      "type": "end",
+      "text": "Translation delivered with intended meaning, tone and register preserved and quality evidence recorded"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "type": "parallel",
+      "label": "Audience & purpose"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s6",
+      "type": "parallel",
+      "label": "Language & culture"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s3",
+      "to": "s8",
+      "type": "parallel",
+      "label": "Risk & sensitivity"
+    },
+    {
+      "from": "s5",
+      "to": "s10",
+      "type": "rejoin"
+    },
+    {
+      "from": "s7",
+      "to": "s10",
+      "type": "rejoin"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "rejoin"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "branch",
+      "label": "Yes: clarify first"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "branch",
+      "label": "No: source is clear"
+    },
+    {
+      "from": "s11",
+      "to": "s13",
+      "type": "rejoin"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "rejoin"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "branch",
+      "label": "No: local tools only"
+    },
+    {
+      "from": "s15",
+      "to": "s18",
+      "type": "branch",
+      "label": "Yes: hosted allowed"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "rejoin"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "rejoin"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "branch",
+      "label": "Human translation"
+    },
+    {
+      "from": "s19",
+      "to": "s21",
+      "type": "branch",
+      "label": "Machine or LLM draft + human edit"
+    },
+    {
+      "from": "s19",
+      "to": "s22",
+      "type": "branch",
+      "label": "Machine only (internal use)"
+    },
+    {
+      "from": "s20",
+      "to": "s23",
+      "type": "rejoin"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "rejoin"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "rejoin"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "branch",
+      "label": "OmegaT (desktop)"
+    },
+    {
+      "from": "s23",
+      "to": "s25",
+      "type": "branch",
+      "label": "Weblate (self-hosted web)"
+    },
+    {
+      "from": "s23",
+      "to": "s26",
+      "type": "branch",
+      "label": "Plain files"
+    },
+    {
+      "from": "s24",
+      "to": "s27",
+      "type": "rejoin"
+    },
+    {
+      "from": "s25",
+      "to": "s27",
+      "type": "rejoin"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "rejoin"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s30",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s32",
+      "to": "s33",
+      "type": "next"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "parallel",
+      "label": "Back-translation & intent"
+    },
+    {
+      "from": "s31",
+      "to": "s34",
+      "type": "parallel",
+      "label": "Automated QA"
+    },
+    {
+      "from": "s33",
+      "to": "s35",
+      "type": "rejoin"
+    },
+    {
+      "from": "s34",
+      "to": "s35",
+      "type": "rejoin"
+    },
+    {
+      "from": "s35",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "branch",
+      "label": "Yes: native review"
+    },
+    {
+      "from": "s36",
+      "to": "s38",
+      "type": "branch",
+      "label": "No: reviser only"
+    },
+    {
+      "from": "s37",
+      "to": "s39",
+      "type": "rejoin"
+    },
+    {
+      "from": "s38",
+      "to": "s39",
+      "type": "rejoin"
+    },
+    {
+      "from": "s40",
+      "to": "s41",
+      "type": "next"
+    },
+    {
+      "from": "s39",
+      "to": "s40",
+      "type": "branch",
+      "label": "No: revise"
+    },
+    {
+      "from": "s39",
+      "to": "s42",
+      "type": "branch",
+      "label": "Yes: approve"
+    },
+    {
+      "from": "s42",
+      "to": "s43",
+      "type": "rejoin"
+    },
+    {
+      "from": "s43",
+      "to": "s44",
+      "type": "branch",
+      "label": "Yes: certify"
+    },
+    {
+      "from": "s43",
+      "to": "s45",
+      "type": "branch",
+      "label": "No: deliver"
+    },
+    {
+      "from": "s44",
+      "to": "s46",
+      "type": "rejoin"
+    },
+    {
+      "from": "s45",
+      "to": "s46",
+      "type": "rejoin"
+    },
+    {
+      "from": "s46",
+      "to": "s47",
+      "type": "next"
+    },
+    {
+      "from": "s41",
+      "to": "s35",
+      "type": "loop"
+    }
+  ]
+}

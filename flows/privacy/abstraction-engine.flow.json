@@ -1,0 +1,1046 @@
+{
+  "format": "flow/2",
+  "name": "Abstraction engine",
+  "start": "s1",
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "trigger",
+      "text": "When you’re too close to a real situation to see it clearly",
+      "starts_by": "manual"
+    },
+    {
+      "id": "s2",
+      "type": "decision",
+      "text": "Is anyone in danger right now?",
+      "branches": [
+        "Yes",
+        "No"
+      ],
+      "rejoins_at": "s5"
+    },
+    {
+      "id": "s3",
+      "type": "end",
+      "text": "Stop here and get real help first",
+      "parent": "s2",
+      "branch": 0
+    },
+    {
+      "id": "s4",
+      "type": "step",
+      "text": "Check the machine is offline. If a route out shows, refuse unless online running is allowed. Tell the person how to cut the internet.",
+      "automation": "engine.py",
+      "parent": "s2",
+      "branch": 1
+    },
+    {
+      "id": "s5",
+      "type": "step",
+      "text": "1. Tell the background"
+    },
+    {
+      "id": "s6",
+      "type": "step",
+      "text": "Ask: Who has to decide, and what are they deciding?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s7",
+      "type": "step",
+      "text": "Ask: What happened, from the start up to just before now?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s8",
+      "type": "step",
+      "text": "Ask: Who is involved, and what does each of them want?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s9",
+      "type": "step",
+      "text": "Ask: Which parts can you back up with a date, a message or a witness?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s10",
+      "type": "step",
+      "text": "Ask: Who are the people, starting with whoever decides?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s11",
+      "type": "step",
+      "text": "Ask: Which places, jobs and trade words would give it away, and what does each one mean in plain words?",
+      "asks_for": "text",
+      "parent": "s5"
+    },
+    {
+      "id": "s12",
+      "type": "step",
+      "text": "Mark every line as seen, told or guessed",
+      "automation": "Local model",
+      "parent": "s5"
+    },
+    {
+      "id": "s13",
+      "type": "step",
+      "text": "2. Move it to another universe"
+    },
+    {
+      "id": "s14",
+      "type": "step",
+      "text": "Ask: Fantasy or sci-fi? Name a world, or leave it to the engine.",
+      "asks_for": "text",
+      "parent": "s13"
+    },
+    {
+      "id": "s15",
+      "type": "step",
+      "text": "Swap names for letters and giveaway words for plain ones, then reduce it to a bare skeleton",
+      "automation": "engine.py, then Local model",
+      "parent": "s13"
+    },
+    {
+      "id": "s16",
+      "type": "step",
+      "text": "Ask: Does the skeleton have it right?",
+      "asks_for": "text",
+      "parent": "s13"
+    },
+    {
+      "id": "s17",
+      "type": "step",
+      "text": "Give each person a new name and each thing a metaphor that works the same way",
+      "automation": "Local model",
+      "parent": "s13"
+    },
+    {
+      "id": "s18",
+      "type": "step",
+      "text": "Ask: Does any metaphor feel wrong?",
+      "asks_for": "text",
+      "parent": "s13"
+    },
+    {
+      "id": "s19",
+      "type": "step",
+      "text": "Tell the first part of the tale from the skeleton and the metaphors, never from the person’s own words",
+      "automation": "Local model",
+      "parent": "s13"
+    },
+    {
+      "id": "s20",
+      "type": "step",
+      "text": "Strip the tale back to a skeleton and fix whatever the metaphor bent",
+      "automation": "Local model",
+      "parent": "s13"
+    },
+    {
+      "id": "s21",
+      "type": "step",
+      "text": "3. First interview: fill the gaps"
+    },
+    {
+      "id": "s22",
+      "type": "step",
+      "text": "Write the 5 questions whose answers would change the story most",
+      "automation": "Local model",
+      "parent": "s21"
+    },
+    {
+      "id": "s23",
+      "type": "step",
+      "text": "Ask: What are your answers to those 5 questions?",
+      "asks_for": "text",
+      "parent": "s21"
+    },
+    {
+      "id": "s24",
+      "type": "step",
+      "text": "4. Second interview: hunt for the truth"
+    },
+    {
+      "id": "s25",
+      "type": "step",
+      "text": "Ask: How would the other side tell it, so fairly that they would sign it?",
+      "asks_for": "text",
+      "parent": "s24"
+    },
+    {
+      "id": "s26",
+      "type": "step",
+      "text": "Ask: What have you left out, or hoped nobody would ask?",
+      "asks_for": "text",
+      "parent": "s24"
+    },
+    {
+      "id": "s27",
+      "type": "step",
+      "text": "Ask: Which of your guesses are you treating as facts?",
+      "asks_for": "text",
+      "parent": "s24"
+    },
+    {
+      "id": "s28",
+      "type": "step",
+      "text": "Ask: What would prove your version wrong?",
+      "asks_for": "text",
+      "parent": "s24"
+    },
+    {
+      "id": "s29",
+      "type": "step",
+      "text": "Challenge the 3 weakest claims that matter most",
+      "automation": "Local model",
+      "parent": "s24"
+    },
+    {
+      "id": "s30",
+      "type": "step",
+      "text": "Ask: What do you say to those 3 challenges?",
+      "asks_for": "text",
+      "parent": "s24"
+    },
+    {
+      "id": "s31",
+      "type": "step",
+      "text": "Rebuild the skeleton from the corrected story, then retell the first part",
+      "automation": "Local model",
+      "parent": "s24"
+    },
+    {
+      "id": "s32",
+      "type": "step",
+      "text": "5. Check it makes sense"
+    },
+    {
+      "id": "s33",
+      "type": "step",
+      "text": "Ask 3 short questions about the story, and don’t say which answers were right",
+      "automation": "Local model",
+      "parent": "s32"
+    },
+    {
+      "id": "s34",
+      "type": "decision",
+      "text": "Did the answers match the story, up to 3 tries?",
+      "branches": [
+        "Yes",
+        "No"
+      ],
+      "rejoins_at": "s38",
+      "parent": "s32"
+    },
+    {
+      "id": "s35",
+      "type": "step",
+      "text": "Ask: Can this story carry the next part, or does a piece of it feel off?",
+      "asks_for": "text",
+      "parent": "s34",
+      "branch": 0
+    },
+    {
+      "id": "s36",
+      "type": "step",
+      "text": "Rewrite the parts that were misread",
+      "automation": "Local model",
+      "parent": "s34",
+      "branch": 1
+    },
+    {
+      "id": "s37",
+      "type": "goto",
+      "text": "Go back to: Ask 3 short questions about the story",
+      "goto": "s33",
+      "parent": "s34",
+      "branch": 1
+    },
+    {
+      "id": "s38",
+      "type": "step",
+      "text": "6. Bring it up to today"
+    },
+    {
+      "id": "s39",
+      "type": "step",
+      "text": "Ask: What happened next, right up to today?",
+      "asks_for": "text",
+      "parent": "s38"
+    },
+    {
+      "id": "s40",
+      "type": "step",
+      "text": "Ask: What did you feel, and what were you thinking at the time?",
+      "asks_for": "text",
+      "parent": "s38"
+    },
+    {
+      "id": "s41",
+      "type": "step",
+      "text": "Ask: How do you read it, and where do you think it’s headed?",
+      "asks_for": "text",
+      "parent": "s38"
+    },
+    {
+      "id": "s42",
+      "type": "step",
+      "text": "Keep that prediction. It is shown again at the end.",
+      "automation": "engine.py",
+      "parent": "s38"
+    },
+    {
+      "id": "s43",
+      "type": "step",
+      "text": "Look for contradictions in dates, in what each person knew and when, and between what was said and done",
+      "automation": "Local model",
+      "parent": "s38"
+    },
+    {
+      "id": "s44",
+      "type": "decision",
+      "text": "Are there contradictions left, up to 3 rounds?",
+      "branches": [
+        "Yes",
+        "No"
+      ],
+      "rejoins_at": "s48",
+      "parent": "s38"
+    },
+    {
+      "id": "s45",
+      "type": "step",
+      "text": "Ask: Which version is right, and how do you know?",
+      "asks_for": "text",
+      "parent": "s44",
+      "branch": 0
+    },
+    {
+      "id": "s46",
+      "type": "goto",
+      "text": "Go back to: Look for contradictions",
+      "goto": "s43",
+      "parent": "s44",
+      "branch": 0
+    },
+    {
+      "id": "s47",
+      "type": "step",
+      "text": "Rebuild the full skeleton and ask if it is right",
+      "automation": "Local model",
+      "parent": "s44",
+      "branch": 1
+    },
+    {
+      "id": "s48",
+      "type": "step",
+      "text": "Add metaphors for anything new, tell the whole tale, and check the logic held",
+      "automation": "Local model",
+      "parent": "s38"
+    },
+    {
+      "id": "s49",
+      "type": "step",
+      "text": "7. The endings"
+    },
+    {
+      "id": "s50",
+      "type": "step",
+      "text": "Write the probable ending, the worst ending, and one best ending for each person, with chances adding up to 100",
+      "automation": "Local model",
+      "parent": "s49"
+    },
+    {
+      "id": "s51",
+      "type": "step",
+      "text": "8. The model"
+    },
+    {
+      "id": "s52",
+      "type": "step",
+      "text": "Ask the local model for one JSON simulation of the tale, and retry up to 3 times if it is unusable",
+      "automation": "Local model",
+      "parent": "s51"
+    },
+    {
+      "id": "s53",
+      "type": "step",
+      "text": "Fit the values on the earlier events, hold back about a quarter, and test once",
+      "automation": "story_model.py",
+      "parent": "s51"
+    },
+    {
+      "id": "s54",
+      "type": "decision",
+      "text": "Did it clearly beat a coin, and were at least 5 events held back?",
+      "branches": [
+        "Yes",
+        "No"
+      ],
+      "rejoins_at": "s57",
+      "parent": "s51"
+    },
+    {
+      "id": "s55",
+      "type": "step",
+      "text": "Keep the numbers, labelled unvalidated, as a hint only",
+      "automation": "story_model.py",
+      "parent": "s54",
+      "branch": 0
+    },
+    {
+      "id": "s56",
+      "type": "step",
+      "text": "If it failed or too few events were held back, say so and rely on the judgements",
+      "automation": "story_model.py",
+      "parent": "s54",
+      "branch": 1
+    },
+    {
+      "id": "s57",
+      "type": "step",
+      "text": "9. Questions for a lawyer"
+    },
+    {
+      "id": "s58",
+      "type": "step",
+      "text": "List questions for a real lawyer, and keep that list here",
+      "automation": "Local model",
+      "parent": "s57"
+    },
+    {
+      "id": "s59",
+      "type": "step",
+      "text": "10. Scrub it"
+    },
+    {
+      "id": "s60",
+      "type": "step",
+      "text": "Write how much each thing matters, in the tale’s own words",
+      "automation": "engine.py",
+      "parent": "s59"
+    },
+    {
+      "id": "s61",
+      "type": "step",
+      "text": "Blur anything rare, and leave out side characters who don’t change the choice",
+      "automation": "Local model",
+      "parent": "s59"
+    },
+    {
+      "id": "s62",
+      "type": "step",
+      "text": "Search the packet for names, numbers, dates, the person’s own phrases, and the placeholder ‘a certain thing’",
+      "automation": "engine.py",
+      "parent": "s59"
+    },
+    {
+      "id": "s63",
+      "type": "decision",
+      "text": "Are there leaks left, up to 5 rounds?",
+      "branches": [
+        "Yes",
+        "No"
+      ],
+      "rejoins_at": "s67",
+      "parent": "s59"
+    },
+    {
+      "id": "s64",
+      "type": "step",
+      "text": "Reword each leak",
+      "automation": "Local model",
+      "parent": "s63",
+      "branch": 0
+    },
+    {
+      "id": "s65",
+      "type": "goto",
+      "text": "Go back to: Search the packet for leaks",
+      "goto": "s62",
+      "parent": "s63",
+      "branch": 0
+    },
+    {
+      "id": "s66",
+      "type": "step",
+      "text": "Guess the real situation from the packet alone, and list words the person also used",
+      "automation": "Local model",
+      "parent": "s63",
+      "branch": 1
+    },
+    {
+      "id": "s67",
+      "type": "decision",
+      "text": "Would the person you’d least want reading it know it’s about them?",
+      "branches": [
+        "Keep it here",
+        "Send, after reading"
+      ],
+      "rejoins_at": "s76",
+      "parent": "s59"
+    },
+    {
+      "id": "s68",
+      "type": "step",
+      "text": "The person may edit, swap, blur, mark a word ordinary with ok: WORD or OK generic, judge it here, or stop",
+      "parent": "s67",
+      "branch": 0
+    },
+    {
+      "id": "s69",
+      "type": "step",
+      "text": "Keep it here and have the local model judge the scrubbed packet",
+      "automation": "Local model",
+      "parent": "s67",
+      "branch": 0
+    },
+    {
+      "id": "s70",
+      "type": "step",
+      "text": "Read every line, then type SEND to write outbound.txt. Sending stays blocked while any leak is listed.",
+      "automation": "engine.py",
+      "parent": "s67",
+      "branch": 1
+    },
+    {
+      "id": "s71",
+      "type": "step",
+      "text": "Carry only that file to another device. Nothing is sent from this machine.",
+      "parent": "s67",
+      "branch": 1
+    },
+    {
+      "id": "s72",
+      "type": "step",
+      "text": "Paste it into a new chat with memory switched off, then bring the answer back",
+      "parent": "s67",
+      "branch": 1
+    },
+    {
+      "id": "s73",
+      "type": "step",
+      "text": "If the scrubbed tale is complete and leak-free, the person may type EXPORT to write a movie pack: Fountain, shot JSON, prompts, bible, cues, README",
+      "automation": "engine.py",
+      "parent": "s59"
+    },
+    {
+      "id": "s74",
+      "type": "step",
+      "text": "11. Answer the question"
+    },
+    {
+      "id": "s75",
+      "type": "step",
+      "text": "Ask: What will you do first, and by when? Ask this before the advice is turned back into real life.",
+      "asks_for": "text",
+      "parent": "s74"
+    },
+    {
+      "id": "s76",
+      "type": "step",
+      "text": "Turn the advice back into real life: what A should do, how sure that is, and what would change it",
+      "automation": "Local model",
+      "parent": "s74"
+    },
+    {
+      "id": "s77",
+      "type": "step",
+      "text": "If the session is opened again after the review days, ask what actually happened. Local only. No outside notifications.",
+      "parent": "s74"
+    },
+    {
+      "id": "s78",
+      "type": "decision",
+      "text": "Wipe the session now, or later if the wipe reminder is due?",
+      "branches": [
+        "Wipe",
+        "Keep"
+      ],
+      "rejoins_at": "s80",
+      "parent": "s74"
+    },
+    {
+      "id": "s79",
+      "type": "step",
+      "text": "Wipe only after a clear yes",
+      "parent": "s78",
+      "branch": 0
+    },
+    {
+      "id": "s82",
+      "type": "step",
+      "text": "Keep the session",
+      "parent": "s78",
+      "branch": 1
+    },
+    {
+      "id": "s80",
+      "type": "step",
+      "text": "If the saved session is damaged, keep the file, refuse to overwrite it, and let the person wipe or save a copy",
+      "automation": "engine.py"
+    },
+    {
+      "id": "s81",
+      "type": "end",
+      "text": "The session stays here until the person wipes it"
+    }
+  ],
+  "edges": [
+    {
+      "from": "s1",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "type": "branch",
+      "label": "Yes"
+    },
+    {
+      "from": "s2",
+      "to": "s4",
+      "type": "branch",
+      "label": "No"
+    },
+    {
+      "from": "s4",
+      "to": "s5",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "inside"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "inside"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "inside"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "inside"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s27",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s30",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s32",
+      "to": "s33",
+      "type": "inside"
+    },
+    {
+      "from": "s33",
+      "to": "s34",
+      "type": "next"
+    },
+    {
+      "from": "s34",
+      "to": "s35",
+      "type": "branch",
+      "label": "Yes"
+    },
+    {
+      "from": "s34",
+      "to": "s36",
+      "type": "branch",
+      "label": "No"
+    },
+    {
+      "from": "s35",
+      "to": "s38",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "next"
+    },
+    {
+      "from": "s37",
+      "to": "s33",
+      "type": "loop"
+    },
+    {
+      "from": "s38",
+      "to": "s39",
+      "type": "inside"
+    },
+    {
+      "from": "s39",
+      "to": "s40",
+      "type": "next"
+    },
+    {
+      "from": "s40",
+      "to": "s41",
+      "type": "next"
+    },
+    {
+      "from": "s41",
+      "to": "s42",
+      "type": "next"
+    },
+    {
+      "from": "s42",
+      "to": "s43",
+      "type": "next"
+    },
+    {
+      "from": "s43",
+      "to": "s44",
+      "type": "next"
+    },
+    {
+      "from": "s44",
+      "to": "s45",
+      "type": "branch",
+      "label": "Yes"
+    },
+    {
+      "from": "s44",
+      "to": "s47",
+      "type": "branch",
+      "label": "No"
+    },
+    {
+      "from": "s45",
+      "to": "s46",
+      "type": "next"
+    },
+    {
+      "from": "s46",
+      "to": "s43",
+      "type": "loop"
+    },
+    {
+      "from": "s47",
+      "to": "s48",
+      "type": "next"
+    },
+    {
+      "from": "s48",
+      "to": "s49",
+      "type": "next"
+    },
+    {
+      "from": "s49",
+      "to": "s50",
+      "type": "inside"
+    },
+    {
+      "from": "s50",
+      "to": "s51",
+      "type": "next"
+    },
+    {
+      "from": "s51",
+      "to": "s52",
+      "type": "inside"
+    },
+    {
+      "from": "s52",
+      "to": "s53",
+      "type": "next"
+    },
+    {
+      "from": "s53",
+      "to": "s54",
+      "type": "next"
+    },
+    {
+      "from": "s54",
+      "to": "s55",
+      "type": "branch",
+      "label": "Yes"
+    },
+    {
+      "from": "s54",
+      "to": "s56",
+      "type": "branch",
+      "label": "No"
+    },
+    {
+      "from": "s55",
+      "to": "s57",
+      "type": "next"
+    },
+    {
+      "from": "s56",
+      "to": "s57",
+      "type": "next"
+    },
+    {
+      "from": "s57",
+      "to": "s58",
+      "type": "inside"
+    },
+    {
+      "from": "s58",
+      "to": "s59",
+      "type": "next"
+    },
+    {
+      "from": "s59",
+      "to": "s60",
+      "type": "inside"
+    },
+    {
+      "from": "s60",
+      "to": "s61",
+      "type": "next"
+    },
+    {
+      "from": "s61",
+      "to": "s62",
+      "type": "next"
+    },
+    {
+      "from": "s62",
+      "to": "s63",
+      "type": "next"
+    },
+    {
+      "from": "s63",
+      "to": "s64",
+      "type": "branch",
+      "label": "Yes"
+    },
+    {
+      "from": "s63",
+      "to": "s66",
+      "type": "branch",
+      "label": "No"
+    },
+    {
+      "from": "s64",
+      "to": "s65",
+      "type": "next"
+    },
+    {
+      "from": "s65",
+      "to": "s62",
+      "type": "loop"
+    },
+    {
+      "from": "s66",
+      "to": "s67",
+      "type": "next"
+    },
+    {
+      "from": "s67",
+      "to": "s68",
+      "type": "branch",
+      "label": "Keep it here"
+    },
+    {
+      "from": "s67",
+      "to": "s70",
+      "type": "branch",
+      "label": "Send, after reading"
+    },
+    {
+      "from": "s68",
+      "to": "s69",
+      "type": "next"
+    },
+    {
+      "from": "s69",
+      "to": "s73",
+      "type": "next"
+    },
+    {
+      "from": "s70",
+      "to": "s71",
+      "type": "next"
+    },
+    {
+      "from": "s71",
+      "to": "s72",
+      "type": "next"
+    },
+    {
+      "from": "s72",
+      "to": "s73",
+      "type": "next"
+    },
+    {
+      "from": "s73",
+      "to": "s74",
+      "type": "next"
+    },
+    {
+      "from": "s74",
+      "to": "s75",
+      "type": "inside"
+    },
+    {
+      "from": "s75",
+      "to": "s76",
+      "type": "next"
+    },
+    {
+      "from": "s76",
+      "to": "s77",
+      "type": "next"
+    },
+    {
+      "from": "s77",
+      "to": "s78",
+      "type": "next"
+    },
+    {
+      "from": "s78",
+      "to": "s79",
+      "type": "branch",
+      "label": "Wipe"
+    },
+    {
+      "from": "s78",
+      "to": "s82",
+      "type": "branch",
+      "label": "Keep"
+    },
+    {
+      "from": "s79",
+      "to": "s80",
+      "type": "next"
+    },
+    {
+      "from": "s82",
+      "to": "s80",
+      "type": "next"
+    },
+    {
+      "from": "s80",
+      "to": "s81",
+      "type": "next"
+    }
+  ]
+}
