@@ -1,5 +1,5 @@
 import type { FlowNode, RunState } from "./types";
-import { getRunnerSettings } from "./settings";
+import { getRunnerSettings, requireTrustedRunnerBaseUrl } from "./settings";
 
 export type ModelDecision = { branch: string; reason: string; tokens: number };
 export type ModelStep = {
@@ -95,8 +95,10 @@ async function callOpenAi(
   state: RunState,
   payload: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const response = await fetch(`${settings.baseUrl}/chat/completions`, {
+  const baseUrl = requireTrustedRunnerBaseUrl(settings.baseUrl);
+  const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
+    redirect: "error",
     headers: {
       authorization: `Bearer ${process.env.RUNNER_API_KEY}`,
       "content-type": "application/json",

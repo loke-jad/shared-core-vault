@@ -29,7 +29,7 @@ npm start
 - Admin control panel: server settings, release list/diff/publish/rollback, annotation impact, users, audit log, health, content review, housekeeping
 - Versioned REST API at `/api/v1` with OpenAPI at `/api/openapi.json` and a docs page at `/docs`
 - MCP endpoint at `/api/mcp`
-- Flow runner at `/runs`: start a `flow/2` or a named flow inside a `flow-set/1`, watch the current node, approve risky tools, and answer human checkpoints. The default model is an offline mock. An OpenAI-compatible endpoint can be set in the control panel; the key stays in `RUNNER_API_KEY`. Each run can set its own step, token, and time budget. The default is generous enough for the heutagogy closed loop. Using up a budget pauses the run for review.
+- Flow runner at `/runs`: start a `flow/2` or a named flow inside a `flow-set/1`, watch the current node, approve risky tools, and answer human checkpoints. The default model is an offline mock. OpenAI calls use `https://api.openai.com/v1`; the key stays in `RUNNER_API_KEY` and is sent only to that address. Each run can set its own step, token, and time budget. The default is generous enough for the heutagogy closed loop. Using up a budget pauses the run for review.
 
 ## Auth
 
