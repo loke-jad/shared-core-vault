@@ -75,7 +75,10 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
   try {
     const url = new URL(request.url);
     if (path[0] === "openapi.json" && request.method === "GET") return json(openApiSpec);
-    if (path[0] === "health" && request.method === "GET") return json(await healthStatus());
+    if (path[0] === "health" && request.method === "GET") {
+      const status = await healthStatus();
+      return json({ ok: status.ok });
+    }
 
     const actor = await resolveActor(request);
     rateLimit(`${actor.user.id}:${actor.tokenId || "session"}`);
@@ -257,6 +260,7 @@ export async function handleApi(request: Request, path: string[]): Promise<Respo
       return json(await createStaging(actor, kind, (body.payload as Record<string, unknown>) || body));
     }
     if (path[0] === "staging" && path[1] && path[2] === "review" && method === "POST") {
+      requireScope(actor, "write");
       const body = await readJson(request);
       const decision = body.decision === "reject" || body.decision === "revise" ? body.decision : "promote";
       return json(await reviewStaging(actor, path[1], decision, String(body.note || "")));

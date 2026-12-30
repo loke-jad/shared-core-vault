@@ -171,7 +171,7 @@ export function requireAdmin(actor: Actor) {
 
 export function requireReviewer(actor: Actor) {
   if (actor.user.role === "admin" || actor.user.role === "reviewer") {
-    if (actor.kind === "token" && !actor.scopes.includes("admin") && actor.user.role !== "admin") {
+    if (actor.kind === "token" && !actor.scopes.includes("admin")) {
       throw new AppError(403, "insufficient_scope", "Review requires an admin-scoped token");
     }
     return;

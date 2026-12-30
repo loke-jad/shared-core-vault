@@ -3,7 +3,7 @@ import { AppError } from "./errors";
 import { newId } from "./ids";
 import { writeAudit } from "./audit";
 import { createAnnotation, createPersonalNote } from "./overlay";
-import { parseJson, type Actor } from "./users";
+import { parseJson, requireReviewer, requireScope, type Actor } from "./users";
 
 export async function listStaging(userId: string, status?: string) {
   const rows = status
@@ -54,8 +54,9 @@ export async function reviewStaging(
 ) {
   const row = await sqlOne<Record<string, unknown>>(`SELECT * FROM staging_items WHERE id = $1`, [id]);
   if (!row) throw new AppError(404, "not_found", "Staging item not found");
-  if (row.user_id !== actor.user.id && actor.user.role !== "admin" && actor.user.role !== "reviewer") {
-    throw new AppError(403, "forbidden", "You can only review your own staging items");
+  requireScope(actor, "write");
+  if (row.user_id !== actor.user.id) {
+    requireReviewer(actor);
   }
   const payload = parseJson<Record<string, unknown>>(row.payload, {});
   if (decision === "promote") {
