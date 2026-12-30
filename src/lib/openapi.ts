@@ -4,7 +4,7 @@ export const openApiSpec = {
     title: "Shared Core Vault API",
     version: "1.0.0",
     description:
-      "Versioned REST API for the shared read-only core vault and each reader's private overlay. Authenticate with a Grok Bot session (browser) or a scoped personal access token.",
+      "Summary of the versioned REST API. The authoritative desktop-client contract is docs/desktop-client-api.md. Authenticate with a Grok Bot session (browser) or a scoped personal access token.",
   },
   servers: [{ url: "/api/v1" }],
   components: {
@@ -111,6 +111,13 @@ export const openApiSpec = {
     "/releases/{version}/archive": {
       get: {
         summary: "Download a release zip of core notes, attachments, and flow files",
+        parameters: [{ name: "version", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "ZIP" }, "304": { description: "Not modified" } },
+      },
+    },
+    "/releases/{version}/zip": {
+      get: {
+        summary: "Alias of /releases/{version}/archive",
         parameters: [{ name: "version", in: "path", required: true, schema: { type: "string" } }],
         responses: { "200": { description: "ZIP" }, "304": { description: "Not modified" } },
       },

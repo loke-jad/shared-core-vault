@@ -24,9 +24,17 @@ export function errorBody(error: AppError, requestId: string) {
 
 export function jsonError(error: unknown, requestId: string): Response {
   if (error instanceof AppError) {
+    const headers: Record<string, string> = { "cache-control": "private, no-store" };
+    if (error.status === 429) {
+      const retryAfter =
+        error.details && typeof error.details === "object" && "retry_after" in error.details
+          ? Number((error.details as { retry_after?: unknown }).retry_after)
+          : 60;
+      headers["retry-after"] = String(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 60);
+    }
     return Response.json(errorBody(error, requestId), {
       status: error.status,
-      headers: { "cache-control": "private, no-store" },
+      headers,
     });
   }
   console.error(error);

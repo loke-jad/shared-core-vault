@@ -11,6 +11,7 @@ export function rateLimit(key: string, limit = 120, windowMs = 60_000) {
   }
   current.count += 1;
   if (current.count > limit) {
-    throw new AppError(429, "rate_limited", "Too many requests. Try again in a minute.");
+    const retryAfter = Math.max(1, Math.ceil((current.reset - now) / 1000));
+    throw new AppError(429, "rate_limited", "Too many requests. Try again in a minute.", { retry_after: retryAfter });
   }
 }

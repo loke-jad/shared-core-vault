@@ -109,4 +109,51 @@ describe("desktop client api", () => {
     expect(events.status).toBe(200);
     expect(await events.text()).toMatch(/event: progress/);
   });
+
+  it("returns Retry-After on rate-limited token requests", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-rate", name: "Alice" });
+    const token = (await issueTokenForTests(alice, ["read:core"])).token;
+    let limited: Response | null = null;
+    for (let i = 0; i < 61; i++) {
+      const response = await call("me", token);
+      if (response.status === 429) {
+        limited = response;
+        break;
+      }
+    }
+    expect(limited).not.toBeNull();
+    expect(limited?.headers.get("retry-after")).toMatch(/^[1-9][0-9]*$/);
+    const body = await limited!.json();
+    expect(body.error.code).toBe("rate_limited");
+    expect(body.error.details.retry_after).toBeGreaterThan(0);
+  });
+
+  it("matches If-None-Match only when the ETag is quoted", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-etag", name: "Alice" });
+    const token = (await issueTokenForTests(alice, ["read:core"])).token;
+    const manifest = await call("releases/v3/manifest", token);
+    const etag = manifest.headers.get("etag") || "";
+    expect(etag.startsWith('"') && etag.endsWith('"')).toBe(true);
+    const quoted = await call("releases/v3/manifest", token, { headers: { "if-none-match": etag } });
+    expect(quoted.status).toBe(304);
+    const unquoted = await call("releases/v3/manifest", token, { headers: { "if-none-match": etag.replaceAll('"', "") } });
+    expect(unquoted.status).toBe(200);
+  });
+
+  it("lets any non-empty token read /me and refuses token minting", async () => {
+    const alice = await createTestUser({ identity_sub: "alice-me", name: "Alice" });
+    const runnerCreated = await issueTokenForTests(alice, ["run:flows"]);
+    await sql(`UPDATE api_tokens SET scopes = $2::jsonb WHERE id = $1`, [runnerCreated.id, JSON.stringify(["run:flows"])]);
+    const runner = runnerCreated.token;
+    const writer = (await issueTokenForTests(alice, ["write"])).token;
+    const me = await call("me", runner);
+    expect(me.status).toBe(200);
+    expect((await me.json()).scopes).toEqual(["run:flows"]);
+    const noWrite = await call("tokens", runner, { method: "POST", body: JSON.stringify({ name: "x", scopes: ["read:core"] }) });
+    expect(noWrite.status).toBe(403);
+    expect((await noWrite.json()).error.code).toBe("insufficient_scope");
+    const withWrite = await call("tokens", writer, { method: "POST", body: JSON.stringify({ name: "x", scopes: ["read:core"] }) });
+    expect(withWrite.status).toBe(403);
+    expect((await withWrite.json()).error.code).toBe("forbidden");
+  });
 });
