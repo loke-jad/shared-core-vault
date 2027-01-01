@@ -99,5 +99,101 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "organization_start",
+      "to": "organization_budget",
+      "type": "next"
+    },
+    {
+      "from": "organization_budget",
+      "to": "organization_symptom",
+      "type": "next"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_return",
+      "to": "organization_end",
+      "type": "next"
+    },
+    {
+      "from": "organization_c0",
+      "to": "organization_f0",
+      "type": "next"
+    },
+    {
+      "from": "organization_f0",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_c1",
+      "to": "organization_f1",
+      "type": "next"
+    },
+    {
+      "from": "organization_f1",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_c2",
+      "to": "organization_f2",
+      "type": "next"
+    },
+    {
+      "from": "organization_f2",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_c3",
+      "to": "organization_f3",
+      "type": "next"
+    },
+    {
+      "from": "organization_f3",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_bm25",
+      "to": "organization_return",
+      "type": "next"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_c0",
+      "type": "branch",
+      "label": "Verifier reports a value out of bounds or a violated constraint"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_c1",
+      "type": "branch",
+      "label": "Dependency violation or cycle"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_c2",
+      "type": "branch",
+      "label": "Priority order mismatch"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_c3",
+      "type": "branch",
+      "label": "Expected JSON object"
+    },
+    {
+      "from": "organization_symptom",
+      "to": "organization_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }

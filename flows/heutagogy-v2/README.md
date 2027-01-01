@@ -1,6 +1,6 @@
 # Heutagogy v2 drafts (Flow Builder format)
 
-Drafts of the v2 heutagogical learning loop and the per-domain instruction manuals, formatted for Loke's Flow Builder. Status: draft for review. Nothing here has been run as an experiment.
+Drafts of the v2 heutagogical learning loop and the per-domain instruction manuals, formatted for Flow Builder. Status: draft for review. Nothing here has been run as an experiment.
 
 ## Files
 

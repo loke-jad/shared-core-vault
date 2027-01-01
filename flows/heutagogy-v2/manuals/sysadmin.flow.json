@@ -18,8 +18,8 @@
       "type": "decision",
       "text": "Which group best matches the symptom?",
       "branches": [
-        "Group A: Checker reports a missing requirement; Proxy works but client scheme or addres",
-        "Group B: Schedule runs at the wrong time; A rule never matches; Verifier says output is"
+        "Group A: Missing requirement, proxy loses scheme/IP, unit fails to start",
+        "Group B: Wrong schedule time, rule never matches, invalid JSON output"
       ]
     },
     {
@@ -157,5 +157,166 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "sysadmin_start",
+      "to": "sysadmin_budget",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_budget",
+      "to": "sysadmin_group",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_group",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_return",
+      "to": "sysadmin_end",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c0",
+      "to": "sysadmin_f0",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f0",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c1",
+      "to": "sysadmin_f1",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f1",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c2",
+      "to": "sysadmin_f2",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f2",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_bm25",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c3",
+      "to": "sysadmin_f3",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f3",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c4",
+      "to": "sysadmin_f4",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f4",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_c5",
+      "to": "sysadmin_f5",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_f5",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_bm25_b",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_group",
+      "to": "sysadmin_symptom_a",
+      "type": "branch",
+      "label": "Group A: Missing requirement, proxy loses scheme/IP, unit fails to start"
+    },
+    {
+      "from": "sysadmin_group",
+      "to": "sysadmin_symptom_b",
+      "type": "branch",
+      "label": "Group B: Wrong schedule time, rule never matches, invalid JSON output"
+    },
+    {
+      "from": "sysadmin_symptom_a",
+      "to": "sysadmin_c0",
+      "type": "branch",
+      "label": "Checker reports a missing requirement"
+    },
+    {
+      "from": "sysadmin_symptom_a",
+      "to": "sysadmin_c1",
+      "type": "branch",
+      "label": "Proxy works but client scheme or address is lost"
+    },
+    {
+      "from": "sysadmin_symptom_a",
+      "to": "sysadmin_c2",
+      "type": "branch",
+      "label": "Unit fails to start"
+    },
+    {
+      "from": "sysadmin_symptom_a",
+      "to": "sysadmin_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    },
+    {
+      "from": "sysadmin_symptom_a",
+      "to": "sysadmin_return",
+      "type": "next"
+    },
+    {
+      "from": "sysadmin_symptom_b",
+      "to": "sysadmin_c3",
+      "type": "branch",
+      "label": "Schedule runs at the wrong time"
+    },
+    {
+      "from": "sysadmin_symptom_b",
+      "to": "sysadmin_c4",
+      "type": "branch",
+      "label": "A rule never matches"
+    },
+    {
+      "from": "sysadmin_symptom_b",
+      "to": "sysadmin_c5",
+      "type": "branch",
+      "label": "Verifier says output is not valid JSON"
+    },
+    {
+      "from": "sysadmin_symptom_b",
+      "to": "sysadmin_bm25_b",
+      "type": "branch",
+      "label": "No matching symptom"
+    },
+    {
+      "from": "sysadmin_symptom_b",
+      "to": "sysadmin_return",
+      "type": "next"
+    }
+  ]
 }

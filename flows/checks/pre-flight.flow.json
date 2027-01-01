@@ -1,0 +1,207 @@
+{
+  "format": "flow/2",
+  "name": "Pre-flight",
+  "start": "pf_start",
+  "nodes": [
+    {
+      "id": "pf_start",
+      "type": "trigger",
+      "text": "When a user request arrives for a flow run",
+      "starts_by": "manual"
+    },
+    {
+      "id": "pf_timer",
+      "type": "step",
+      "text": "Record start_time (ISO-8601), target flow name, and raw request in run_context"
+    },
+    {
+      "id": "pf_vague",
+      "type": "decision",
+      "text": "Does the request have vague goals, missing inputs, or unstated constraints?",
+      "branches": [
+        "Yes — clarify",
+        "No — clear"
+      ]
+    },
+    {
+      "id": "pf_qa_ask",
+      "type": "step",
+      "text": "Ask concise numbered clarifying questions targeting each ambiguity (up to 3 rounds)",
+      "parent": "pf_vague",
+      "branch": 0
+    },
+    {
+      "id": "pf_qa_ans",
+      "type": "decision",
+      "text": "Did the user answer all ambiguities within the 3-round limit?",
+      "branches": [
+        "Answered",
+        "Unanswered / max 3 rounds"
+      ],
+      "parent": "pf_vague",
+      "branch": 0
+    },
+    {
+      "id": "pf_qa_rec",
+      "type": "step",
+      "text": "Record user clarifications into run_context",
+      "parent": "pf_qa_ans",
+      "branch": 0
+    },
+    {
+      "id": "pf_qa_assume",
+      "type": "step",
+      "text": "Proceed with explicit assumptions documented in run_context and flagged for the user",
+      "parent": "pf_qa_ans",
+      "branch": 1
+    },
+    {
+      "id": "pf_clear",
+      "type": "step",
+      "text": "Confirm request scope and inputs are complete",
+      "parent": "pf_vague",
+      "branch": 1
+    },
+    {
+      "id": "pf_vocab_extract",
+      "type": "step",
+      "text": "List key domain terms, acronyms, and output nouns from the request and target flow"
+    },
+    {
+      "id": "pf_vocab_check",
+      "type": "decision",
+      "text": "Are all key terms unambiguous and matched to the domain glossary or user intent?",
+      "branches": [
+        "Needs alignment",
+        "Aligned"
+      ]
+    },
+    {
+      "id": "pf_vocab_align",
+      "type": "step",
+      "text": "Restate key terms with glossary definitions and confirm with the user (up to 2 rounds; if unanswered, lock glossary definitions as assumptions)",
+      "parent": "pf_vocab_check",
+      "branch": 0
+    },
+    {
+      "id": "pf_vocab_ok",
+      "type": "step",
+      "text": "Lock verified vocabulary definitions into run_context",
+      "parent": "pf_vocab_check",
+      "branch": 1
+    },
+    {
+      "id": "pf_spec",
+      "type": "step",
+      "text": "Write numbered Order Spec (item #, requirement, pass criterion, expected artifact) into run_context for Post-flight"
+    },
+    {
+      "id": "pf_end",
+      "type": "end",
+      "text": "Pre-flight complete: timer started, vocabulary aligned, and Order Spec locked"
+    }
+  ],
+  "edges": [
+    {
+      "from": "pf_start",
+      "to": "pf_timer",
+      "type": "next"
+    },
+    {
+      "from": "pf_timer",
+      "to": "pf_vague",
+      "type": "next"
+    },
+    {
+      "from": "pf_vague",
+      "to": "pf_vocab_extract",
+      "type": "next"
+    },
+    {
+      "from": "pf_vocab_extract",
+      "to": "pf_vocab_check",
+      "type": "next"
+    },
+    {
+      "from": "pf_vocab_check",
+      "to": "pf_spec",
+      "type": "next"
+    },
+    {
+      "from": "pf_spec",
+      "to": "pf_end",
+      "type": "next"
+    },
+    {
+      "from": "pf_qa_ask",
+      "to": "pf_qa_ans",
+      "type": "next"
+    },
+    {
+      "from": "pf_qa_rec",
+      "to": "pf_vocab_extract",
+      "type": "next"
+    },
+    {
+      "from": "pf_qa_assume",
+      "to": "pf_vocab_extract",
+      "type": "next"
+    },
+    {
+      "from": "pf_clear",
+      "to": "pf_vocab_extract",
+      "type": "next"
+    },
+    {
+      "from": "pf_vocab_align",
+      "to": "pf_spec",
+      "type": "next"
+    },
+    {
+      "from": "pf_vocab_ok",
+      "to": "pf_spec",
+      "type": "next"
+    },
+    {
+      "from": "pf_vague",
+      "to": "pf_qa_ask",
+      "type": "branch",
+      "label": "Yes — clarify"
+    },
+    {
+      "from": "pf_vague",
+      "to": "pf_clear",
+      "type": "branch",
+      "label": "No — clear"
+    },
+    {
+      "from": "pf_qa_ans",
+      "to": "pf_qa_rec",
+      "type": "branch",
+      "label": "Answered"
+    },
+    {
+      "from": "pf_qa_ans",
+      "to": "pf_qa_assume",
+      "type": "branch",
+      "label": "Unanswered / max 3 rounds"
+    },
+    {
+      "from": "pf_qa_ans",
+      "to": "pf_vocab_extract",
+      "type": "next"
+    },
+    {
+      "from": "pf_vocab_check",
+      "to": "pf_vocab_align",
+      "type": "branch",
+      "label": "Needs alignment"
+    },
+    {
+      "from": "pf_vocab_check",
+      "to": "pf_vocab_ok",
+      "type": "branch",
+      "label": "Aligned"
+    }
+  ]
+}

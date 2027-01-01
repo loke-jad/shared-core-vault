@@ -2,7 +2,7 @@
 
 Readable companion to pte-optimization.flow.json. Import that whole file into Flow Builder by pasting it into the step box and pressing Enter. It is one flow-set/1 containing 7 flows.
 
-The first six flows record executed work from /workspace/weird-silicon-eval: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Next: Strix Halo plan**, is a separate future proposal taken from lumen-pte-plan.md. The historical flows never link to it.
+The first six flows record executed work from /workspace/weird-silicon-eval: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Proposal (archived): Strix Halo plan**, is a separate archived proposal, not a runnable flow. The historical flows never link to it.
 
 The decisions below group variants that were tried and show each outcome. They are a way of displaying the experimental history; they are not all single if-statements in the scripts.
 
@@ -261,7 +261,7 @@ The original backing file remained read-only. Its recorded SHA-256 is b39561f797
   - *Fail*
     - Planned response: diversify traces, expand slots, or raise the KL anchor, depending on which gate failed. `s135`
 - Planned phase 3: add Heretic steering output as another slot through heretic_manifest.json, with at most 1.0 point of coding regression. `s137`
-- Planned phase 4: write the full benchmark report for a go/no-go review by Loke. `s138`
+- Planned phase 4: write the full benchmark report for a go/no-go review by the owner. `s138`
 - **End:** End of future plan; nothing in this flow was executed as part of the recorded Qwen3-8B pipeline `e139`
 
 ## Unconfirmed or unresolved points

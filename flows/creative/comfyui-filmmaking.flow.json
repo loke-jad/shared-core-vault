@@ -7,7 +7,38 @@
       "id": "s1",
       "type": "trigger",
       "starts_by": "manual",
-      "text": "Start a new >5-minute ComfyUI movie project with a target runtime (300-600s), visual style, and GPU/cloud budget (https://github.com/comfyanonymous/ComfyUI)"
+      "text": "Start a >5-minute ComfyUI movie. This pipeline needs a GPU with at least 12 GB VRAM, or a budget to rent one. CPU-only machines cannot render it."
+    },
+    {
+      "id": "s1_gpu",
+      "type": "decision",
+      "text": "Which GPU path is available: local 12-24 GB VRAM, 48 GB or more, or no GPU with 12 GB VRAM?",
+      "branches": [
+        "Local 12-24 GB VRAM",
+        "48 GB VRAM or more",
+        "No GPU with 12 GB VRAM"
+      ]
+    },
+    {
+      "id": "s1_local",
+      "type": "step",
+      "text": "Use the local or low-VRAM path: quantized GGUF or FP8 weights, VAE tiling, and 3-8s shots",
+      "parent": "s1_gpu",
+      "branch": 0
+    },
+    {
+      "id": "s1_cloud",
+      "type": "step",
+      "text": "Use the high-VRAM path for full BF16 or FP8 video models",
+      "parent": "s1_gpu",
+      "branch": 1
+    },
+    {
+      "id": "s1_nogpu",
+      "type": "end",
+      "text": "Stop: this movie pipeline needs a GPU with at least 12 GB VRAM; CPU-only cannot render it",
+      "parent": "s1_gpu",
+      "branch": 2
     },
     {
       "id": "s2",
@@ -126,7 +157,7 @@
     {
       "id": "s17",
       "type": "decision",
-      "text": "Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (Hetzner/GCP)?",
+      "text": "Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst?",
       "branches": [
         "Local 12-24GB VRAM",
         "Cloud Burst 48-80GB VRAM"
@@ -188,7 +219,7 @@
     {
       "id": "s25",
       "type": "decision",
-      "text": "Do rendered takes pass visual QC with no severe face morphing, limb physics breaks, or color drift?",
+      "text": "Do rendered takes pass visual QC: face similarity >= 0.75, no severe morphing, no limb breaks, and no frame-jump flicker?",
       "branches": [
         "Pass: Lock hero takes",
         "Fix drift or re-roll (up to 3 rounds)"
@@ -208,7 +239,7 @@
       "parent": "s25",
       "branch": 1,
       "goto": "s21",
-      "text": "Repair faces via Impact Pack FaceDetailer, add an intermediate FLF2V bridge frame, or mask seams with a reaction cutaway (max 3 rounds)"
+      "text": "Repair faces via FaceDetailer, add an FLF2V bridge, or mask seams; recheck face similarity >= 0.75 (max 3 rounds)"
     },
     {
       "id": "s28",
@@ -321,6 +352,11 @@
   "edges": [
     {
       "from": "s1",
+      "to": "s1_gpu",
+      "type": "next"
+    },
+    {
+      "from": "s1_gpu",
       "to": "s2",
       "type": "next"
     },
@@ -341,25 +377,8 @@
     },
     {
       "from": "s5",
-      "to": "s6",
-      "type": "branch",
-      "label": "Yes: Train character LoRA"
-    },
-    {
-      "from": "s5",
-      "to": "s7",
-      "type": "branch",
-      "label": "No: Zero-shot reference lock"
-    },
-    {
-      "from": "s6",
       "to": "s8",
-      "type": "rejoin"
-    },
-    {
-      "from": "s7",
-      "to": "s8",
-      "type": "rejoin"
+      "type": "next"
     },
     {
       "from": "s8",
@@ -368,25 +387,8 @@
     },
     {
       "from": "s9",
-      "to": "s10b",
-      "type": "branch",
-      "label": "Pass: Lock Bible"
-    },
-    {
-      "from": "s9",
-      "to": "s10",
-      "type": "branch",
-      "label": "Fail: Refine dataset or ref (up to 3 rounds)"
-    },
-    {
-      "from": "s10",
-      "to": "s4",
-      "type": "loop"
-    },
-    {
-      "from": "s10b",
       "to": "s11",
-      "type": "rejoin"
+      "type": "next"
     },
     {
       "from": "s11",
@@ -405,25 +407,8 @@
     },
     {
       "from": "s14",
-      "to": "s15a",
-      "type": "branch",
-      "label": "Locked: Export shot sheet"
-    },
-    {
-      "from": "s14",
-      "to": "s15b",
-      "type": "branch",
-      "label": "Needs re-cut (up to 3 rounds)"
-    },
-    {
-      "from": "s15a",
       "to": "s16",
-      "type": "rejoin"
-    },
-    {
-      "from": "s15b",
-      "to": "s12",
-      "type": "loop"
+      "type": "next"
     },
     {
       "from": "s16",
@@ -432,25 +417,8 @@
     },
     {
       "from": "s17",
-      "to": "s18",
-      "type": "branch",
-      "label": "Local 12-24GB VRAM"
-    },
-    {
-      "from": "s17",
-      "to": "s19",
-      "type": "branch",
-      "label": "Cloud Burst 48-80GB VRAM"
-    },
-    {
-      "from": "s18",
       "to": "s20",
-      "type": "rejoin"
-    },
-    {
-      "from": "s19",
-      "to": "s20",
-      "type": "rejoin"
+      "type": "next"
     },
     {
       "from": "s20",
@@ -459,113 +427,23 @@
     },
     {
       "from": "s21",
-      "to": "s22",
-      "type": "branch",
-      "label": "Standard 3-8s shots (Wan 2.2 / LTX-2.5)"
-    },
-    {
-      "from": "s21",
-      "to": "s23",
-      "type": "branch",
-      "label": "Long continuous takes >8s (FLF2V / FramePack)"
-    },
-    {
-      "from": "s21",
-      "to": "s24",
-      "type": "branch",
-      "label": "Multi-subject & VFX edits (VACE / Phantom)"
-    },
-    {
-      "from": "s22",
       "to": "s25",
-      "type": "rejoin"
-    },
-    {
-      "from": "s23",
-      "to": "s25",
-      "type": "rejoin"
-    },
-    {
-      "from": "s24",
-      "to": "s25",
-      "type": "rejoin"
+      "type": "next"
     },
     {
       "from": "s25",
-      "to": "s26",
-      "type": "branch",
-      "label": "Pass: Lock hero takes"
-    },
-    {
-      "from": "s25",
-      "to": "s27",
-      "type": "branch",
-      "label": "Fix drift or re-roll (up to 3 rounds)"
-    },
-    {
-      "from": "s26",
       "to": "s28",
-      "type": "rejoin"
-    },
-    {
-      "from": "s27",
-      "to": "s21",
-      "type": "loop"
+      "type": "next"
     },
     {
       "from": "s28",
-      "to": "s29",
-      "type": "branch",
-      "label": "Lip-Sync & Performance"
-    },
-    {
-      "from": "s28",
-      "to": "s30",
-      "type": "branch",
-      "label": "Foley & Ambience (V2A)"
-    },
-    {
-      "from": "s28",
-      "to": "s31",
-      "type": "branch",
-      "label": "Score & Leitmotifs"
-    },
-    {
-      "from": "s29",
       "to": "s32",
-      "type": "rejoin"
-    },
-    {
-      "from": "s30",
-      "to": "s32",
-      "type": "rejoin"
-    },
-    {
-      "from": "s31",
-      "to": "s32",
-      "type": "rejoin"
+      "type": "next"
     },
     {
       "from": "s32",
-      "to": "s33",
-      "type": "branch",
-      "label": "Pass: Lock 48kHz stems"
-    },
-    {
-      "from": "s32",
-      "to": "s34",
-      "type": "branch",
-      "label": "Re-sync or regen audio (up to 3 rounds)"
-    },
-    {
-      "from": "s33",
       "to": "s35",
-      "type": "rejoin"
-    },
-    {
-      "from": "s34",
-      "to": "s28",
-      "type": "loop"
+      "type": "next"
     },
     {
       "from": "s35",
@@ -589,6 +467,242 @@
     },
     {
       "from": "s39",
+      "to": "s42",
+      "type": "next"
+    },
+    {
+      "from": "s1_local",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s1_cloud",
+      "to": "s2",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s10b",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s15a",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s33",
+      "to": "s35",
+      "type": "next"
+    },
+    {
+      "from": "s40",
+      "to": "s42",
+      "type": "next"
+    },
+    {
+      "from": "s1_gpu",
+      "to": "s1_local",
+      "type": "branch",
+      "label": "Local 12-24 GB VRAM"
+    },
+    {
+      "from": "s1_gpu",
+      "to": "s1_cloud",
+      "type": "branch",
+      "label": "48 GB VRAM or more"
+    },
+    {
+      "from": "s1_gpu",
+      "to": "s1_nogpu",
+      "type": "branch",
+      "label": "No GPU with 12 GB VRAM"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "branch",
+      "label": "Yes: Train character LoRA"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "branch",
+      "label": "No: Zero-shot reference lock"
+    },
+    {
+      "from": "s9",
+      "to": "s10b",
+      "type": "branch",
+      "label": "Pass: Lock Bible"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "branch",
+      "label": "Fail: Refine dataset or ref (up to 3 rounds)"
+    },
+    {
+      "from": "s10",
+      "to": "s4",
+      "type": "loop"
+    },
+    {
+      "from": "s14",
+      "to": "s15a",
+      "type": "branch",
+      "label": "Locked: Export shot sheet"
+    },
+    {
+      "from": "s14",
+      "to": "s15b",
+      "type": "branch",
+      "label": "Needs re-cut (up to 3 rounds)"
+    },
+    {
+      "from": "s15b",
+      "to": "s12",
+      "type": "loop"
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "type": "branch",
+      "label": "Local 12-24GB VRAM"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "branch",
+      "label": "Cloud Burst 48-80GB VRAM"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "parallel",
+      "label": "Standard 3-8s shots (Wan 2.2 / LTX-2.5)"
+    },
+    {
+      "from": "s21",
+      "to": "s23",
+      "type": "parallel",
+      "label": "Long continuous takes >8s (FLF2V / FramePack)"
+    },
+    {
+      "from": "s21",
+      "to": "s24",
+      "type": "parallel",
+      "label": "Multi-subject & VFX edits (VACE / Phantom)"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "branch",
+      "label": "Pass: Lock hero takes"
+    },
+    {
+      "from": "s25",
+      "to": "s27",
+      "type": "branch",
+      "label": "Fix drift or re-roll (up to 3 rounds)"
+    },
+    {
+      "from": "s27",
+      "to": "s21",
+      "type": "loop"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "parallel",
+      "label": "Lip-Sync & Performance"
+    },
+    {
+      "from": "s28",
+      "to": "s30",
+      "type": "parallel",
+      "label": "Foley & Ambience (V2A)"
+    },
+    {
+      "from": "s28",
+      "to": "s31",
+      "type": "parallel",
+      "label": "Score & Leitmotifs"
+    },
+    {
+      "from": "s32",
+      "to": "s33",
+      "type": "branch",
+      "label": "Pass: Lock 48kHz stems"
+    },
+    {
+      "from": "s32",
+      "to": "s34",
+      "type": "branch",
+      "label": "Re-sync or regen audio (up to 3 rounds)"
+    },
+    {
+      "from": "s34",
+      "to": "s28",
+      "type": "loop"
+    },
+    {
+      "from": "s39",
       "to": "s40",
       "type": "branch",
       "label": "Pass: Render Masters"
@@ -598,11 +712,6 @@
       "to": "s41",
       "type": "branch",
       "label": "Patch cut or mix (up to 2 rounds)"
-    },
-    {
-      "from": "s40",
-      "to": "s42",
-      "type": "rejoin"
     },
     {
       "from": "s41",

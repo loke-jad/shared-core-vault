@@ -66,7 +66,7 @@ Agent writes go to staging. A human promotes them from Inbox.
 3. Rebuild hashes: `npm run rebuild-manifest -- v3`.
 4. In the control panel, import/diff the new version, inspect annotation impact, then publish. Rollback is publishing the previous version again.
 
-`scripts/build-release-v2.mjs` rebuilds v2 from v1 plus `flows/`. Companion markdown, BM25 manual cards, and audit files live under `flows/`. Design notes live in `docs/` and are not core entries. Core pages copied from those companions are scrubbed of personal names. `GET /api/v1/manuals/consult?domain_key=python&q=traceback` and the MCP tool `consult_manual` retrieve manual cards. Validate flows with `python3 tools/flow-builder/validate_flows.py releases/v2/_Attachments/flows/*.flow.json releases/v2/_Attachments/bundles/*.flow.json`.
+`scripts/build-release-v2.mjs` rebuilds v2 from v1 plus `flows/`. Companion markdown, BM25 manual cards, and audit files live under `flows/`. Design notes live in `docs/` and are not core entries. Core pages copied from those companions are scrubbed of personal names. `GET /api/v1/manuals/consult?domain_key=python&q=traceback` and the MCP tool `consult_manual` retrieve manual cards. Validate flows with `python3 tools/flow-builder/validate_flows.py $(find flows -name '*.flow.json' | sort)` and `python3 tools/flow-builder/check_flows.py flows --fail-on-p1 --fail-on-p2`.
 
 `scripts/rebuild-manifest.mjs` rewrites SHA-256 hashes. Existing releases on disk should be treated as immutable; copy to a new version folder instead of editing v1 in place after readers have annotations.
 

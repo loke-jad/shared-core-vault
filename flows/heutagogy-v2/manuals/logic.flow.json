@@ -99,5 +99,101 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "logic_start",
+      "to": "logic_budget",
+      "type": "next"
+    },
+    {
+      "from": "logic_budget",
+      "to": "logic_symptom",
+      "type": "next"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_return",
+      "to": "logic_end",
+      "type": "next"
+    },
+    {
+      "from": "logic_c0",
+      "to": "logic_f0",
+      "type": "next"
+    },
+    {
+      "from": "logic_f0",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_c1",
+      "to": "logic_f1",
+      "type": "next"
+    },
+    {
+      "from": "logic_f1",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_c2",
+      "to": "logic_f2",
+      "type": "next"
+    },
+    {
+      "from": "logic_f2",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_c3",
+      "to": "logic_f3",
+      "type": "next"
+    },
+    {
+      "from": "logic_f3",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_bm25",
+      "to": "logic_return",
+      "type": "next"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_c0",
+      "type": "branch",
+      "label": "Answer contradicts a clue"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_c1",
+      "type": "branch",
+      "label": "Order mismatch"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_c2",
+      "type": "branch",
+      "label": "Wrong liar or role identified"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_c3",
+      "type": "branch",
+      "label": "Could not parse valid JSON object from output"
+    },
+    {
+      "from": "logic_symptom",
+      "to": "logic_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }

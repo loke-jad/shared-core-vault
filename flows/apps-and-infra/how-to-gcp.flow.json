@@ -93,14 +93,14 @@
     {
       "id": "s14",
       "type": "step",
-      "text": "Deploy containerized service to Cloud Run (or hardened GCE) with dedicated Service Account, Direct VPC Egress, min/max instance caps, and Secret Manager env mounts (https://docs.cloud.google.com/run/docs/securing/security | https://docs.cloud.google.com/run/docs/configuring/networking-best-practices)",
+      "text": "Deploy to Cloud Run if the service is stateless HTTP; use GKE or hardened GCE for stateful, GPU, or long-lived workloads. Use a dedicated Service Account, Direct VPC Egress, instance caps, and Secret Manager mounts.",
       "parent": "s11",
       "branch": 2
     },
     {
       "id": "s15",
       "type": "step",
-      "text": "Configure structured JSON logs to Cloud Logging, uptime checks and SLO alert policies in Cloud Monitoring, and stack-trace grouping in Error Reporting (https://cloud.google.com/products/observability | https://cloud.google.com/logging/docs | https://cloud.google.com/monitoring/docs | https://cloud.google.com/error-reporting/docs)"
+      "text": "Configure structured JSON logs in Cloud Logging, uptime checks and SLO alerts in Cloud Monitoring, and stack-trace grouping in Error Reporting."
     },
     {
       "id": "s16",
@@ -217,6 +217,46 @@
       "type": "next"
     },
     {
+      "from": "s7",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
       "from": "s6",
       "to": "s7",
       "type": "branch",
@@ -229,9 +269,9 @@
       "label": "Gap found (remediate)"
     },
     {
-      "from": "s8",
-      "to": "s9",
-      "type": "next"
+      "from": "s9",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s11",
@@ -264,25 +304,10 @@
       "label": "Quota hit"
     },
     {
-      "from": "s19",
-      "to": "s20",
-      "type": "next"
-    },
-    {
       "from": "s17",
       "to": "s21",
       "type": "branch",
       "label": "Error or cost spike (rollback)"
-    },
-    {
-      "from": "s21",
-      "to": "s22",
-      "type": "next"
-    },
-    {
-      "from": "s9",
-      "to": "s3",
-      "type": "loop"
     },
     {
       "from": "s20",
