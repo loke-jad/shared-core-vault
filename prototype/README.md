@@ -29,7 +29,7 @@ The server listens only on `127.0.0.1`. The add-user command stores a generated 
 
 The core is a versioned release verified against SHA-256 hashes at startup. Each user has a separate SQLite database. The bearer token determines which database is used. Annotations refer to stable playbook IDs and record the hash of the note when written. If a later release changes or removes that note, the annotation remains and is marked for review.
 
-To prepare another release from `the playbook source directory`, run `python3 build_core.py --version v2`. Existing releases cannot be overwritten by this builder. Switching releases requires restarting the server with `--release releases/v2` and the same state directory.
+To prepare another release from the playbook source directory, run `python3 build_core.py --version v2`. Existing releases cannot be overwritten by this builder. Switching releases requires restarting the server with `--release releases/v2` and the same state directory.
 
 ## Before offering this as a service
 

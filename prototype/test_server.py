@@ -1,4 +1,4 @@
-import hashlib, io, json, re, shutil, tempfile, threading, unittest, zipfile
+import hashlib, io, json, os, re, shutil, tempfile, threading, unittest, zipfile
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -44,12 +44,12 @@ class PrototypeTests(unittest.TestCase):
   status, notes = self.call("GET", "/notes", self.a)
   self.assertEqual(status, 200)
   self.assertEqual(len(notes["core"]), 12)
-  source = Path("the playbook source directory")
+  source = Path(os.environ["PLAYBOOK_SOURCE"]) if os.environ.get("PLAYBOOK_SOURCE") else None
   for n in notes["core"]:
    code, flow = self.call("GET", "/flow?" + urlencode({"id": n["id"]}), self.a)
    self.assertEqual(code, 200)
    self.assertEqual(flow["name"], n["title"])
-   if source.exists():
+   if source is not None and source.exists():
     originals = list(source.rglob(n["id"] + ".flow.json"))
     self.assertTrue(originals)
     self.assertTrue(any(p.read_bytes() == self.store.files[n["flow"]] for p in originals))
