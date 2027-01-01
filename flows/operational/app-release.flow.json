@@ -298,6 +298,76 @@
       "type": "next"
     },
     {
+      "from": "s4",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s27",
+      "to": "s30",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
       "from": "s3",
       "to": "s4",
       "type": "parallel",
@@ -328,9 +398,9 @@
       "label": "Fail (fix & retry)"
     },
     {
-      "from": "s9",
-      "to": "s10",
-      "type": "next"
+      "from": "s10",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s11",
@@ -363,9 +433,9 @@
       "label": "No - fix regression"
     },
     {
-      "from": "s19",
-      "to": "s20",
-      "type": "next"
+      "from": "s20",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s21",
@@ -380,9 +450,9 @@
       "label": "Rejected"
     },
     {
-      "from": "s23",
-      "to": "s24",
-      "type": "next"
+      "from": "s24",
+      "to": "s15",
+      "type": "loop"
     },
     {
       "from": "s26",
@@ -395,26 +465,6 @@
       "to": "s28",
       "type": "branch",
       "label": "Degraded - halt & hotfix"
-    },
-    {
-      "from": "s28",
-      "to": "s29",
-      "type": "next"
-    },
-    {
-      "from": "s10",
-      "to": "s3",
-      "type": "loop"
-    },
-    {
-      "from": "s20",
-      "to": "s3",
-      "type": "loop"
-    },
-    {
-      "from": "s24",
-      "to": "s15",
-      "type": "loop"
     },
     {
       "from": "s29",

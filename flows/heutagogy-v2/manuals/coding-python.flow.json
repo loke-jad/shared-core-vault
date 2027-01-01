@@ -114,5 +114,117 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "python_start",
+      "to": "python_budget",
+      "type": "next"
+    },
+    {
+      "from": "python_budget",
+      "to": "python_symptom",
+      "type": "next"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_return",
+      "to": "python_end",
+      "type": "next"
+    },
+    {
+      "from": "python_c0",
+      "to": "python_f0",
+      "type": "next"
+    },
+    {
+      "from": "python_f0",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_c1",
+      "to": "python_f1",
+      "type": "next"
+    },
+    {
+      "from": "python_f1",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_c2",
+      "to": "python_f2",
+      "type": "next"
+    },
+    {
+      "from": "python_f2",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_c3",
+      "to": "python_f3",
+      "type": "next"
+    },
+    {
+      "from": "python_f3",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_c4",
+      "to": "python_f4",
+      "type": "next"
+    },
+    {
+      "from": "python_f4",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_bm25",
+      "to": "python_return",
+      "type": "next"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_c0",
+      "type": "branch",
+      "label": "Program crashes with a traceback"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_c1",
+      "type": "branch",
+      "label": "Nested structure loses or misplaces empty containers"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_c2",
+      "type": "branch",
+      "label": "TypeError about an unexpected keyword argument in sort"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_c3",
+      "type": "branch",
+      "label": "Division result off by one for negative numbers"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_c4",
+      "type": "branch",
+      "label": "AttributeError: 'NoneType' object has no attribute"
+    },
+    {
+      "from": "python_symptom",
+      "to": "python_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }

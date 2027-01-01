@@ -8,10 +8,10 @@ Paste the whole contents of heutagogy-v2-loop.flow.json into the step box and pr
 
 | Flow | Nodes | Role |
 |---|---|---|
-| Heutagogy v2 Closed Loop | 7 | Main flow. Sets up hygiene, then calls Round 1, Stage 2 and Round 2, then repeats for ablation arms A1-A6. |
-| Heutagogy v2 Round 1 Practice | 41 | Practice loop with manual, buddy ladder, memory, variants and the quota gate. |
-| Heutagogy v2 Stage 2 Training | 16 | Domain-balanced, rank-32, KL-anchored learner_pte update, probes and Capability Ledger. |
-| Heutagogy v2 Round 2 Eval | 25 | Held-out evaluation with zero leakage, eligibility gate and metric logging. |
+| Heutagogy v2 Closed Loop | 19 | Main flow. Sets up hygiene, then calls Round 1, Stage 2 and Round 2, then optionally runs ablation arms A1-A6 with skip and stop paths. |
+| Heutagogy v2 Round 1 Practice | 52 | Practice loop with a per-task consult cap, skip exit, manual, buddy ladder, memory, variants and the quota gate. |
+| Heutagogy v2 Stage 2 Training | 19 | Hardware precheck, then domain-balanced, rank-32, KL-anchored learner_pte update, probes and Capability Ledger. |
+| Heutagogy v2 Round 2 Eval | 26 | Held-out evaluation with zero leakage, eligibility gate and metric logging. |
 | Heutagogy v2 Manual Lookup | 15 | consult_manual(domain_key, query) with phase rules and consult budgets. |
 | Heutagogy v2 Buddy Ladder | 20 | critic_pte hint ladder, rungs 1 to 3, with a per-round max rung. |
 
@@ -20,13 +20,14 @@ Slots: base, critic_pte, learner_pte.
 
 ## 1. Main flow: Heutagogy v2 Closed Loop
 
-1. Trigger: when Loke starts the heutagogy v2 closed-loop run.
+1. Trigger: when the operator starts the heutagogy v2 closed-loop run.
 2. Set up domain keys, per-stage touched-ID logging, leak_check and a neutral base-restore probe string.
 3. Run the Round 1 Practice flow.
 4. Run the Stage 2 Training flow.
 5. Run the Round 2 Eval flow.
-6. Repeat for ablation arms A1-A6 with identical prompts except the feature under test.
-7. Stop.
+6. Run ablation arms A1-A6? If skipped, keep the main-eval results.
+7. If running, loop A1-A6 (up to 6 arms). After each arm, continue, skip the next arm, or stop remaining arms.
+8. Stop.
 
 ## 2. Round 1 Practice Loop
 
@@ -35,8 +36,8 @@ Slots: base, critic_pte, learner_pte.
 3. Set practice round = 1 (up to 4 rounds).
 4. Put on the menu every unsolved practice task whose domain key is below its trace quota.
 5. Learner choice: pick, consult_manual, or skip.
-   - consult_manual: run Manual Lookup, then go back to the learner choice (loop bounded by the task menu and up to 4 rounds).
-   - skip: mark the task skipped for this round (it can return next round), then go back to the learner choice.
+   - consult_manual: if this task still has consult budget (P1-P2: up to 3, P3+: 1), run Manual Lookup, then go back to the learner choice. If the budget is used, force pick or skip.
+   - skip: mark the task skipped for this round. If unskipped menu tasks remain, go back to the learner choice (up to remaining menu size). If every remaining task was skipped, go to round reflection.
    - pick: continue.
 6. Record the chosen task's domain key.
 7. Offer domain-scoped memory: competence cards of the same domain key plus capability cards, BM25 cutoff, at most 2.

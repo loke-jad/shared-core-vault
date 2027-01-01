@@ -240,6 +240,76 @@
       "type": "next"
     },
     {
+      "from": "s3",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s6",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
       "from": "s2",
       "to": "s3",
       "type": "parallel",
@@ -270,9 +340,9 @@
       "label": "Missing forms (chase or extend)"
     },
     {
-      "from": "s8",
-      "to": "s9",
-      "type": "next"
+      "from": "s9",
+      "to": "s2",
+      "type": "loop"
     },
     {
       "from": "s10",
@@ -323,25 +393,10 @@
       "label": "E-file rejected"
     },
     {
-      "from": "s22",
-      "to": "s23",
-      "type": "next"
-    },
-    {
       "from": "s20",
       "to": "s24",
       "type": "branch",
       "label": "Notice or error after acceptance"
-    },
-    {
-      "from": "s24",
-      "to": "s25",
-      "type": "next"
-    },
-    {
-      "from": "s9",
-      "to": "s2",
-      "type": "loop"
     },
     {
       "from": "s23",

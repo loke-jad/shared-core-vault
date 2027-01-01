@@ -1,0 +1,40 @@
+name: Flow Builder Lint
+
+on:
+  pull_request:
+    paths:
+      - "flows/**"
+      - "tools/flow-builder/**"
+      - ".github/workflows/flow-lint.yml"
+  push:
+    paths:
+      - "flows/**"
+      - "tools/flow-builder/**"
+      - ".github/workflows/flow-lint.yml"
+
+jobs:
+  lint-flows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Flow Builder schema validator
+        run: |
+          python3 tools/flow-builder/validate_flows.py $(find flows -name '*.flow.json' | sort)
+
+      - name: Run structural and semantic flow linter
+        run: |
+          python3 tools/flow-builder/check_flows.py flows --out flow-lint-report.json --fail-on-p1 --fail-on-p2
+
+      - name: Upload lint report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-lint-report
+          path: flow-lint-report.json

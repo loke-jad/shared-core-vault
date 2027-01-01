@@ -53,7 +53,7 @@
     {
       "id": "s8",
       "type": "parallel",
-      "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel",
+      "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel; instrument tracking here rather than assuming UTMs already exist",
       "branches": [
         "Attribution & Funnel",
         "Landing Page & Proof",
@@ -319,6 +319,76 @@
       "type": "next"
     },
     {
+      "from": "s5",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s27",
+      "type": "next"
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "type": "next"
+    },
+    {
       "from": "s4",
       "to": "s5",
       "type": "branch",
@@ -331,9 +401,9 @@
       "label": "Unclear - sharpen copy"
     },
     {
-      "from": "s6",
-      "to": "s7",
-      "type": "next"
+      "from": "s7",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s8",
@@ -366,9 +436,9 @@
       "label": "Broken tracking or deliverability"
     },
     {
-      "from": "s14",
-      "to": "s15",
-      "type": "next"
+      "from": "s15",
+      "to": "s8",
+      "type": "loop"
     },
     {
       "from": "s17",
@@ -401,9 +471,9 @@
       "label": "Below target - diagnose"
     },
     {
-      "from": "s25",
-      "to": "s26",
-      "type": "next"
+      "from": "s26",
+      "to": "s22",
+      "type": "loop"
     },
     {
       "from": "s28",
@@ -422,21 +492,6 @@
       "to": "s31",
       "type": "branch",
       "label": "Kill channel"
-    },
-    {
-      "from": "s7",
-      "to": "s3",
-      "type": "loop"
-    },
-    {
-      "from": "s15",
-      "to": "s8",
-      "type": "loop"
-    },
-    {
-      "from": "s26",
-      "to": "s22",
-      "type": "loop"
     },
     {
       "from": "s30",

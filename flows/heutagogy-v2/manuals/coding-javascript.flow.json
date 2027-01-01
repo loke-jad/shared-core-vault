@@ -114,5 +114,117 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "javascript_start",
+      "to": "javascript_budget",
+      "type": "next"
+    },
+    {
+      "from": "javascript_budget",
+      "to": "javascript_symptom",
+      "type": "next"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_return",
+      "to": "javascript_end",
+      "type": "next"
+    },
+    {
+      "from": "javascript_c0",
+      "to": "javascript_f0",
+      "type": "next"
+    },
+    {
+      "from": "javascript_f0",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_c1",
+      "to": "javascript_f1",
+      "type": "next"
+    },
+    {
+      "from": "javascript_f1",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_c2",
+      "to": "javascript_f2",
+      "type": "next"
+    },
+    {
+      "from": "javascript_f2",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_c3",
+      "to": "javascript_f3",
+      "type": "next"
+    },
+    {
+      "from": "javascript_f3",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_c4",
+      "to": "javascript_f4",
+      "type": "next"
+    },
+    {
+      "from": "javascript_f4",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_bm25",
+      "to": "javascript_return",
+      "type": "next"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_c0",
+      "type": "branch",
+      "label": "AssertionError with actual and expected"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_c1",
+      "type": "branch",
+      "label": "Numbers sorted as text, or input array changed"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_c2",
+      "type": "branch",
+      "label": "Strings with numbers sorted in dictionary order"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_c3",
+      "type": "branch",
+      "label": "Merging nested objects overwrites or shares references"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_c4",
+      "type": "branch",
+      "label": "ReferenceError: <name> is not defined"
+    },
+    {
+      "from": "javascript_symptom",
+      "to": "javascript_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }
