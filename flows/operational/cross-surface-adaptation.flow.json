@@ -112,7 +112,7 @@
       "type": "step",
       "parent": "s12",
       "branch": 2,
-      "text": "Wire progressive permission prompts, Push API/APNs/FCM, Web App Manifest, and native Share Sheets (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps | https://developer.mozilla.org/en-US/docs/Web/API/Push_API)"
+      "text": "Wire progressive permission prompts, Push API/APNs/FCM, the Web App Manifest, and native Share Sheets."
     },
     {
       "id": "s16",
@@ -169,7 +169,7 @@
       "type": "step",
       "parent": "s22",
       "branch": 0,
-      "text": "Sign off surface readiness with compatibility matrix (min OS, browser, API schema version)"
+      "text": "Sign off surface readiness only if core CRUD, auth, offline, and error states match the compatibility matrix (min OS, browser, API schema)."
     },
     {
       "id": "s24",
@@ -304,6 +304,76 @@
       "type": "next"
     },
     {
+      "from": "s5",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s29",
+      "to": "s32",
+      "type": "next"
+    },
+    {
+      "from": "s30",
+      "to": "s31",
+      "type": "next"
+    },
+    {
       "from": "s4",
       "to": "s5",
       "type": "branch",
@@ -316,9 +386,9 @@
       "label": "Coupled - refactor core"
     },
     {
-      "from": "s6",
-      "to": "s7",
-      "type": "next"
+      "from": "s7",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s8",
@@ -369,9 +439,9 @@
       "label": "Accessibility gaps found"
     },
     {
-      "from": "s19",
-      "to": "s20",
-      "type": "next"
+      "from": "s20",
+      "to": "s16",
+      "type": "loop"
     },
     {
       "from": "s22",
@@ -386,9 +456,9 @@
       "label": "Sync or link regressions"
     },
     {
-      "from": "s24",
-      "to": "s25",
-      "type": "next"
+      "from": "s25",
+      "to": "s21",
+      "type": "loop"
     },
     {
       "from": "s28",
@@ -401,26 +471,6 @@
       "to": "s30",
       "type": "branch",
       "label": "Surface-specific anomaly"
-    },
-    {
-      "from": "s30",
-      "to": "s31",
-      "type": "next"
-    },
-    {
-      "from": "s7",
-      "to": "s3",
-      "type": "loop"
-    },
-    {
-      "from": "s20",
-      "to": "s16",
-      "type": "loop"
-    },
-    {
-      "from": "s25",
-      "to": "s21",
-      "type": "loop"
     },
     {
       "from": "s31",

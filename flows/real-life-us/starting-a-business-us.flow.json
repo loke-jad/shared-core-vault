@@ -128,7 +128,7 @@
     {
       "id": "s19",
       "type": "step",
-      "text": "Register for city/county business tax certificate or home-occupation permit, and file a Fictitious Business Name (DBA) if operating under a brand name different from the LLC legal name (https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits)",
+      "text": "Register city/county permits and a DBA if needed. Check current FinCEN BOI reporting rules for domestic companies; those rules changed in 2025, so confirm whether a filing is still required.",
       "parent": "s17",
       "branch": 1
     },
@@ -238,6 +238,56 @@
       "type": "next"
     },
     {
+      "from": "s4",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s8",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s19",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
       "from": "s3",
       "to": "s4",
       "type": "parallel",
@@ -268,9 +318,9 @@
       "label": "Conflict found (rename)"
     },
     {
-      "from": "s9",
-      "to": "s10",
-      "type": "next"
+      "from": "s10",
+      "to": "s3",
+      "type": "loop"
     },
     {
       "from": "s17",
@@ -301,16 +351,6 @@
       "to": "s23",
       "type": "branch",
       "label": "Item pending (resolve)"
-    },
-    {
-      "from": "s23",
-      "to": "s24",
-      "type": "next"
-    },
-    {
-      "from": "s10",
-      "to": "s3",
-      "type": "loop"
     },
     {
       "from": "s24",

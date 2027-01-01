@@ -1,0 +1,559 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Run with checks",
+      "start": "rwc_start",
+      "nodes": [
+        {
+          "id": "rwc_start",
+          "type": "trigger",
+          "text": "When the user invokes any target flow with quality checks",
+          "starts_by": "manual"
+        },
+        {
+          "id": "rwc_pre",
+          "type": "step",
+          "text": "Run the \"Pre-flight\" flow",
+          "runs_flow": "Pre-flight"
+        },
+        {
+          "id": "rwc_target",
+          "type": "step",
+          "text": "Execute the selected target flow using the locked Order Spec and record every node fired in the run log (in a concrete wrapper instance, set this step to: Run the <Target Flow Name> flow)"
+        },
+        {
+          "id": "rwc_post",
+          "type": "step",
+          "text": "Run the \"Post-flight\" flow",
+          "runs_flow": "Post-flight"
+        },
+        {
+          "id": "rwc_end",
+          "type": "end",
+          "text": "Wrapped flow run complete and delivered"
+        }
+      ],
+      "edges": [
+        {
+          "from": "rwc_start",
+          "to": "rwc_pre",
+          "type": "next"
+        },
+        {
+          "from": "rwc_pre",
+          "to": "rwc_target",
+          "type": "next"
+        },
+        {
+          "from": "rwc_target",
+          "to": "rwc_post",
+          "type": "next"
+        },
+        {
+          "from": "rwc_post",
+          "to": "rwc_end",
+          "type": "next"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Pre-flight",
+      "start": "pf_start",
+      "nodes": [
+        {
+          "id": "pf_start",
+          "type": "trigger",
+          "text": "When a user request arrives for a flow run",
+          "starts_by": "manual"
+        },
+        {
+          "id": "pf_timer",
+          "type": "step",
+          "text": "Record start_time (ISO-8601), target flow name, and raw request in run_context"
+        },
+        {
+          "id": "pf_vague",
+          "type": "decision",
+          "text": "Does the request have vague goals, missing inputs, or unstated constraints?",
+          "branches": [
+            "Yes — clarify",
+            "No — clear"
+          ]
+        },
+        {
+          "id": "pf_qa_ask",
+          "type": "step",
+          "text": "Ask concise numbered clarifying questions targeting each ambiguity (up to 3 rounds)",
+          "parent": "pf_vague",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_ans",
+          "type": "decision",
+          "text": "Did the user answer all ambiguities within the 3-round limit?",
+          "branches": [
+            "Answered",
+            "Unanswered / max 3 rounds"
+          ],
+          "parent": "pf_vague",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_rec",
+          "type": "step",
+          "text": "Record user clarifications into run_context",
+          "parent": "pf_qa_ans",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_assume",
+          "type": "step",
+          "text": "Proceed with explicit assumptions documented in run_context and flagged for the user",
+          "parent": "pf_qa_ans",
+          "branch": 1
+        },
+        {
+          "id": "pf_clear",
+          "type": "step",
+          "text": "Confirm request scope and inputs are complete",
+          "parent": "pf_vague",
+          "branch": 1
+        },
+        {
+          "id": "pf_vocab_extract",
+          "type": "step",
+          "text": "List key domain terms, acronyms, and output nouns from the request and target flow"
+        },
+        {
+          "id": "pf_vocab_check",
+          "type": "decision",
+          "text": "Are all key terms unambiguous and matched to the domain glossary or user intent?",
+          "branches": [
+            "Needs alignment",
+            "Aligned"
+          ]
+        },
+        {
+          "id": "pf_vocab_align",
+          "type": "step",
+          "text": "Restate key terms with glossary definitions and confirm with the user (up to 2 rounds; if unanswered, lock glossary definitions as assumptions)",
+          "parent": "pf_vocab_check",
+          "branch": 0
+        },
+        {
+          "id": "pf_vocab_ok",
+          "type": "step",
+          "text": "Lock verified vocabulary definitions into run_context",
+          "parent": "pf_vocab_check",
+          "branch": 1
+        },
+        {
+          "id": "pf_spec",
+          "type": "step",
+          "text": "Write numbered Order Spec (item #, requirement, pass criterion, expected artifact) into run_context for Post-flight"
+        },
+        {
+          "id": "pf_end",
+          "type": "end",
+          "text": "Pre-flight complete: timer started, vocabulary aligned, and Order Spec locked"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pf_start",
+          "to": "pf_timer",
+          "type": "next"
+        },
+        {
+          "from": "pf_timer",
+          "to": "pf_vague",
+          "type": "next"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_extract",
+          "to": "pf_vocab_check",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_spec",
+          "to": "pf_end",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_ask",
+          "to": "pf_qa_ans",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_rec",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_assume",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_clear",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_align",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_ok",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_qa_ask",
+          "type": "branch",
+          "label": "Yes — clarify"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_clear",
+          "type": "branch",
+          "label": "No — clear"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_qa_rec",
+          "type": "branch",
+          "label": "Answered"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_qa_assume",
+          "type": "branch",
+          "label": "Unanswered / max 3 rounds"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_vocab_align",
+          "type": "branch",
+          "label": "Needs alignment"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_vocab_ok",
+          "type": "branch",
+          "label": "Aligned"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Post-flight",
+      "start": "po_start",
+      "nodes": [
+        {
+          "id": "po_start",
+          "type": "trigger",
+          "text": "When the target flow completes its run",
+          "starts_by": "manual"
+        },
+        {
+          "id": "po_time",
+          "type": "step",
+          "text": "Record end_time and compute duration_sec from Pre-flight start_time"
+        },
+        {
+          "id": "po_verify",
+          "type": "parallel",
+          "text": "Run independent output and execution verification checks (up to 2 fix rounds)",
+          "branches": [
+            "Order spec item-by-item",
+            "Run log execution audit"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "po_spec_chk",
+          "type": "step",
+          "text": "Verify the produced output against every numbered item in the Pre-flight Order Spec (pass/fail + evidence)",
+          "parent": "po_verify",
+          "branch": 0
+        },
+        {
+          "id": "po_exec_chk",
+          "type": "step",
+          "text": "Audit the run log: confirm every required node fired with no skipped steps, no unhandled errors, and no silent fallbacks",
+          "parent": "po_verify",
+          "branch": 1
+        },
+        {
+          "id": "po_gate",
+          "type": "decision",
+          "text": "Did both the Order Spec check and Execution audit pass with zero open defects?",
+          "branches": [
+            "Failed — fixable",
+            "All passed"
+          ]
+        },
+        {
+          "id": "po_fix_lim",
+          "type": "decision",
+          "text": "Are fix rounds remaining (max 2 fix rounds)?",
+          "branches": [
+            "Fix and re-verify (up to 2 rounds)",
+            "Max rounds reached"
+          ],
+          "parent": "po_gate",
+          "branch": 0
+        },
+        {
+          "id": "po_fix_step",
+          "type": "step",
+          "text": "Patch the failed Order Spec items or re-run the skipped/errored steps and update the run log",
+          "parent": "po_fix_lim",
+          "branch": 0
+        },
+        {
+          "id": "po_fix_loop",
+          "type": "goto",
+          "text": "Go back to verification checks (up to 2 fix rounds max)",
+          "goto": "po_verify",
+          "parent": "po_fix_lim",
+          "branch": 0
+        },
+        {
+          "id": "po_shortfalls",
+          "type": "step",
+          "text": "Set status = FAIL_WITH_SHORTFALLS and compile an explicit list of unmet Order Spec items and execution errors",
+          "parent": "po_fix_lim",
+          "branch": 1
+        },
+        {
+          "id": "po_pass",
+          "type": "step",
+          "text": "Set status = PASS and attach item-by-item verification evidence",
+          "parent": "po_gate",
+          "branch": 1
+        },
+        {
+          "id": "po_wrap",
+          "type": "parallel",
+          "text": "Capture lessons and record run timing in parallel",
+          "branches": [
+            "Learning capture",
+            "Time-to-output log"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "po_learn_q",
+          "type": "decision",
+          "text": "Did this run surface a reusable lesson (pitfall, better heuristic, or edge case)?",
+          "branches": [
+            "Yes — stage lesson",
+            "No new lesson"
+          ],
+          "parent": "po_wrap",
+          "branch": 0
+        },
+        {
+          "id": "po_learn_save",
+          "type": "step",
+          "text": "Append dated lesson card to lessons/staged-lessons.md for human review (never auto-merge into shared core)",
+          "parent": "po_learn_q",
+          "branch": 0
+        },
+        {
+          "id": "po_learn_no",
+          "type": "step",
+          "text": "Record no_new_lesson in the run summary",
+          "parent": "po_learn_q",
+          "branch": 1
+        },
+        {
+          "id": "po_log_time",
+          "type": "step",
+          "text": "Append row to logs/flow-run-times.csv (columns: date,flow,start,end,duration_sec,pass_fail,notes)",
+          "parent": "po_wrap",
+          "branch": 1
+        },
+        {
+          "id": "po_deliver",
+          "type": "step",
+          "text": "Deliver the final output to the user with the Order Spec checklist, elapsed time, and any explicit Shortfalls list"
+        },
+        {
+          "id": "po_end",
+          "type": "end",
+          "text": "Post-flight complete: verified, lessons staged, timing logged, and delivered"
+        }
+      ],
+      "edges": [
+        {
+          "from": "po_start",
+          "to": "po_time",
+          "type": "next"
+        },
+        {
+          "from": "po_time",
+          "to": "po_verify",
+          "type": "next"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_deliver",
+          "to": "po_end",
+          "type": "next"
+        },
+        {
+          "from": "po_spec_chk",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_exec_chk",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_fix_step",
+          "to": "po_fix_loop",
+          "type": "next"
+        },
+        {
+          "from": "po_shortfalls",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_pass",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_learn_save",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_learn_no",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_log_time",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_spec_chk",
+          "type": "parallel",
+          "label": "Order spec item-by-item"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_exec_chk",
+          "type": "parallel",
+          "label": "Run log execution audit"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_fix_lim",
+          "type": "branch",
+          "label": "Failed — fixable"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_pass",
+          "type": "branch",
+          "label": "All passed"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_fix_step",
+          "type": "branch",
+          "label": "Fix and re-verify (up to 2 rounds)"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_shortfalls",
+          "type": "branch",
+          "label": "Max rounds reached"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_fix_loop",
+          "to": "po_verify",
+          "type": "loop"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_learn_q",
+          "type": "parallel",
+          "label": "Learning capture"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_log_time",
+          "type": "parallel",
+          "label": "Time-to-output log"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_learn_save",
+          "type": "branch",
+          "label": "Yes — stage lesson"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_learn_no",
+          "type": "branch",
+          "label": "No new lesson"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_deliver",
+          "type": "next"
+        }
+      ]
+    }
+  ]
+}

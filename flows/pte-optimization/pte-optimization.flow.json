@@ -3,18 +3,18 @@
   "flows": [
     {
       "format": "flow/2",
-      "name": "PTE Optimization as Run (Qwen3-8B)",
+      "name": "Archive: PTE Optimization as Run (Qwen3-8B)",
       "start": "t1",
       "nodes": [
         {
           "id": "t1",
           "type": "trigger",
-          "text": "When reconstructing the 02-pte-tuning optimization actually run on Qwen3-8B"
+          "text": "Archive reconstruction of the 02-pte-tuning run on Qwen3-8B; this is a historical record, not a live runnable workflow"
         },
         {
           "id": "s2",
           "type": "step",
-          "text": "Historical record of executed 02-pte-tuning work, from its scripts, pte-runs and q4-runs. Future proposals are kept apart in the unlinked Strix Halo flow."
+          "text": "Historical record of executed 02-pte-tuning work. This archive is not a runnable template. The Strix Halo flow is a separate archived proposal."
         },
         {
           "id": "s3",
@@ -44,10 +44,46 @@
         {
           "id": "e8",
           "type": "end",
-          "text": "Stop at the recorded state: Round 2 held-out eval incomplete, 9/23 passed, 13 of 36 tasks not run"
+          "text": "Archive end: recorded run stopped incomplete. Round 2 eval 9/23 passed; 13 of 36 tasks were not run."
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "e8",
+          "type": "next"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -57,12 +93,12 @@
         {
           "id": "t9",
           "type": "trigger",
-          "text": "When starting from the upstream 02-pte-tuning baseline (063d4e43)"
+          "text": "Archive: starting from the upstream 02-pte-tuning baseline. BF16 adapter training needs a 24 GiB GPU."
         },
         {
           "id": "s10",
           "type": "step",
-          "text": "Upstream repo run, recorded in metrics.json: original BF16 PTE adapters were trained on an RTX 3090 24 GiB and the C demo ran on AMD EPYC 7642; local experiments came later on an 8-vCPU CPU box."
+          "text": "Historical record: original BF16 PTE adapters were trained on a 24 GiB GPU; the C demo ran on CPU. Local later experiments used an 8-vCPU CPU box. This is not a live training recipe."
         },
         {
           "id": "s11",
@@ -77,7 +113,7 @@
         {
           "id": "s13",
           "type": "step",
-          "text": "train_eval.py and pte_module.PTEGateLinear trained separate sql_json and style_math PTE adapters in swap mode on 8 gate_proj layers: 12, 15, 18, 21, 24, 27, 30, 33."
+          "text": "Historical record: sql_json and style_math PTE adapters were trained in swap mode on 8 gate_proj layers. Requires >=24 GiB GPU; not runnable on a CPU-only box."
         },
         {
           "id": "s14",
@@ -185,7 +221,130 @@
           "text": "Return to the main pipeline with the BF16 adapters and the native MMU library"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s13",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "d21",
+          "type": "next"
+        },
+        {
+          "from": "d21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s25",
+          "to": "d28",
+          "type": "next"
+        },
+        {
+          "from": "d28",
+          "to": "e29",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s26",
+          "to": "e29",
+          "type": "next"
+        },
+        {
+          "from": "s27",
+          "to": "e29",
+          "type": "next"
+        },
+        {
+          "from": "d21",
+          "to": "s16",
+          "type": "branch",
+          "label": "Learned PTE swaps"
+        },
+        {
+          "from": "d21",
+          "to": "e17",
+          "type": "branch",
+          "label": "Random PTE control"
+        },
+        {
+          "from": "d21",
+          "to": "e18",
+          "type": "branch",
+          "label": "LoRA rank-8 baseline"
+        },
+        {
+          "from": "d21",
+          "to": "e19",
+          "type": "branch",
+          "label": "Qwen3-0.6B SQL trial"
+        },
+        {
+          "from": "d21",
+          "to": "e20",
+          "type": "branch",
+          "label": "CUDA VMM probe"
+        },
+        {
+          "from": "d28",
+          "to": "s26",
+          "type": "branch",
+          "label": "Default remap"
+        },
+        {
+          "from": "d28",
+          "to": "s27",
+          "type": "branch",
+          "label": "Cached views"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -346,7 +505,147 @@
           "text": "Return to the main pipeline with the frozen G1_int8 base"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
+          "from": "s31",
+          "to": "d35",
+          "type": "next"
+        },
+        {
+          "from": "d35",
+          "to": "s36",
+          "type": "next"
+        },
+        {
+          "from": "s36",
+          "to": "s37",
+          "type": "next"
+        },
+        {
+          "from": "s37",
+          "to": "s38",
+          "type": "next"
+        },
+        {
+          "from": "s38",
+          "to": "d43",
+          "type": "next"
+        },
+        {
+          "from": "d43",
+          "to": "s44",
+          "type": "next"
+        },
+        {
+          "from": "s44",
+          "to": "s45",
+          "type": "next"
+        },
+        {
+          "from": "s45",
+          "to": "s46",
+          "type": "next"
+        },
+        {
+          "from": "s46",
+          "to": "s47",
+          "type": "next"
+        },
+        {
+          "from": "s47",
+          "to": "s48",
+          "type": "next"
+        },
+        {
+          "from": "s48",
+          "to": "s49",
+          "type": "next"
+        },
+        {
+          "from": "s49",
+          "to": "d52",
+          "type": "next"
+        },
+        {
+          "from": "d52",
+          "to": "e53",
+          "type": "next"
+        },
+        {
+          "from": "s34",
+          "to": "s36",
+          "type": "next"
+        },
+        {
+          "from": "s42",
+          "to": "s44",
+          "type": "next"
+        },
+        {
+          "from": "s51",
+          "to": "e53",
+          "type": "next"
+        },
+        {
+          "from": "d35",
+          "to": "e32",
+          "type": "branch",
+          "label": "Native GGUF Q4_K_M"
+        },
+        {
+          "from": "d35",
+          "to": "e33",
+          "type": "branch",
+          "label": "Full BF16 on this box"
+        },
+        {
+          "from": "d35",
+          "to": "s34",
+          "type": "branch",
+          "label": "Custom page-aligned Q4"
+        },
+        {
+          "from": "d43",
+          "to": "e39",
+          "type": "branch",
+          "label": "A-D: gates and adapted MLPs"
+        },
+        {
+          "from": "d43",
+          "to": "e40",
+          "type": "branch",
+          "label": "E and F"
+        },
+        {
+          "from": "d43",
+          "to": "e41",
+          "type": "branch",
+          "label": "G0"
+        },
+        {
+          "from": "d43",
+          "to": "s42",
+          "type": "branch",
+          "label": "G1 selected"
+        },
+        {
+          "from": "d52",
+          "to": "e50",
+          "type": "branch",
+          "label": "Full 8-layer CPU QAT"
+        },
+        {
+          "from": "d52",
+          "to": "s51",
+          "type": "branch",
+          "label": "Keep G1_int8 without QAT"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -501,7 +800,155 @@
           "text": "Return to the main pipeline"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t54",
+          "to": "s55",
+          "type": "next"
+        },
+        {
+          "from": "s55",
+          "to": "s56",
+          "type": "next"
+        },
+        {
+          "from": "s56",
+          "to": "s57",
+          "type": "next"
+        },
+        {
+          "from": "s57",
+          "to": "s58",
+          "type": "next"
+        },
+        {
+          "from": "s58",
+          "to": "s59",
+          "type": "next"
+        },
+        {
+          "from": "s59",
+          "to": "s60",
+          "type": "next"
+        },
+        {
+          "from": "s60",
+          "to": "s61",
+          "type": "next"
+        },
+        {
+          "from": "s61",
+          "to": "s62",
+          "type": "next"
+        },
+        {
+          "from": "s62",
+          "to": "s63",
+          "type": "next"
+        },
+        {
+          "from": "s63",
+          "to": "s64",
+          "type": "next"
+        },
+        {
+          "from": "s64",
+          "to": "d68",
+          "type": "next"
+        },
+        {
+          "from": "d68",
+          "to": "s69",
+          "type": "next"
+        },
+        {
+          "from": "s69",
+          "to": "s70",
+          "type": "next"
+        },
+        {
+          "from": "s70",
+          "to": "d73",
+          "type": "next"
+        },
+        {
+          "from": "d73",
+          "to": "d76",
+          "type": "next"
+        },
+        {
+          "from": "d76",
+          "to": "e77",
+          "type": "next"
+        },
+        {
+          "from": "s67",
+          "to": "s69",
+          "type": "next"
+        },
+        {
+          "from": "s71",
+          "to": "d76",
+          "type": "next"
+        },
+        {
+          "from": "s72",
+          "to": "d76",
+          "type": "next"
+        },
+        {
+          "from": "s74",
+          "to": "e77",
+          "type": "next"
+        },
+        {
+          "from": "s75",
+          "to": "e77",
+          "type": "next"
+        },
+        {
+          "from": "d68",
+          "to": "e65",
+          "type": "branch",
+          "label": "1A trained critic adapter"
+        },
+        {
+          "from": "d68",
+          "to": "e66",
+          "type": "branch",
+          "label": "1B base few-shot critic"
+        },
+        {
+          "from": "d68",
+          "to": "s67",
+          "type": "branch",
+          "label": "Measured flip cost"
+        },
+        {
+          "from": "d73",
+          "to": "s71",
+          "type": "branch",
+          "label": "Mid+late L21, L33"
+        },
+        {
+          "from": "d73",
+          "to": "s72",
+          "type": "branch",
+          "label": "Late-only L30, L33 retained"
+        },
+        {
+          "from": "d76",
+          "to": "s74",
+          "type": "branch",
+          "label": "First resume: 9.8828125"
+        },
+        {
+          "from": "d76",
+          "to": "s75",
+          "type": "branch",
+          "label": "Final rerun: 0.0"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -616,7 +1063,119 @@
           "text": "Return to the main pipeline"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t78",
+          "to": "s79",
+          "type": "next"
+        },
+        {
+          "from": "s79",
+          "to": "s80",
+          "type": "next"
+        },
+        {
+          "from": "s80",
+          "to": "s81",
+          "type": "next"
+        },
+        {
+          "from": "s81",
+          "to": "s82",
+          "type": "next"
+        },
+        {
+          "from": "s82",
+          "to": "d87",
+          "type": "next"
+        },
+        {
+          "from": "d87",
+          "to": "s88",
+          "type": "next"
+        },
+        {
+          "from": "s88",
+          "to": "s89",
+          "type": "next"
+        },
+        {
+          "from": "s89",
+          "to": "d92",
+          "type": "next"
+        },
+        {
+          "from": "d92",
+          "to": "s93",
+          "type": "next"
+        },
+        {
+          "from": "s93",
+          "to": "e94",
+          "type": "next"
+        },
+        {
+          "from": "s83",
+          "to": "s88",
+          "type": "next"
+        },
+        {
+          "from": "s84",
+          "to": "s88",
+          "type": "next"
+        },
+        {
+          "from": "s85",
+          "to": "s88",
+          "type": "next"
+        },
+        {
+          "from": "s86",
+          "to": "s88",
+          "type": "next"
+        },
+        {
+          "from": "s91",
+          "to": "s93",
+          "type": "next"
+        },
+        {
+          "from": "d87",
+          "to": "s83",
+          "type": "branch",
+          "label": "R1 single-shot"
+        },
+        {
+          "from": "d87",
+          "to": "s84",
+          "type": "branch",
+          "label": "R2 base repair"
+        },
+        {
+          "from": "d87",
+          "to": "s85",
+          "type": "branch",
+          "label": "R3 critic_pte repair"
+        },
+        {
+          "from": "d87",
+          "to": "s86",
+          "type": "branch",
+          "label": "R4 self-directed"
+        },
+        {
+          "from": "d92",
+          "to": "e90",
+          "type": "branch",
+          "label": "240 tokens: not retained"
+        },
+        {
+          "from": "d92",
+          "to": "s91",
+          "type": "branch",
+          "label": "1024 / 1024 / 256 tokens"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -821,14 +1380,220 @@
         {
           "id": "e123",
           "type": "end",
-          "text": "Stop: closed-loop Round 2 is partial; no final 36-task score exists"
+          "text": "Archive end: closed-loop Round 2 stopped incomplete; no final 36-task score exists"
         }
       ],
       "edges": [
         {
+          "from": "t95",
+          "to": "s96",
+          "type": "next"
+        },
+        {
+          "from": "s96",
+          "to": "s97",
+          "type": "next"
+        },
+        {
+          "from": "s97",
+          "to": "l_pick",
+          "type": "next"
+        },
+        {
+          "from": "l_pick",
+          "to": "s98",
+          "type": "next"
+        },
+        {
+          "from": "s98",
+          "to": "d102",
+          "type": "next"
+        },
+        {
+          "from": "d102",
+          "to": "s103",
+          "type": "next"
+        },
+        {
+          "from": "s103",
+          "to": "d106",
+          "type": "next"
+        },
+        {
+          "from": "d106",
+          "to": "s107",
+          "type": "next"
+        },
+        {
+          "from": "s107",
+          "to": "d110",
+          "type": "next"
+        },
+        {
+          "from": "d110",
+          "to": "s111",
+          "type": "next"
+        },
+        {
+          "from": "s111",
+          "to": "s112",
+          "type": "next"
+        },
+        {
+          "from": "s112",
+          "to": "s113",
+          "type": "next"
+        },
+        {
+          "from": "s113",
+          "to": "s114",
+          "type": "next"
+        },
+        {
+          "from": "s114",
+          "to": "l_eval",
+          "type": "next"
+        },
+        {
+          "from": "l_eval",
+          "to": "d117",
+          "type": "next"
+        },
+        {
+          "from": "d117",
+          "to": "s118",
+          "type": "next"
+        },
+        {
+          "from": "s118",
+          "to": "d121",
+          "type": "next"
+        },
+        {
+          "from": "d121",
+          "to": "s122",
+          "type": "next"
+        },
+        {
+          "from": "s122",
+          "to": "e123",
+          "type": "next"
+        },
+        {
+          "from": "s99",
+          "to": "s103",
+          "type": "next"
+        },
+        {
+          "from": "s100",
+          "to": "s103",
+          "type": "next"
+        },
+        {
+          "from": "s101",
+          "to": "s103",
+          "type": "next"
+        },
+        {
+          "from": "s105",
+          "to": "s107",
+          "type": "next"
+        },
+        {
+          "from": "s108",
+          "to": "s111",
+          "type": "next"
+        },
+        {
+          "from": "s109",
+          "to": "s111",
+          "type": "next"
+        },
+        {
+          "from": "s115",
+          "to": "s118",
+          "type": "next"
+        },
+        {
+          "from": "s116",
+          "to": "s118",
+          "type": "next"
+        },
+        {
+          "from": "s120",
+          "to": "s122",
+          "type": "next"
+        },
+        {
+          "from": "d102",
+          "to": "s99",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "d102",
+          "to": "s100",
+          "type": "branch",
+          "label": "Fail, repair"
+        },
+        {
+          "from": "d102",
+          "to": "s101",
+          "type": "branch",
+          "label": "Fail, defer"
+        },
+        {
+          "from": "d106",
+          "to": "g104",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "d106",
+          "to": "s105",
+          "type": "branch",
+          "label": "No"
+        },
+        {
           "from": "g104",
           "to": "l_pick",
           "type": "loop"
+        },
+        {
+          "from": "d110",
+          "to": "s108",
+          "type": "branch",
+          "label": "Yes, 25 traces"
+        },
+        {
+          "from": "d110",
+          "to": "s109",
+          "type": "branch",
+          "label": "Code-defined minimum"
+        },
+        {
+          "from": "d117",
+          "to": "s115",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "d117",
+          "to": "s116",
+          "type": "branch",
+          "label": "Fail"
+        },
+        {
+          "from": "d121",
+          "to": "g119",
+          "type": "branch",
+          "label": "Continue while tasks remain"
+        },
+        {
+          "from": "d121",
+          "to": "s120",
+          "type": "branch",
+          "label": "Recorded stop at 23/36"
         },
         {
           "from": "g119",
@@ -839,13 +1604,13 @@
     },
     {
       "format": "flow/2",
-      "name": "Next: Strix Halo plan",
+      "name": "Proposal (archived): Strix Halo plan",
       "start": "t124",
       "nodes": [
         {
           "id": "t124",
           "type": "trigger",
-          "text": "FUTURE PLAN ONLY, not executed: proposed next steps from pte-plan.md"
+          "text": "PROPOSAL / ARCHIVED PLAN ONLY, not executed and not a runnable flow: Strix Halo steps from the design notes"
         },
         {
           "id": "s125",
@@ -939,10 +1704,106 @@
         {
           "id": "e139",
           "type": "end",
-          "text": "End of future plan; nothing in this flow was executed as part of the recorded Qwen3-8B pipeline"
+          "text": "End of archived proposal; nothing in this flow was executed, and the target hardware is not part of the recorded run"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "t124",
+          "to": "s125",
+          "type": "next"
+        },
+        {
+          "from": "s125",
+          "to": "d129",
+          "type": "next"
+        },
+        {
+          "from": "d129",
+          "to": "s130",
+          "type": "next"
+        },
+        {
+          "from": "s130",
+          "to": "s131",
+          "type": "next"
+        },
+        {
+          "from": "s131",
+          "to": "s132",
+          "type": "next"
+        },
+        {
+          "from": "s132",
+          "to": "s133",
+          "type": "next"
+        },
+        {
+          "from": "s133",
+          "to": "d136",
+          "type": "next"
+        },
+        {
+          "from": "d136",
+          "to": "s137",
+          "type": "next"
+        },
+        {
+          "from": "s137",
+          "to": "s138",
+          "type": "next"
+        },
+        {
+          "from": "s138",
+          "to": "e139",
+          "type": "next"
+        },
+        {
+          "from": "s126",
+          "to": "s130",
+          "type": "next"
+        },
+        {
+          "from": "s134",
+          "to": "s137",
+          "type": "next"
+        },
+        {
+          "from": "s135",
+          "to": "s137",
+          "type": "next"
+        },
+        {
+          "from": "d129",
+          "to": "s126",
+          "type": "branch",
+          "label": "Mistral 5 Nano"
+        },
+        {
+          "from": "d129",
+          "to": "e127",
+          "type": "branch",
+          "label": "Qwen 3.8 Flash Next"
+        },
+        {
+          "from": "d129",
+          "to": "e128",
+          "type": "branch",
+          "label": "DeepSeek V4.1 Flash"
+        },
+        {
+          "from": "d136",
+          "to": "s134",
+          "type": "branch",
+          "label": "Pass"
+        },
+        {
+          "from": "d136",
+          "to": "s135",
+          "type": "branch",
+          "label": "Fail"
+        }
+      ]
     }
   ]
 }

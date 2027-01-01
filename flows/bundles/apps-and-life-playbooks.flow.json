@@ -164,10 +164,51 @@
         },
         {
           "id": "s24",
-          "type": "step",
-          "text": "Pause writes if schema corrupted, apply a forward-fix revert migration or restore via PITR / backup snapshot, and redeploy prior Edge Function commit (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)",
+          "type": "decision",
+          "text": "Which production failure needs recovery?",
+          "branches": [
+            "Schema corrupted",
+            "Logic bug",
+            "Edge Function regression",
+            "Other or mixed failure"
+          ],
           "parent": "s22",
           "branch": 1
+        },
+        {
+          "id": "s24a",
+          "type": "step",
+          "text": "Pause writes because the schema is corrupted",
+          "parent": "s24",
+          "branch": 0
+        },
+        {
+          "id": "s24b",
+          "type": "step",
+          "text": "Restore via PITR or the latest backup snapshot, then confirm the restored schema",
+          "parent": "s24",
+          "branch": 0
+        },
+        {
+          "id": "s24c",
+          "type": "step",
+          "text": "Apply a forward-fix revert migration for the logic bug and re-run the failing checks",
+          "parent": "s24",
+          "branch": 1
+        },
+        {
+          "id": "s24d",
+          "type": "step",
+          "text": "Redeploy the prior Edge Function commit and re-check function health",
+          "parent": "s24",
+          "branch": 2
+        },
+        {
+          "id": "s24e",
+          "type": "step",
+          "text": "Pause writes if needed, apply the matching recovery, and record the mixed failure",
+          "parent": "s24",
+          "branch": 3
         },
         {
           "id": "s25",
@@ -250,6 +291,76 @@
           "type": "next"
         },
         {
+          "from": "s8",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s24a",
+          "to": "s24b",
+          "type": "next"
+        },
+        {
+          "from": "s24b",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s24c",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s24d",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s24e",
+          "to": "s25",
+          "type": "next"
+        },
+        {
           "from": "s7",
           "to": "s8",
           "type": "branch",
@@ -262,9 +373,9 @@
           "label": "Fail (fix & retry)"
         },
         {
-          "from": "s9",
-          "to": "s10",
-          "type": "next"
+          "from": "s10",
+          "to": "s4",
+          "type": "loop"
         },
         {
           "from": "s11",
@@ -297,9 +408,9 @@
           "label": "Fail (patch & retest)"
         },
         {
-          "from": "s18",
-          "to": "s19",
-          "type": "next"
+          "from": "s19",
+          "to": "s15",
+          "type": "loop"
         },
         {
           "from": "s22",
@@ -315,18 +426,27 @@
         },
         {
           "from": "s24",
-          "to": "s25",
-          "type": "next"
+          "to": "s24a",
+          "type": "branch",
+          "label": "Schema corrupted"
         },
         {
-          "from": "s10",
-          "to": "s4",
-          "type": "loop"
+          "from": "s24",
+          "to": "s24c",
+          "type": "branch",
+          "label": "Logic bug"
         },
         {
-          "from": "s19",
-          "to": "s15",
-          "type": "loop"
+          "from": "s24",
+          "to": "s24d",
+          "type": "branch",
+          "label": "Edge Function regression"
+        },
+        {
+          "from": "s24",
+          "to": "s24e",
+          "type": "branch",
+          "label": "Other or mixed failure"
         },
         {
           "from": "s25",
@@ -455,14 +575,14 @@
         {
           "id": "s17",
           "type": "step",
-          "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and explicitly share target databases via Connections (https://developers.notion.com/docs/create-a-notion-integration | https://developers.notion.com/guides/get-started/internal-integrations | https://developers.notion.com/docs/authorization)",
+          "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and share target databases via Connections.",
           "parent": "s15",
           "branch": 1
         },
         {
           "id": "s18",
           "type": "step",
-          "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 `X-Notion-Signature` header on every delivery, and enqueue idempotent workers for 3 req/s API rate limits (https://developers.notion.com/reference/webhooks | https://developers.notion.com/reference/webhooks-events-delivery)",
+          "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 X-Notion-Signature header, pin the Notion-Version header, and implement 429 Retry-After backoff.",
           "parent": "s15",
           "branch": 2
         },
@@ -601,6 +721,66 @@
           "type": "next"
         },
         {
+          "from": "s6",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s25",
+          "to": "s28",
+          "type": "next"
+        },
+        {
+          "from": "s26",
+          "to": "s27",
+          "type": "next"
+        },
+        {
           "from": "s5",
           "to": "s6",
           "type": "branch",
@@ -613,9 +793,9 @@
           "label": "Leak found (tighten)"
         },
         {
-          "from": "s7",
-          "to": "s8",
-          "type": "next"
+          "from": "s8",
+          "to": "s4",
+          "type": "loop"
         },
         {
           "from": "s10",
@@ -666,9 +846,9 @@
           "label": "Fail (debug & retry)"
         },
         {
-          "from": "s21",
-          "to": "s22",
-          "type": "next"
+          "from": "s22",
+          "to": "s15",
+          "type": "loop"
         },
         {
           "from": "s24",
@@ -681,21 +861,6 @@
           "to": "s26",
           "type": "branch",
           "label": "Clutter or broken export"
-        },
-        {
-          "from": "s26",
-          "to": "s27",
-          "type": "next"
-        },
-        {
-          "from": "s8",
-          "to": "s4",
-          "type": "loop"
-        },
-        {
-          "from": "s22",
-          "to": "s15",
-          "type": "loop"
         },
         {
           "from": "s27",
@@ -799,14 +964,14 @@
         {
           "id": "s14",
           "type": "step",
-          "text": "Deploy containerized service to Cloud Run (or hardened GCE) with dedicated Service Account, Direct VPC Egress, min/max instance caps, and Secret Manager env mounts (https://docs.cloud.google.com/run/docs/securing/security | https://docs.cloud.google.com/run/docs/configuring/networking-best-practices)",
+          "text": "Deploy to Cloud Run if the service is stateless HTTP; use GKE or hardened GCE for stateful, GPU, or long-lived workloads. Use a dedicated Service Account, Direct VPC Egress, instance caps, and Secret Manager mounts.",
           "parent": "s11",
           "branch": 2
         },
         {
           "id": "s15",
           "type": "step",
-          "text": "Configure structured JSON logs to Cloud Logging, uptime checks and SLO alert policies in Cloud Monitoring, and stack-trace grouping in Error Reporting (https://cloud.google.com/products/observability | https://cloud.google.com/logging/docs | https://cloud.google.com/monitoring/docs | https://cloud.google.com/error-reporting/docs)"
+          "text": "Configure structured JSON logs in Cloud Logging, uptime checks and SLO alerts in Cloud Monitoring, and stack-trace grouping in Error Reporting."
         },
         {
           "id": "s16",
@@ -923,6 +1088,46 @@
           "type": "next"
         },
         {
+          "from": "s7",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
           "from": "s6",
           "to": "s7",
           "type": "branch",
@@ -935,9 +1140,9 @@
           "label": "Gap found (remediate)"
         },
         {
-          "from": "s8",
-          "to": "s9",
-          "type": "next"
+          "from": "s9",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s11",
@@ -970,25 +1175,10 @@
           "label": "Quota hit"
         },
         {
-          "from": "s19",
-          "to": "s20",
-          "type": "next"
-        },
-        {
           "from": "s17",
           "to": "s21",
           "type": "branch",
           "label": "Error or cost spike (rollback)"
-        },
-        {
-          "from": "s21",
-          "to": "s22",
-          "type": "next"
-        },
-        {
-          "from": "s9",
-          "to": "s3",
-          "type": "loop"
         },
         {
           "from": "s20",
@@ -1244,6 +1434,76 @@
           "type": "next"
         },
         {
+          "from": "s3",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
           "from": "s2",
           "to": "s3",
           "type": "parallel",
@@ -1274,9 +1534,9 @@
           "label": "Missing forms (chase or extend)"
         },
         {
-          "from": "s8",
-          "to": "s9",
-          "type": "next"
+          "from": "s9",
+          "to": "s2",
+          "type": "loop"
         },
         {
           "from": "s10",
@@ -1327,25 +1587,10 @@
           "label": "E-file rejected"
         },
         {
-          "from": "s22",
-          "to": "s23",
-          "type": "next"
-        },
-        {
           "from": "s20",
           "to": "s24",
           "type": "branch",
           "label": "Notice or error after acceptance"
-        },
-        {
-          "from": "s24",
-          "to": "s25",
-          "type": "next"
-        },
-        {
-          "from": "s9",
-          "to": "s2",
-          "type": "loop"
         },
         {
           "from": "s23",
@@ -1489,7 +1734,7 @@
         {
           "id": "s19",
           "type": "step",
-          "text": "Register for city/county business tax certificate or home-occupation permit, and file a Fictitious Business Name (DBA) if operating under a brand name different from the LLC legal name (https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits)",
+          "text": "Register city/county permits and a DBA if needed. Check current FinCEN BOI reporting rules for domestic companies; those rules changed in 2025, so confirm whether a filing is still required.",
           "parent": "s17",
           "branch": 1
         },
@@ -1599,6 +1844,56 @@
           "type": "next"
         },
         {
+          "from": "s4",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
           "from": "s3",
           "to": "s4",
           "type": "parallel",
@@ -1629,9 +1924,9 @@
           "label": "Conflict found (rename)"
         },
         {
-          "from": "s9",
-          "to": "s10",
-          "type": "next"
+          "from": "s10",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s17",
@@ -1662,16 +1957,6 @@
           "to": "s23",
           "type": "branch",
           "label": "Item pending (resolve)"
-        },
-        {
-          "from": "s23",
-          "to": "s24",
-          "type": "next"
-        },
-        {
-          "from": "s10",
-          "to": "s3",
-          "type": "loop"
         },
         {
           "from": "s24",
@@ -1750,7 +2035,7 @@
         {
           "id": "s9",
           "type": "step",
-          "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; temporarily thaw only when applying for credit (https://www.usa.gov/credit-freeze | https://www.equifax.com/personal/credit-report-services/credit-freeze/ | https://www.experian.com/freeze/center.html | https://www.transunion.com/credit-freeze)",
+          "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; thaw only when applying for credit.",
           "parent": "s8",
           "branch": 0
         },
@@ -1892,6 +2177,76 @@
           "type": "next"
         },
         {
+          "from": "s3",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
           "from": "s2",
           "to": "s3",
           "type": "parallel",
@@ -1964,25 +2319,10 @@
           "label": "Missing document or freeze gap"
         },
         {
-          "from": "s18",
-          "to": "s19",
-          "type": "next"
-        },
-        {
           "from": "s16",
           "to": "s20",
           "type": "branch",
           "label": "Suspected identity theft or lost ID"
-        },
-        {
-          "from": "s20",
-          "to": "s21",
-          "type": "next"
-        },
-        {
-          "from": "s21",
-          "to": "s22",
-          "type": "next"
         },
         {
           "from": "s19",
@@ -2202,6 +2542,61 @@
           "type": "next"
         },
         {
+          "from": "s5",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
           "from": "s4",
           "to": "s5",
           "type": "parallel",
@@ -2244,35 +2639,10 @@
           "label": "Stalled / lost / no response"
         },
         {
-          "from": "s15",
-          "to": "s16",
-          "type": "next"
-        },
-        {
-          "from": "s16",
-          "to": "s17",
-          "type": "next"
-        },
-        {
-          "from": "s17",
-          "to": "s18",
-          "type": "next"
-        },
-        {
           "from": "s13",
           "to": "s19",
           "type": "branch",
           "label": "Denied or erroneous ruling"
-        },
-        {
-          "from": "s19",
-          "to": "s20",
-          "type": "next"
-        },
-        {
-          "from": "s20",
-          "to": "s21",
-          "type": "next"
         },
         {
           "from": "s18",

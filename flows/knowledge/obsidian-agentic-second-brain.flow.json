@@ -183,7 +183,8 @@
       "type": "goto",
       "text": "Go back to the conflict check after resolving, up to 2 retries",
       "parent": "s27",
-      "branch": 0
+      "branch": 0,
+      "goto": "s27"
     },
     {
       "id": "s30",
@@ -221,7 +222,8 @@
       "type": "goto",
       "text": "Go back to agent session for revision, max 3 rounds",
       "parent": "s31",
-      "branch": 1
+      "branch": 1,
+      "goto": "s25"
     },
     {
       "id": "s35",
@@ -237,8 +239,27 @@
     },
     {
       "id": "s37",
+      "type": "decision",
+      "text": "Continue the daily capture and agent loop, or pause/archive the vault?",
+      "branches": [
+        "Continue daily cycle (up to 365 cycles/yr)",
+        "Pause or stop loop"
+      ]
+    },
+    {
+      "id": "s38",
       "type": "goto",
-      "text": "Go back to the capture loop for the next day of capture and agent sessions (ongoing daily loop)"
+      "text": "Go back to the daily capture loop for the next cycle (up to 365 cycles/yr before annual review)",
+      "goto": "s24",
+      "parent": "s37",
+      "branch": 0
+    },
+    {
+      "id": "s39",
+      "type": "end",
+      "text": "Stop: vault committed, staging queue reviewed, and weekly hygiene recorded",
+      "parent": "s37",
+      "branch": 1
     }
   ],
   "edges": [
@@ -278,12 +299,7 @@
       "type": "next"
     },
     {
-      "from": "s9",
-      "to": "s11",
-      "type": "next"
-    },
-    {
-      "from": "s10",
+      "from": "s8",
       "to": "s11",
       "type": "next"
     },
@@ -293,22 +309,7 @@
       "type": "next"
     },
     {
-      "from": "s13",
-      "to": "s14",
-      "type": "next"
-    },
-    {
-      "from": "s14",
-      "to": "s17",
-      "type": "next"
-    },
-    {
-      "from": "s15",
-      "to": "s16",
-      "type": "next"
-    },
-    {
-      "from": "s16",
+      "from": "s12",
       "to": "s17",
       "type": "next"
     },
@@ -333,12 +334,7 @@
       "type": "next"
     },
     {
-      "from": "s22",
-      "to": "s24",
-      "type": "next"
-    },
-    {
-      "from": "s23",
+      "from": "s21",
       "to": "s24",
       "type": "next"
     },
@@ -358,6 +354,66 @@
       "type": "next"
     },
     {
+      "from": "s27",
+      "to": "s31",
+      "type": "next"
+    },
+    {
+      "from": "s31",
+      "to": "s36",
+      "type": "next"
+    },
+    {
+      "from": "s36",
+      "to": "s37",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "next"
+    },
+    {
+      "from": "s22",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "type": "next"
+    },
+    {
+      "from": "s28",
+      "to": "s29",
+      "type": "next"
+    },
+    {
       "from": "s30",
       "to": "s31",
       "type": "next"
@@ -368,13 +424,13 @@
       "type": "next"
     },
     {
-      "from": "s35",
-      "to": "s36",
+      "from": "s33",
+      "to": "s34",
       "type": "next"
     },
     {
-      "from": "s36",
-      "to": "s37",
+      "from": "s35",
+      "to": "s36",
       "type": "next"
     },
     {
@@ -426,11 +482,6 @@
       "label": "Clean"
     },
     {
-      "from": "s28",
-      "to": "s29",
-      "type": "next"
-    },
-    {
       "from": "s29",
       "to": "s27",
       "type": "loop"
@@ -454,17 +505,24 @@
       "label": "Reject"
     },
     {
-      "from": "s33",
-      "to": "s34",
-      "type": "next"
-    },
-    {
       "from": "s34",
       "to": "s25",
       "type": "loop"
     },
     {
       "from": "s37",
+      "to": "s38",
+      "type": "branch",
+      "label": "Continue daily cycle (up to 365 cycles/yr)"
+    },
+    {
+      "from": "s37",
+      "to": "s39",
+      "type": "branch",
+      "label": "Pause or stop loop"
+    },
+    {
+      "from": "s38",
       "to": "s24",
       "type": "loop"
     }

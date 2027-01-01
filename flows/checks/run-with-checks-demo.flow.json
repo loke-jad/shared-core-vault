@@ -1,0 +1,1355 @@
+{
+  "format": "flow-set/1",
+  "flows": [
+    {
+      "format": "flow/2",
+      "name": "Run with checks (Demo)",
+      "start": "rwcd_start",
+      "nodes": [
+        {
+          "id": "rwcd_start",
+          "type": "trigger",
+          "text": "When a user requests a checked run of GCP setup or US Taxes",
+          "starts_by": "manual"
+        },
+        {
+          "id": "rwcd_pre",
+          "type": "step",
+          "text": "Run the \"Pre-flight\" flow",
+          "runs_flow": "Pre-flight"
+        },
+        {
+          "id": "rwcd_pick",
+          "type": "decision",
+          "text": "Which target flow was requested?",
+          "branches": [
+            "How to GCP",
+            "Doing US Taxes 101",
+            "Other flow"
+          ]
+        },
+        {
+          "id": "rwcd_gcp",
+          "type": "step",
+          "text": "Run the \"How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)\" flow",
+          "runs_flow": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+          "parent": "rwcd_pick",
+          "branch": 0
+        },
+        {
+          "id": "rwcd_tax",
+          "type": "step",
+          "text": "Run the \"Doing US Taxes 101 (Individual & Single-Member LLC)\" flow",
+          "runs_flow": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+          "parent": "rwcd_pick",
+          "branch": 1
+        },
+        {
+          "id": "rwcd_other",
+          "type": "step",
+          "text": "Execute the requested target flow by name and record every node fired in the run log",
+          "parent": "rwcd_pick",
+          "branch": 2
+        },
+        {
+          "id": "rwcd_post",
+          "type": "step",
+          "text": "Run the \"Post-flight\" flow",
+          "runs_flow": "Post-flight"
+        },
+        {
+          "id": "rwcd_end",
+          "type": "end",
+          "text": "Checked flow run complete and delivered"
+        }
+      ],
+      "edges": [
+        {
+          "from": "rwcd_start",
+          "to": "rwcd_pre",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_pre",
+          "to": "rwcd_pick",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_pick",
+          "to": "rwcd_post",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_post",
+          "to": "rwcd_end",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_gcp",
+          "to": "rwcd_post",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_tax",
+          "to": "rwcd_post",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_other",
+          "to": "rwcd_post",
+          "type": "next"
+        },
+        {
+          "from": "rwcd_pick",
+          "to": "rwcd_gcp",
+          "type": "branch",
+          "label": "How to GCP"
+        },
+        {
+          "from": "rwcd_pick",
+          "to": "rwcd_tax",
+          "type": "branch",
+          "label": "Doing US Taxes 101"
+        },
+        {
+          "from": "rwcd_pick",
+          "to": "rwcd_other",
+          "type": "branch",
+          "label": "Other flow"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Pre-flight",
+      "start": "pf_start",
+      "nodes": [
+        {
+          "id": "pf_start",
+          "type": "trigger",
+          "text": "When a user request arrives for a flow run",
+          "starts_by": "manual"
+        },
+        {
+          "id": "pf_timer",
+          "type": "step",
+          "text": "Record start_time (ISO-8601), target flow name, and raw request in run_context"
+        },
+        {
+          "id": "pf_vague",
+          "type": "decision",
+          "text": "Does the request have vague goals, missing inputs, or unstated constraints?",
+          "branches": [
+            "Yes — clarify",
+            "No — clear"
+          ]
+        },
+        {
+          "id": "pf_qa_ask",
+          "type": "step",
+          "text": "Ask concise numbered clarifying questions targeting each ambiguity (up to 3 rounds)",
+          "parent": "pf_vague",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_ans",
+          "type": "decision",
+          "text": "Did the user answer all ambiguities within the 3-round limit?",
+          "branches": [
+            "Answered",
+            "Unanswered / max 3 rounds"
+          ],
+          "parent": "pf_vague",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_rec",
+          "type": "step",
+          "text": "Record user clarifications into run_context",
+          "parent": "pf_qa_ans",
+          "branch": 0
+        },
+        {
+          "id": "pf_qa_assume",
+          "type": "step",
+          "text": "Proceed with explicit assumptions documented in run_context and flagged for the user",
+          "parent": "pf_qa_ans",
+          "branch": 1
+        },
+        {
+          "id": "pf_clear",
+          "type": "step",
+          "text": "Confirm request scope and inputs are complete",
+          "parent": "pf_vague",
+          "branch": 1
+        },
+        {
+          "id": "pf_vocab_extract",
+          "type": "step",
+          "text": "List key domain terms, acronyms, and output nouns from the request and target flow"
+        },
+        {
+          "id": "pf_vocab_check",
+          "type": "decision",
+          "text": "Are all key terms unambiguous and matched to the domain glossary or user intent?",
+          "branches": [
+            "Needs alignment",
+            "Aligned"
+          ]
+        },
+        {
+          "id": "pf_vocab_align",
+          "type": "step",
+          "text": "Restate key terms with glossary definitions and confirm with the user (up to 2 rounds; if unanswered, lock glossary definitions as assumptions)",
+          "parent": "pf_vocab_check",
+          "branch": 0
+        },
+        {
+          "id": "pf_vocab_ok",
+          "type": "step",
+          "text": "Lock verified vocabulary definitions into run_context",
+          "parent": "pf_vocab_check",
+          "branch": 1
+        },
+        {
+          "id": "pf_spec",
+          "type": "step",
+          "text": "Write numbered Order Spec (item #, requirement, pass criterion, expected artifact) into run_context for Post-flight"
+        },
+        {
+          "id": "pf_end",
+          "type": "end",
+          "text": "Pre-flight complete: timer started, vocabulary aligned, and Order Spec locked"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pf_start",
+          "to": "pf_timer",
+          "type": "next"
+        },
+        {
+          "from": "pf_timer",
+          "to": "pf_vague",
+          "type": "next"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_extract",
+          "to": "pf_vocab_check",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_spec",
+          "to": "pf_end",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_ask",
+          "to": "pf_qa_ans",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_rec",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_qa_assume",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_clear",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_align",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_ok",
+          "to": "pf_spec",
+          "type": "next"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_qa_ask",
+          "type": "branch",
+          "label": "Yes — clarify"
+        },
+        {
+          "from": "pf_vague",
+          "to": "pf_clear",
+          "type": "branch",
+          "label": "No — clear"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_qa_rec",
+          "type": "branch",
+          "label": "Answered"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_qa_assume",
+          "type": "branch",
+          "label": "Unanswered / max 3 rounds"
+        },
+        {
+          "from": "pf_qa_ans",
+          "to": "pf_vocab_extract",
+          "type": "next"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_vocab_align",
+          "type": "branch",
+          "label": "Needs alignment"
+        },
+        {
+          "from": "pf_vocab_check",
+          "to": "pf_vocab_ok",
+          "type": "branch",
+          "label": "Aligned"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Post-flight",
+      "start": "po_start",
+      "nodes": [
+        {
+          "id": "po_start",
+          "type": "trigger",
+          "text": "When the target flow completes its run",
+          "starts_by": "manual"
+        },
+        {
+          "id": "po_time",
+          "type": "step",
+          "text": "Record end_time and compute duration_sec from Pre-flight start_time"
+        },
+        {
+          "id": "po_verify",
+          "type": "parallel",
+          "text": "Run independent output and execution verification checks (up to 2 fix rounds)",
+          "branches": [
+            "Order spec item-by-item",
+            "Run log execution audit"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "po_spec_chk",
+          "type": "step",
+          "text": "Verify the produced output against every numbered item in the Pre-flight Order Spec (pass/fail + evidence)",
+          "parent": "po_verify",
+          "branch": 0
+        },
+        {
+          "id": "po_exec_chk",
+          "type": "step",
+          "text": "Audit the run log: confirm every required node fired with no skipped steps, no unhandled errors, and no silent fallbacks",
+          "parent": "po_verify",
+          "branch": 1
+        },
+        {
+          "id": "po_gate",
+          "type": "decision",
+          "text": "Did both the Order Spec check and Execution audit pass with zero open defects?",
+          "branches": [
+            "Failed — fixable",
+            "All passed"
+          ]
+        },
+        {
+          "id": "po_fix_lim",
+          "type": "decision",
+          "text": "Are fix rounds remaining (max 2 fix rounds)?",
+          "branches": [
+            "Fix and re-verify (up to 2 rounds)",
+            "Max rounds reached"
+          ],
+          "parent": "po_gate",
+          "branch": 0
+        },
+        {
+          "id": "po_fix_step",
+          "type": "step",
+          "text": "Patch the failed Order Spec items or re-run the skipped/errored steps and update the run log",
+          "parent": "po_fix_lim",
+          "branch": 0
+        },
+        {
+          "id": "po_fix_loop",
+          "type": "goto",
+          "text": "Go back to verification checks (up to 2 fix rounds max)",
+          "goto": "po_verify",
+          "parent": "po_fix_lim",
+          "branch": 0
+        },
+        {
+          "id": "po_shortfalls",
+          "type": "step",
+          "text": "Set status = FAIL_WITH_SHORTFALLS and compile an explicit list of unmet Order Spec items and execution errors",
+          "parent": "po_fix_lim",
+          "branch": 1
+        },
+        {
+          "id": "po_pass",
+          "type": "step",
+          "text": "Set status = PASS and attach item-by-item verification evidence",
+          "parent": "po_gate",
+          "branch": 1
+        },
+        {
+          "id": "po_wrap",
+          "type": "parallel",
+          "text": "Capture lessons and record run timing in parallel",
+          "branches": [
+            "Learning capture",
+            "Time-to-output log"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "po_learn_q",
+          "type": "decision",
+          "text": "Did this run surface a reusable lesson (pitfall, better heuristic, or edge case)?",
+          "branches": [
+            "Yes — stage lesson",
+            "No new lesson"
+          ],
+          "parent": "po_wrap",
+          "branch": 0
+        },
+        {
+          "id": "po_learn_save",
+          "type": "step",
+          "text": "Append dated lesson card to lessons/staged-lessons.md for human review (never auto-merge into shared core)",
+          "parent": "po_learn_q",
+          "branch": 0
+        },
+        {
+          "id": "po_learn_no",
+          "type": "step",
+          "text": "Record no_new_lesson in the run summary",
+          "parent": "po_learn_q",
+          "branch": 1
+        },
+        {
+          "id": "po_log_time",
+          "type": "step",
+          "text": "Append row to logs/flow-run-times.csv (columns: date,flow,start,end,duration_sec,pass_fail,notes)",
+          "parent": "po_wrap",
+          "branch": 1
+        },
+        {
+          "id": "po_deliver",
+          "type": "step",
+          "text": "Deliver the final output to the user with the Order Spec checklist, elapsed time, and any explicit Shortfalls list"
+        },
+        {
+          "id": "po_end",
+          "type": "end",
+          "text": "Post-flight complete: verified, lessons staged, timing logged, and delivered"
+        }
+      ],
+      "edges": [
+        {
+          "from": "po_start",
+          "to": "po_time",
+          "type": "next"
+        },
+        {
+          "from": "po_time",
+          "to": "po_verify",
+          "type": "next"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_deliver",
+          "to": "po_end",
+          "type": "next"
+        },
+        {
+          "from": "po_spec_chk",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_exec_chk",
+          "to": "po_gate",
+          "type": "next"
+        },
+        {
+          "from": "po_fix_step",
+          "to": "po_fix_loop",
+          "type": "next"
+        },
+        {
+          "from": "po_shortfalls",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_pass",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_learn_save",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_learn_no",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_log_time",
+          "to": "po_deliver",
+          "type": "next"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_spec_chk",
+          "type": "parallel",
+          "label": "Order spec item-by-item"
+        },
+        {
+          "from": "po_verify",
+          "to": "po_exec_chk",
+          "type": "parallel",
+          "label": "Run log execution audit"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_fix_lim",
+          "type": "branch",
+          "label": "Failed — fixable"
+        },
+        {
+          "from": "po_gate",
+          "to": "po_pass",
+          "type": "branch",
+          "label": "All passed"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_fix_step",
+          "type": "branch",
+          "label": "Fix and re-verify (up to 2 rounds)"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_shortfalls",
+          "type": "branch",
+          "label": "Max rounds reached"
+        },
+        {
+          "from": "po_fix_lim",
+          "to": "po_wrap",
+          "type": "next"
+        },
+        {
+          "from": "po_fix_loop",
+          "to": "po_verify",
+          "type": "loop"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_learn_q",
+          "type": "parallel",
+          "label": "Learning capture"
+        },
+        {
+          "from": "po_wrap",
+          "to": "po_log_time",
+          "type": "parallel",
+          "label": "Time-to-output log"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_learn_save",
+          "type": "branch",
+          "label": "Yes — stage lesson"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_learn_no",
+          "type": "branch",
+          "label": "No new lesson"
+        },
+        {
+          "from": "po_learn_q",
+          "to": "po_deliver",
+          "type": "next"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "How to GCP (Hierarchy, IAM, VPC, Workloads & Ops)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "New Google Cloud workload or environment requested (dev, staging, or production) (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "step",
+          "text": "Create Resource Hierarchy (Organization -> Folders by environment/team -> isolated Projects) and enable only required APIs per project (https://docs.cloud.google.com/docs/get-started/create-ownership-hierarchy)"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Attach Cloud Billing account and immediately create Budget Alerts at 50%, 80%, and 100% spend routed to email and a Pub/Sub topic before provisioning compute (https://cloud.google.com/billing/docs/how-to/budgets)"
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Assign least-privilege IAM roles to Google Groups (never primitive Owner/Editor roles on humans) and create dedicated per-workload Service Accounts (https://docs.cloud.google.com/docs/security/security-best-practices-catalog/recommended-iam-groups)"
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Configure Workload Identity Federation (OIDC from GitHub Actions/external IdPs) and disable service account key creation via Org Policy to eliminate static JSON keys (https://docs.cloud.google.com/iam/docs/workload-identity-federation)"
+        },
+        {
+          "id": "s6",
+          "type": "decision",
+          "text": "Are billing budgets active, zero static service-account JSON keys present, and IAM bindings least-privilege?",
+          "branches": [
+            "Compliant",
+            "Gap found (remediate)"
+          ]
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Lock baseline IAM and Org Policy constraints in Infrastructure as Code (Terraform/OpenTofu)",
+          "parent": "s6",
+          "branch": 0
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Revoke over-broad IAM bindings, delete any downloaded JSON keys, and finish configuring budget alert recipients",
+          "parent": "s6",
+          "branch": 1
+        },
+        {
+          "id": "s9",
+          "type": "goto",
+          "text": "Go back to billing and IAM verification (up to 3 rounds before halting provisioning)",
+          "parent": "s6",
+          "branch": 1,
+          "goto": "s3"
+        },
+        {
+          "id": "s10",
+          "type": "step",
+          "text": "Provision a custom-mode VPC with regional subnets, Private Google Access, deny-by-default ingress firewall rules, and Cloud NAT for private egress without public IPs (https://cloud.google.com/vpc/docs/vpc | https://cloud.google.com/nat/docs/overview)"
+        },
+        {
+          "id": "s11",
+          "type": "parallel",
+          "text": "Provision secrets, data stores, and compute services in parallel",
+          "branches": [
+            "Secret Manager",
+            "Cloud SQL & GCS",
+            "Cloud Run / GCE"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Store all API keys, DB credentials, and certificates in Secret Manager with per-secret IAM bindings and automatic rotation reminders (https://docs.cloud.google.com/secret-manager/docs/overview | https://docs.cloud.google.com/secret-manager/docs/best-practices)",
+          "parent": "s11",
+          "branch": 0
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Create Cloud SQL instance on private VPC IP with automated backups/PITR, and GCS buckets with Uniform Bucket-Level Access and Public Access Prevention (https://cloud.google.com/sql/docs | https://cloud.google.com/storage/docs)",
+          "parent": "s11",
+          "branch": 1
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Deploy to Cloud Run if the service is stateless HTTP; use GKE or hardened GCE for stateful, GPU, or long-lived workloads. Use a dedicated Service Account, Direct VPC Egress, instance caps, and Secret Manager mounts.",
+          "parent": "s11",
+          "branch": 2
+        },
+        {
+          "id": "s15",
+          "type": "step",
+          "text": "Configure structured JSON logs in Cloud Logging, uptime checks and SLO alerts in Cloud Monitoring, and stack-trace grouping in Error Reporting."
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "Roll out new Cloud Run revision with 10% canary traffic split and inspect latency, 5xx error rates, DB connection counts, and real-time billing burn (https://docs.cloud.google.com/run/docs/tips/services-cost-optimization)"
+        },
+        {
+          "id": "s17",
+          "type": "decision",
+          "text": "Are error rates, latency SLOs, API quotas, and hourly spend within defined thresholds?",
+          "branches": [
+            "Nominal (promote 100%)",
+            "Quota hit",
+            "Error or cost spike (rollback)"
+          ]
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Shift 100% of traffic to the verified revision and archive the deployment SHA and Terraform state snapshot",
+          "parent": "s17",
+          "branch": 0
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Inspect Cloud Quotas console for exhausted regional CPU, IP, or API rate limits, throttle concurrency, and submit a targeted quota increase request (https://cloud.google.com/docs/quotas/overview)",
+          "parent": "s17",
+          "branch": 1
+        },
+        {
+          "id": "s20",
+          "type": "goto",
+          "text": "Go back to canary verification after quota adjustment (up to 3 rounds before shifting regions)",
+          "parent": "s17",
+          "branch": 1,
+          "goto": "s16"
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Immediately route 100% traffic back to the previous stable Cloud Run revision, cap max-instances or pause runaway jobs, and inspect Cloud Logging traces",
+          "parent": "s17",
+          "branch": 2
+        },
+        {
+          "id": "s22",
+          "type": "goto",
+          "text": "Go back to workload configuration after root-cause patch (up to 2 rounds before freezing deploys)",
+          "parent": "s17",
+          "branch": 2,
+          "goto": "s14"
+        },
+        {
+          "id": "s23",
+          "type": "end",
+          "text": "GCP workload live in production with least-privilege IAM, private networking, Secret Manager, and billing/SLO guardrails"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s17",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s22",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "branch",
+          "label": "Compliant"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "branch",
+          "label": "Gap found (remediate)"
+        },
+        {
+          "from": "s9",
+          "to": "s3",
+          "type": "loop"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "parallel",
+          "label": "Secret Manager"
+        },
+        {
+          "from": "s11",
+          "to": "s13",
+          "type": "parallel",
+          "label": "Cloud SQL & GCS"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "parallel",
+          "label": "Cloud Run / GCE"
+        },
+        {
+          "from": "s17",
+          "to": "s18",
+          "type": "branch",
+          "label": "Nominal (promote 100%)"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "branch",
+          "label": "Quota hit"
+        },
+        {
+          "from": "s17",
+          "to": "s21",
+          "type": "branch",
+          "label": "Error or cost spike (rollback)"
+        },
+        {
+          "from": "s20",
+          "to": "s16",
+          "type": "loop"
+        },
+        {
+          "from": "s22",
+          "to": "s14",
+          "type": "loop"
+        }
+      ]
+    },
+    {
+      "format": "flow/2",
+      "name": "Doing US Taxes 101 (Individual & Single-Member LLC)",
+      "start": "s1",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "trigger",
+          "text": "Tax year ends (Jan 1) or quarterly estimated tax deadline approaches (Apr 15, Jun 15, Sep 15, Jan 15) (https://www.irs.gov/filing/individuals/how-to-file)",
+          "starts_by": "manual"
+        },
+        {
+          "id": "s2",
+          "type": "parallel",
+          "text": "Collect all income statements, business ledgers, and deduction proofs in parallel",
+          "branches": [
+            "Wage & 1099 Forms",
+            "LLC / Schedule C Ledger",
+            "Deductions & Prior Return"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s3",
+          "type": "step",
+          "text": "Download W-2s, 1099-NEC, 1099-K, 1099-INT/DIV/B, and Schedule K-1s; reconcile totals against bank deposits and IRS Wage & Income Transcript (https://www.irs.gov/publications/p17)",
+          "parent": "s2",
+          "branch": 0
+        },
+        {
+          "id": "s4",
+          "type": "step",
+          "text": "Reconcile business gross receipts, categorized ordinary/necessary expenses, home-office square footage, and mileage log for Schedule C (Form 1040) (https://www.irs.gov/forms-pubs/about-schedule-c-form-1040)",
+          "parent": "s2",
+          "branch": 1
+        },
+        {
+          "id": "s5",
+          "type": "step",
+          "text": "Pull prior-year AGI, 1098 mortgage/tuition statements, HSA/IRA contributions, charitable receipts, and quarterly estimated payments already made (https://www.irs.gov/taxtopics/tc305)",
+          "parent": "s2",
+          "branch": 2
+        },
+        {
+          "id": "s6",
+          "type": "decision",
+          "text": "Are all expected W-2, 1099, K-1, and expense records received and reconciled?",
+          "branches": [
+            "Complete",
+            "Missing forms (chase or extend)"
+          ]
+        },
+        {
+          "id": "s7",
+          "type": "step",
+          "text": "Determine filing status, compare Standard Deduction vs Itemized Deductions (Schedule A), and compute self-employment tax (Schedule SE) plus QBI deduction (https://www.irs.gov/publications/p17)",
+          "parent": "s6",
+          "branch": 0
+        },
+        {
+          "id": "s8",
+          "type": "step",
+          "text": "Contact issuer for missing W-2/1099 or estimate tax due and file Form 4868 by April 15 (note: extension to FILE until Oct 15, NOT an extension to PAY) (https://www.irs.gov/forms-pubs/about-form-4868 | https://www.ftb.ca.gov/file/when-to-file/extension-to-file.html)",
+          "parent": "s6",
+          "branch": 1
+        },
+        {
+          "id": "s9",
+          "type": "goto",
+          "text": "Go back to document gathering once missing forms arrive (up to 3 rounds before Oct 15 deadline)",
+          "parent": "s6",
+          "branch": 1,
+          "goto": "s2"
+        },
+        {
+          "id": "s10",
+          "type": "decision",
+          "text": "Which filing channel fits your income level and return complexity?",
+          "branches": [
+            "IRS Free File / Fillable Forms",
+            "Commercial Tax Software",
+            "CPA / Enrolled Agent"
+          ]
+        },
+        {
+          "id": "s11",
+          "type": "step",
+          "text": "Check AGI eligibility for IRS Free File guided software or use Free File Fillable Forms for self-prepared federal returns (https://www.irs.gov/Freefile | https://www.irs.gov/filing/free-file-most-commonly-filed-federal-forms-are-available)",
+          "parent": "s10",
+          "branch": 0
+        },
+        {
+          "id": "s12",
+          "type": "step",
+          "text": "Import 1099s and Schedule C categories into vetted tax software supporting both Federal Form 1040 and State returns (e.g., CA Form 540 + LLC Form 568) (https://www.ftb.ca.gov/file/personal/index.html | https://www.ftb.ca.gov/forms/2025/2025-568-booklet.html)",
+          "parent": "s10",
+          "branch": 1
+        },
+        {
+          "id": "s13",
+          "type": "step",
+          "text": "Deliver reconciled P&L, balance sheet, 1099s, and prior returns to a licensed CPA or Enrolled Agent via encrypted portal and review draft return before signing Form 8879",
+          "parent": "s10",
+          "branch": 2
+        },
+        {
+          "id": "s14",
+          "type": "step",
+          "text": "Verify SSNs/EIN, bank routing/account numbers, IRS IP PIN (if enrolled), Schedule C totals, and state LLC annual $800 franchise tax (CA Form 3522/568) before e-filing (https://www.ftb.ca.gov/file/when-to-file/due-dates-business.html)"
+        },
+        {
+          "id": "s15",
+          "type": "parallel",
+          "text": "Submit Federal and State returns and settle balances or set up quarterly estimated payments in parallel",
+          "branches": [
+            "Federal E-File & Pay",
+            "State E-File & Pay (CA FTB)",
+            "Next-Year Quarterly 1040-ES"
+          ],
+          "join": "all"
+        },
+        {
+          "id": "s16",
+          "type": "step",
+          "text": "E-file Federal Form 1040, save the IRS acceptance confirmation PDF, and pay any balance via IRS Direct Pay or EFTPS by the filing deadline (https://www.irs.gov/payments)",
+          "parent": "s15",
+          "branch": 0
+        },
+        {
+          "id": "s17",
+          "type": "step",
+          "text": "E-file State return (e.g., CA Form 540 and LLC Form 568 if applicable), save acceptance confirmation, and pay via state Web Pay (https://www.ftb.ca.gov/file/personal/index.html)",
+          "parent": "s15",
+          "branch": 1
+        },
+        {
+          "id": "s18",
+          "type": "step",
+          "text": "Calculate safe-harbor quarterly estimated tax vouchers (Form 1040-ES + state equivalents) if expected tax owed exceeds $1,000, and calendar Apr/Jun/Sep/Jan dates (https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes)",
+          "parent": "s15",
+          "branch": 2
+        },
+        {
+          "id": "s19",
+          "type": "step",
+          "text": "Confirm e-file acceptance (not just submission), track refund via IRS Where's My Refund, and verify bank debit/credit cleared (https://www.irs.gov/refunds/about-wheres-my-refund)"
+        },
+        {
+          "id": "s20",
+          "type": "decision",
+          "text": "Did the e-file reject, an IRS/state notice arrive, or a late corrected 1099 reveal an error?",
+          "branches": [
+            "Accepted & clean",
+            "E-file rejected",
+            "Notice or error after acceptance"
+          ]
+        },
+        {
+          "id": "s21",
+          "type": "step",
+          "text": "Archive signed Federal + State PDFs, e-file receipts, and all supporting receipts in encrypted cloud + offline backup for 3 to 7 years (7 years for bad debt/worthless securities) (https://www.irs.gov/newsroom/good-recordkeeping-year-round-helps-taxpayers-avoid-tax-time-frustration)",
+          "parent": "s20",
+          "branch": 0
+        },
+        {
+          "id": "s22",
+          "type": "step",
+          "text": "Read the IRS rejection code (usually prior-year AGI mismatch or missing IP PIN), correct the field, and re-transmit e-file within the 5-day perfection window",
+          "parent": "s20",
+          "branch": 1
+        },
+        {
+          "id": "s23",
+          "type": "goto",
+          "text": "Go back to pre-submit audit and re-file (up to 3 rounds before mailing paper return via Certified Mail)",
+          "parent": "s20",
+          "branch": 1,
+          "goto": "s14"
+        },
+        {
+          "id": "s24",
+          "type": "step",
+          "text": "Read the IRS notice letter code and response deadline, gather documentation, and file Form 1040-X (Amended Return) plus corresponding state amendment if numbers changed (https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter | https://www.irs.gov/faqs/irs-procedures/amended-returns-form-1040x)",
+          "parent": "s20",
+          "branch": 2
+        },
+        {
+          "id": "s25",
+          "type": "goto",
+          "text": "Go back to tracking until IRS confirms notice resolution or Form 1040-X processing (up to 3 rounds before Taxpayer Advocate escalation)",
+          "parent": "s20",
+          "branch": 2,
+          "goto": "s19"
+        },
+        {
+          "id": "s26",
+          "type": "end",
+          "text": "US Federal and State taxes filed, settled, archived for 3–7 years, and quarterly estimated dates calendared"
+        }
+      ],
+      "edges": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s3",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s4",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s6",
+          "type": "next"
+        },
+        {
+          "from": "s7",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s14",
+          "type": "next"
+        },
+        {
+          "from": "s16",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s17",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s19",
+          "type": "next"
+        },
+        {
+          "from": "s21",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s23",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "type": "parallel",
+          "label": "Wage & 1099 Forms"
+        },
+        {
+          "from": "s2",
+          "to": "s4",
+          "type": "parallel",
+          "label": "LLC / Schedule C Ledger"
+        },
+        {
+          "from": "s2",
+          "to": "s5",
+          "type": "parallel",
+          "label": "Deductions & Prior Return"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "branch",
+          "label": "Complete"
+        },
+        {
+          "from": "s6",
+          "to": "s8",
+          "type": "branch",
+          "label": "Missing forms (chase or extend)"
+        },
+        {
+          "from": "s9",
+          "to": "s2",
+          "type": "loop"
+        },
+        {
+          "from": "s10",
+          "to": "s11",
+          "type": "branch",
+          "label": "IRS Free File / Fillable Forms"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "branch",
+          "label": "Commercial Tax Software"
+        },
+        {
+          "from": "s10",
+          "to": "s13",
+          "type": "branch",
+          "label": "CPA / Enrolled Agent"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "parallel",
+          "label": "Federal E-File & Pay"
+        },
+        {
+          "from": "s15",
+          "to": "s17",
+          "type": "parallel",
+          "label": "State E-File & Pay (CA FTB)"
+        },
+        {
+          "from": "s15",
+          "to": "s18",
+          "type": "parallel",
+          "label": "Next-Year Quarterly 1040-ES"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "branch",
+          "label": "Accepted & clean"
+        },
+        {
+          "from": "s20",
+          "to": "s22",
+          "type": "branch",
+          "label": "E-file rejected"
+        },
+        {
+          "from": "s20",
+          "to": "s24",
+          "type": "branch",
+          "label": "Notice or error after acceptance"
+        },
+        {
+          "from": "s23",
+          "to": "s14",
+          "type": "loop"
+        },
+        {
+          "from": "s25",
+          "to": "s19",
+          "type": "loop"
+        }
+      ]
+    }
+  ]
+}

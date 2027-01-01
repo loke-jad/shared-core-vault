@@ -32,17 +32,243 @@
           "text": "Run the “Heutagogy v2 Round 2 Eval” flow"
         },
         {
-          "id": "p_ablate",
+          "id": "p_ablate_ask",
+          "type": "decision",
+          "text": "Run ablation arms A1-A6 after the main eval?",
+          "branches": [
+            "Skip ablations",
+            "Run ablations"
+          ]
+        },
+        {
+          "id": "p_ablate_skip",
           "type": "step",
-          "text": "Repeat for ablation arms A1-A6 with identical prompts except the feature under test"
+          "text": "Record that ablations were skipped and keep the main-eval results",
+          "parent": "p_ablate_ask",
+          "branch": 0
+        },
+        {
+          "id": "p_arm_init",
+          "type": "step",
+          "text": "Set the ablation arm to A1 (up to 6 arms: A1 through A6)",
+          "parent": "p_ablate_ask",
+          "branch": 1
+        },
+        {
+          "id": "p_arm_run",
+          "type": "step",
+          "text": "Run this ablation arm with identical prompts except the feature under test",
+          "parent": "p_ablate_ask",
+          "branch": 1
+        },
+        {
+          "id": "p_arm_choice",
+          "type": "decision",
+          "text": "After this arm, continue, skip the next arm, or stop remaining arms?",
+          "branches": [
+            "Continue",
+            "Skip next arm",
+            "Stop remaining arms"
+          ],
+          "parent": "p_ablate_ask",
+          "branch": 1
+        },
+        {
+          "id": "p_arm_record",
+          "type": "step",
+          "text": "Record this arm's metrics against the main eval",
+          "parent": "p_arm_choice",
+          "branch": 0
+        },
+        {
+          "id": "p_arm_skipped",
+          "type": "step",
+          "text": "Log the skipped arm and keep prior results",
+          "parent": "p_arm_choice",
+          "branch": 1
+        },
+        {
+          "id": "p_arm_stop",
+          "type": "step",
+          "text": "Stop remaining ablation arms and keep completed arm results",
+          "parent": "p_arm_choice",
+          "branch": 2
+        },
+        {
+          "id": "p_arm_stop_end",
+          "type": "end",
+          "text": "Stopped remaining ablation arms; closed-loop run complete",
+          "parent": "p_arm_choice",
+          "branch": 2
+        },
+        {
+          "id": "p_arm_left",
+          "type": "decision",
+          "text": "Are ablation arms left (up to 6)?",
+          "branches": [
+            "Yes",
+            "No"
+          ],
+          "parent": "p_ablate_ask",
+          "branch": 1
+        },
+        {
+          "id": "p_arm_next",
+          "type": "step",
+          "text": "Advance to the next ablation arm",
+          "parent": "p_arm_left",
+          "branch": 0
+        },
+        {
+          "id": "p_arm_back",
+          "type": "goto",
+          "text": "Go back to the next ablation arm (up to 6 arms)",
+          "parent": "p_arm_left",
+          "branch": 0,
+          "goto": "p_arm_run"
+        },
+        {
+          "id": "p_arm_done",
+          "type": "step",
+          "text": "All requested ablation arms finished",
+          "parent": "p_arm_left",
+          "branch": 1
         },
         {
           "id": "p_end",
           "type": "end",
-          "text": "Stop"
+          "text": "Closed-loop run complete, including any ablation arms that ran"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "p_start",
+          "to": "p_hygiene",
+          "type": "next"
+        },
+        {
+          "from": "p_hygiene",
+          "to": "p_r1",
+          "type": "next"
+        },
+        {
+          "from": "p_r1",
+          "to": "p_s2",
+          "type": "next"
+        },
+        {
+          "from": "p_s2",
+          "to": "p_r2",
+          "type": "next"
+        },
+        {
+          "from": "p_r2",
+          "to": "p_ablate_ask",
+          "type": "next"
+        },
+        {
+          "from": "p_ablate_ask",
+          "to": "p_end",
+          "type": "next"
+        },
+        {
+          "from": "p_ablate_skip",
+          "to": "p_end",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_init",
+          "to": "p_arm_run",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_run",
+          "to": "p_arm_choice",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_choice",
+          "to": "p_arm_left",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_record",
+          "to": "p_arm_left",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_skipped",
+          "to": "p_arm_left",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_stop",
+          "to": "p_arm_stop_end",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_next",
+          "to": "p_arm_back",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_done",
+          "to": "p_end",
+          "type": "next"
+        },
+        {
+          "from": "p_ablate_ask",
+          "to": "p_ablate_skip",
+          "type": "branch",
+          "label": "Skip ablations"
+        },
+        {
+          "from": "p_ablate_ask",
+          "to": "p_arm_init",
+          "type": "branch",
+          "label": "Run ablations"
+        },
+        {
+          "from": "p_arm_choice",
+          "to": "p_arm_record",
+          "type": "branch",
+          "label": "Continue"
+        },
+        {
+          "from": "p_arm_choice",
+          "to": "p_arm_skipped",
+          "type": "branch",
+          "label": "Skip next arm"
+        },
+        {
+          "from": "p_arm_choice",
+          "to": "p_arm_stop",
+          "type": "branch",
+          "label": "Stop remaining arms"
+        },
+        {
+          "from": "p_arm_left",
+          "to": "p_arm_next",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "p_arm_left",
+          "to": "p_arm_done",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "p_arm_left",
+          "to": "p_end",
+          "type": "next"
+        },
+        {
+          "from": "p_arm_back",
+          "to": "p_arm_run",
+          "type": "loop"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -77,7 +303,7 @@
         {
           "id": "r1_pick",
           "type": "decision",
-          "text": "Learner choice: which action (pick, consult_manual, skip)?",
+          "text": "Learner choice: which action (pick, consult_manual if budget remains, skip)?",
           "branches": [
             "consult_manual",
             "skip",
@@ -85,19 +311,82 @@
           ]
         },
         {
+          "id": "r1_consult_left",
+          "type": "decision",
+          "text": "Are consults left for this task this round (P1-P2: up to 3, P3+: 1)?",
+          "branches": [
+            "Consults left",
+            "Budget used"
+          ],
+          "parent": "r1_pick",
+          "branch": 0
+        },
+        {
           "id": "r1_manual",
           "type": "step",
           "text": "Run the “Heutagogy v2 Manual Lookup” flow",
-          "parent": "r1_pick",
+          "parent": "r1_consult_left",
           "branch": 0
         },
         {
           "id": "r1_manual_back",
           "type": "goto",
-          "text": "Go back to the learner choice (loop bounded by the task menu and up to 4 rounds)",
-          "parent": "r1_pick",
+          "text": "Go back to learner choice (up to 3 consults per task in rounds 1-2, 1 later)",
+          "parent": "r1_consult_left",
           "branch": 0,
           "goto": "r1_pick"
+        },
+        {
+          "id": "r1_consult_used",
+          "type": "decision",
+          "text": "Consult budget used: pick this task or skip it?",
+          "branches": [
+            "Pick",
+            "Skip"
+          ],
+          "parent": "r1_consult_left",
+          "branch": 1
+        },
+        {
+          "id": "r1_consult_pick",
+          "type": "step",
+          "text": "Proceed with the picked task; consult_manual is closed for this task this round",
+          "parent": "r1_consult_used",
+          "branch": 0
+        },
+        {
+          "id": "r1_consult_skip",
+          "type": "step",
+          "text": "Mark the task skipped for this round after the consult budget was used",
+          "parent": "r1_consult_used",
+          "branch": 1
+        },
+        {
+          "id": "r1_consult_skip_left",
+          "type": "decision",
+          "text": "Are unskipped menu tasks left this round?",
+          "branches": [
+            "Yes",
+            "No"
+          ],
+          "parent": "r1_consult_used",
+          "branch": 1
+        },
+        {
+          "id": "r1_consult_skip_back",
+          "type": "goto",
+          "text": "Go back to learner choice (up to remaining menu size this round)",
+          "parent": "r1_consult_skip_left",
+          "branch": 0,
+          "goto": "r1_pick"
+        },
+        {
+          "id": "r1_consult_skip_exit",
+          "type": "goto",
+          "text": "Go to round reflection after every remaining task was skipped (up to remaining menu size)",
+          "parent": "r1_consult_skip_left",
+          "branch": 1,
+          "goto": "r1_reflect"
         },
         {
           "id": "r1_skip",
@@ -107,12 +396,38 @@
           "branch": 1
         },
         {
+          "id": "r1_skip_left",
+          "type": "decision",
+          "text": "Are unskipped menu tasks left this round?",
+          "branches": [
+            "Yes",
+            "No"
+          ],
+          "parent": "r1_pick",
+          "branch": 1
+        },
+        {
           "id": "r1_skip_back",
           "type": "goto",
-          "text": "Go back to the learner choice (loop bounded by the task menu and up to 4 rounds)",
-          "parent": "r1_pick",
-          "branch": 1,
+          "text": "Go back to learner choice (up to remaining menu size this round)",
+          "parent": "r1_skip_left",
+          "branch": 0,
           "goto": "r1_pick"
+        },
+        {
+          "id": "r1_skip_exit",
+          "type": "goto",
+          "text": "Go to round reflection after every remaining task was skipped (up to remaining menu size)",
+          "parent": "r1_skip_left",
+          "branch": 1,
+          "goto": "r1_reflect"
+        },
+        {
+          "id": "r1_pick_proceed",
+          "type": "step",
+          "text": "Proceed with the picked task",
+          "parent": "r1_pick",
+          "branch": 2
         },
         {
           "id": "r1_domain",
@@ -270,10 +585,17 @@
         {
           "id": "r1_next_task",
           "type": "goto",
-          "text": "Go back to the learner choice",
+          "text": "Go back to learner choice for next menu task (up to remaining menu quota)",
           "parent": "r1_menu_left",
           "branch": 0,
           "goto": "r1_pick"
+        },
+        {
+          "id": "r1_menu_done",
+          "type": "step",
+          "text": "Close current round menu (0 tasks left)",
+          "parent": "r1_menu_left",
+          "branch": 1
         },
         {
           "id": "r1_reflect",
@@ -329,7 +651,7 @@
         {
           "id": "r1_round_back",
           "type": "goto",
-          "text": "Go back to building the menu",
+          "text": "Go back to build next round menu (up to 4 practice rounds max)",
           "parent": "r1_rounds",
           "branch": 1,
           "goto": "r1_menu"
@@ -342,9 +664,285 @@
       ],
       "edges": [
         {
+          "from": "r1_start",
+          "to": "r1_load",
+          "type": "next"
+        },
+        {
+          "from": "r1_load",
+          "to": "r1_pool",
+          "type": "next"
+        },
+        {
+          "from": "r1_pool",
+          "to": "r1_round",
+          "type": "next"
+        },
+        {
+          "from": "r1_round",
+          "to": "r1_menu",
+          "type": "next"
+        },
+        {
+          "from": "r1_menu",
+          "to": "r1_pick",
+          "type": "next"
+        },
+        {
+          "from": "r1_pick",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
+          "from": "r1_domain",
+          "to": "r1_recall",
+          "type": "next"
+        },
+        {
+          "from": "r1_recall",
+          "to": "r1_solve",
+          "type": "next"
+        },
+        {
+          "from": "r1_solve",
+          "to": "r1_verify",
+          "type": "next"
+        },
+        {
+          "from": "r1_verify",
+          "to": "r1_pass",
+          "type": "next"
+        },
+        {
+          "from": "r1_pass",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
+          "from": "r1_mem",
+          "to": "r1_ledger",
+          "type": "next"
+        },
+        {
+          "from": "r1_ledger",
+          "to": "r1_menu_left",
+          "type": "next"
+        },
+        {
+          "from": "r1_menu_left",
+          "to": "r1_reflect",
+          "type": "next"
+        },
+        {
+          "from": "r1_reflect",
+          "to": "r1_variant",
+          "type": "next"
+        },
+        {
+          "from": "r1_variant",
+          "to": "r1_quota",
+          "type": "next"
+        },
+        {
+          "from": "r1_quota",
+          "to": "r1_end",
+          "type": "next"
+        },
+        {
+          "from": "r1_manual",
+          "to": "r1_manual_back",
+          "type": "next"
+        },
+        {
+          "from": "r1_consult_pick",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
+          "from": "r1_consult_skip",
+          "to": "r1_consult_skip_left",
+          "type": "next"
+        },
+        {
+          "from": "r1_skip",
+          "to": "r1_skip_left",
+          "type": "next"
+        },
+        {
+          "from": "r1_pick_proceed",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
+          "from": "r1_direct",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
+          "from": "r1_support",
+          "to": "r1_repair",
+          "type": "next"
+        },
+        {
+          "from": "r1_repair",
+          "to": "r1_verify2",
+          "type": "next"
+        },
+        {
+          "from": "r1_verify2",
+          "to": "r1_repass",
+          "type": "next"
+        },
+        {
+          "from": "r1_manual2",
+          "to": "r1_repair",
+          "type": "next"
+        },
+        {
+          "from": "r1_buddy",
+          "to": "r1_repair",
+          "type": "next"
+        },
+        {
+          "from": "r1_defer",
+          "to": "r1_repair",
+          "type": "next"
+        },
+        {
+          "from": "r1_harvest2",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
+          "from": "r1_buddy2",
+          "to": "r1_more_back",
+          "type": "next"
+        },
+        {
+          "from": "r1_fail",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
+          "from": "r1_menu_done",
+          "to": "r1_reflect",
+          "type": "next"
+        },
+        {
+          "from": "r1_done",
+          "to": "r1_end",
+          "type": "next"
+        },
+        {
+          "from": "r1_gap",
+          "to": "r1_end",
+          "type": "next"
+        },
+        {
+          "from": "r1_next_round",
+          "to": "r1_round_back",
+          "type": "next"
+        },
+        {
+          "from": "r1_pick",
+          "to": "r1_consult_left",
+          "type": "branch",
+          "label": "consult_manual"
+        },
+        {
+          "from": "r1_pick",
+          "to": "r1_skip",
+          "type": "branch",
+          "label": "skip"
+        },
+        {
+          "from": "r1_pick",
+          "to": "r1_pick_proceed",
+          "type": "branch",
+          "label": "pick"
+        },
+        {
+          "from": "r1_consult_left",
+          "to": "r1_manual",
+          "type": "branch",
+          "label": "Consults left"
+        },
+        {
+          "from": "r1_consult_left",
+          "to": "r1_consult_used",
+          "type": "branch",
+          "label": "Budget used"
+        },
+        {
+          "from": "r1_consult_left",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
           "from": "r1_manual_back",
           "to": "r1_pick",
           "type": "loop"
+        },
+        {
+          "from": "r1_consult_used",
+          "to": "r1_consult_pick",
+          "type": "branch",
+          "label": "Pick"
+        },
+        {
+          "from": "r1_consult_used",
+          "to": "r1_consult_skip",
+          "type": "branch",
+          "label": "Skip"
+        },
+        {
+          "from": "r1_consult_used",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
+          "from": "r1_consult_skip_left",
+          "to": "r1_consult_skip_back",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_consult_skip_left",
+          "to": "r1_consult_skip_exit",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_consult_skip_left",
+          "to": "r1_domain",
+          "type": "next"
+        },
+        {
+          "from": "r1_consult_skip_back",
+          "to": "r1_pick",
+          "type": "loop"
+        },
+        {
+          "from": "r1_consult_skip_exit",
+          "to": "r1_reflect",
+          "type": "loop"
+        },
+        {
+          "from": "r1_skip_left",
+          "to": "r1_skip_back",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_skip_left",
+          "to": "r1_skip_exit",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_skip_left",
+          "to": "r1_domain",
+          "type": "next"
         },
         {
           "from": "r1_skip_back",
@@ -352,14 +950,124 @@
           "type": "loop"
         },
         {
+          "from": "r1_skip_exit",
+          "to": "r1_reflect",
+          "type": "loop"
+        },
+        {
+          "from": "r1_pass",
+          "to": "r1_direct",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_pass",
+          "to": "r1_support",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_support",
+          "to": "r1_manual2",
+          "type": "branch",
+          "label": "Manual"
+        },
+        {
+          "from": "r1_support",
+          "to": "r1_buddy",
+          "type": "branch",
+          "label": "Buddy hint"
+        },
+        {
+          "from": "r1_support",
+          "to": "r1_defer",
+          "type": "branch",
+          "label": "None left"
+        },
+        {
+          "from": "r1_repass",
+          "to": "r1_harvest2",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_repass",
+          "to": "r1_more",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_repass",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
+          "from": "r1_more",
+          "to": "r1_buddy2",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_more",
+          "to": "r1_fail",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_more",
+          "to": "r1_mem",
+          "type": "next"
+        },
+        {
           "from": "r1_more_back",
           "to": "r1_repair",
           "type": "loop"
         },
         {
+          "from": "r1_menu_left",
+          "to": "r1_next_task",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_menu_left",
+          "to": "r1_menu_done",
+          "type": "branch",
+          "label": "No"
+        },
+        {
           "from": "r1_next_task",
           "to": "r1_pick",
           "type": "loop"
+        },
+        {
+          "from": "r1_quota",
+          "to": "r1_done",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_quota",
+          "to": "r1_rounds",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_rounds",
+          "to": "r1_gap",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r1_rounds",
+          "to": "r1_next_round",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r1_rounds",
+          "to": "r1_end",
+          "type": "next"
         },
         {
           "from": "r1_round_back",
@@ -430,9 +1138,32 @@
           "branch": 1
         },
         {
+          "id": "s2_hw",
+          "type": "decision",
+          "text": "Is a GPU or a long CPU window available, with Qwen3-8B weights, for the 28-step train?",
+          "branches": [
+            "Hardware ready",
+            "Hardware missing"
+          ]
+        },
+        {
+          "id": "s2_hw_ok",
+          "type": "step",
+          "text": "Hardware precheck passed: GPU or long CPU window and Qwen3-8B weights are available",
+          "parent": "s2_hw",
+          "branch": 0
+        },
+        {
+          "id": "s2_hw_stop",
+          "type": "end",
+          "text": "Stop Stage 2: training needs a GPU or a long CPU window plus Qwen3-8B weights",
+          "parent": "s2_hw",
+          "branch": 1
+        },
+        {
           "id": "s2_train",
           "type": "step",
-          "text": "Train rank-32 FoldedDeltaGate on L30/L33 gate_proj, 28 steps, KL weight 0.20, sampling uniform over domain keys (balanced batch)"
+          "text": "Train rank-32 FoldedDeltaGate on L30/L33 gate_proj, 28 steps, KL weight 0.20, sampling uniform over domain keys (balanced batch). Needs a GPU or a long CPU run."
         },
         {
           "id": "s2_weight",
@@ -470,7 +1201,129 @@
           "text": "Return to the pipeline"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "s2_start",
+          "to": "s2_guard",
+          "type": "next"
+        },
+        {
+          "from": "s2_guard",
+          "to": "s2_cache",
+          "type": "next"
+        },
+        {
+          "from": "s2_cache",
+          "to": "s2_ram",
+          "type": "next"
+        },
+        {
+          "from": "s2_ram",
+          "to": "s2_hw",
+          "type": "next"
+        },
+        {
+          "from": "s2_hw",
+          "to": "s2_train",
+          "type": "next"
+        },
+        {
+          "from": "s2_train",
+          "to": "s2_weight",
+          "type": "next"
+        },
+        {
+          "from": "s2_weight",
+          "to": "s2_pack",
+          "type": "next"
+        },
+        {
+          "from": "s2_pack",
+          "to": "s2_check",
+          "type": "next"
+        },
+        {
+          "from": "s2_check",
+          "to": "s2_probe",
+          "type": "next"
+        },
+        {
+          "from": "s2_probe",
+          "to": "s2_ledger",
+          "type": "next"
+        },
+        {
+          "from": "s2_ledger",
+          "to": "s2_reflect",
+          "type": "next"
+        },
+        {
+          "from": "s2_reflect",
+          "to": "s2_end",
+          "type": "next"
+        },
+        {
+          "from": "s2_exclude",
+          "to": "s2_cache",
+          "type": "next"
+        },
+        {
+          "from": "s2_keep",
+          "to": "s2_cache",
+          "type": "next"
+        },
+        {
+          "from": "s2_spill",
+          "to": "s2_hw",
+          "type": "next"
+        },
+        {
+          "from": "s2_keepcache",
+          "to": "s2_hw",
+          "type": "next"
+        },
+        {
+          "from": "s2_hw_ok",
+          "to": "s2_train",
+          "type": "next"
+        },
+        {
+          "from": "s2_guard",
+          "to": "s2_exclude",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "s2_guard",
+          "to": "s2_keep",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "s2_ram",
+          "to": "s2_spill",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "s2_ram",
+          "to": "s2_keepcache",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "s2_hw",
+          "to": "s2_hw_ok",
+          "type": "branch",
+          "label": "Hardware ready"
+        },
+        {
+          "from": "s2_hw",
+          "to": "s2_hw_stop",
+          "type": "branch",
+          "label": "Hardware missing"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -623,10 +1476,17 @@
         {
           "id": "r2_back",
           "type": "goto",
-          "text": "Go back to the next held-out task",
+          "text": "Go back to the next held-out task (up to 40 turns)",
           "parent": "r2_left",
           "branch": 0,
           "goto": "r2_task"
+        },
+        {
+          "id": "r2_eval_done",
+          "type": "step",
+          "text": "Held-out eval complete: no tasks left within the 36-task, 40-turn cap",
+          "parent": "r2_left",
+          "branch": 1
         },
         {
           "id": "r2_metrics",
@@ -645,6 +1505,186 @@
         }
       ],
       "edges": [
+        {
+          "from": "r2_start",
+          "to": "r2_freeze",
+          "type": "next"
+        },
+        {
+          "from": "r2_freeze",
+          "to": "r2_arm",
+          "type": "next"
+        },
+        {
+          "from": "r2_arm",
+          "to": "r2_task",
+          "type": "next"
+        },
+        {
+          "from": "r2_task",
+          "to": "r2_router",
+          "type": "next"
+        },
+        {
+          "from": "r2_router",
+          "to": "r2_parsed",
+          "type": "next"
+        },
+        {
+          "from": "r2_parsed",
+          "to": "r2_mem",
+          "type": "next"
+        },
+        {
+          "from": "r2_mem",
+          "to": "r2_solve",
+          "type": "next"
+        },
+        {
+          "from": "r2_solve",
+          "to": "r2_verify",
+          "type": "next"
+        },
+        {
+          "from": "r2_verify",
+          "to": "r2_pass",
+          "type": "next"
+        },
+        {
+          "from": "r2_pass",
+          "to": "r2_log",
+          "type": "next"
+        },
+        {
+          "from": "r2_log",
+          "to": "r2_left",
+          "type": "next"
+        },
+        {
+          "from": "r2_left",
+          "to": "r2_metrics",
+          "type": "next"
+        },
+        {
+          "from": "r2_metrics",
+          "to": "r2_integrity",
+          "type": "next"
+        },
+        {
+          "from": "r2_integrity",
+          "to": "r2_end",
+          "type": "next"
+        },
+        {
+          "from": "r2_closed",
+          "to": "r2_task",
+          "type": "next"
+        },
+        {
+          "from": "r2_open",
+          "to": "r2_task",
+          "type": "next"
+        },
+        {
+          "from": "r2_fallback",
+          "to": "r2_mem",
+          "type": "next"
+        },
+        {
+          "from": "r2_keep",
+          "to": "r2_mem",
+          "type": "next"
+        },
+        {
+          "from": "r2_veto",
+          "to": "r2_mem",
+          "type": "next"
+        },
+        {
+          "from": "r2_record",
+          "to": "r2_log",
+          "type": "next"
+        },
+        {
+          "from": "r2_repair",
+          "to": "r2_verify2",
+          "type": "next"
+        },
+        {
+          "from": "r2_verify2",
+          "to": "r2_log",
+          "type": "next"
+        },
+        {
+          "from": "r2_eval_done",
+          "to": "r2_metrics",
+          "type": "next"
+        },
+        {
+          "from": "r2_arm",
+          "to": "r2_closed",
+          "type": "branch",
+          "label": "Primary closed-book"
+        },
+        {
+          "from": "r2_arm",
+          "to": "r2_open",
+          "type": "branch",
+          "label": "Open-book (optional, separate)"
+        },
+        {
+          "from": "r2_parsed",
+          "to": "r2_fallback",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r2_parsed",
+          "to": "r2_gate",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r2_gate",
+          "to": "r2_keep",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r2_gate",
+          "to": "r2_veto",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r2_gate",
+          "to": "r2_mem",
+          "type": "next"
+        },
+        {
+          "from": "r2_pass",
+          "to": "r2_record",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r2_pass",
+          "to": "r2_repair",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "r2_left",
+          "to": "r2_back",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "r2_left",
+          "to": "r2_eval_done",
+          "type": "branch",
+          "label": "No"
+        },
         {
           "from": "r2_back",
           "to": "r2_task",
@@ -768,7 +1808,117 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "m_start",
+          "to": "m_phase",
+          "type": "next"
+        },
+        {
+          "from": "m_phase",
+          "to": "m_search",
+          "type": "next"
+        },
+        {
+          "from": "m_search",
+          "to": "m_hit",
+          "type": "next"
+        },
+        {
+          "from": "m_hit",
+          "to": "m_log",
+          "type": "next"
+        },
+        {
+          "from": "m_log",
+          "to": "m_end",
+          "type": "next"
+        },
+        {
+          "from": "m_cost_ok",
+          "to": "m_search",
+          "type": "next"
+        },
+        {
+          "from": "m_budget_ok",
+          "to": "m_search",
+          "type": "next"
+        },
+        {
+          "from": "m_ret",
+          "to": "m_log",
+          "type": "next"
+        },
+        {
+          "from": "m_none",
+          "to": "m_log",
+          "type": "next"
+        },
+        {
+          "from": "m_phase",
+          "to": "m_off",
+          "type": "branch",
+          "label": "Round 2 closed-book eval"
+        },
+        {
+          "from": "m_phase",
+          "to": "m_cost",
+          "type": "branch",
+          "label": "Round 2 open-book arm (optional)"
+        },
+        {
+          "from": "m_phase",
+          "to": "m_budget",
+          "type": "branch",
+          "label": "Practice round"
+        },
+        {
+          "from": "m_cost",
+          "to": "m_cost_no",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "m_cost",
+          "to": "m_cost_ok",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "m_cost",
+          "to": "m_search",
+          "type": "next"
+        },
+        {
+          "from": "m_budget",
+          "to": "m_nobudget",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "m_budget",
+          "to": "m_budget_ok",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "m_budget",
+          "to": "m_search",
+          "type": "next"
+        },
+        {
+          "from": "m_hit",
+          "to": "m_ret",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "m_hit",
+          "to": "m_none",
+          "type": "branch",
+          "label": "No"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -911,7 +2061,147 @@
           "text": "Return the hint and rung to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "b_start",
+          "to": "b_eval",
+          "type": "next"
+        },
+        {
+          "from": "b_eval",
+          "to": "b_clean",
+          "type": "next"
+        },
+        {
+          "from": "b_clean",
+          "to": "b_rung",
+          "type": "next"
+        },
+        {
+          "from": "b_rung",
+          "to": "b_cap",
+          "type": "next"
+        },
+        {
+          "from": "b_cap",
+          "to": "b_flip",
+          "type": "next"
+        },
+        {
+          "from": "b_flip",
+          "to": "b_which",
+          "type": "next"
+        },
+        {
+          "from": "b_which",
+          "to": "b_gen",
+          "type": "next"
+        },
+        {
+          "from": "b_gen",
+          "to": "b_leak",
+          "type": "next"
+        },
+        {
+          "from": "b_leak",
+          "to": "b_hand",
+          "type": "next"
+        },
+        {
+          "from": "b_hand",
+          "to": "b_end",
+          "type": "next"
+        },
+        {
+          "from": "b_practice",
+          "to": "b_clean",
+          "type": "next"
+        },
+        {
+          "from": "b_allowed",
+          "to": "b_flip",
+          "type": "next"
+        },
+        {
+          "from": "b_r1",
+          "to": "b_gen",
+          "type": "next"
+        },
+        {
+          "from": "b_r2",
+          "to": "b_gen",
+          "type": "next"
+        },
+        {
+          "from": "b_r3",
+          "to": "b_gen",
+          "type": "next"
+        },
+        {
+          "from": "b_trim",
+          "to": "b_hand",
+          "type": "next"
+        },
+        {
+          "from": "b_keep",
+          "to": "b_hand",
+          "type": "next"
+        },
+        {
+          "from": "b_eval",
+          "to": "b_eval_off",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "b_eval",
+          "to": "b_practice",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "b_cap",
+          "to": "b_stop",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "b_cap",
+          "to": "b_allowed",
+          "type": "branch",
+          "label": "No"
+        },
+        {
+          "from": "b_which",
+          "to": "b_r1",
+          "type": "branch",
+          "label": "Rung 1"
+        },
+        {
+          "from": "b_which",
+          "to": "b_r2",
+          "type": "branch",
+          "label": "Rung 2"
+        },
+        {
+          "from": "b_which",
+          "to": "b_r3",
+          "type": "branch",
+          "label": "Rung 3"
+        },
+        {
+          "from": "b_leak",
+          "to": "b_trim",
+          "type": "branch",
+          "label": "Yes"
+        },
+        {
+          "from": "b_leak",
+          "to": "b_keep",
+          "type": "branch",
+          "label": "No"
+        }
+      ]
     }
   ]
 }
