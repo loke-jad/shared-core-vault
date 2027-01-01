@@ -127,7 +127,7 @@ def build(source, dest):
 
 if __name__ == "__main__":
  ap = argparse.ArgumentParser()
- ap.add_argument("--source", default="the playbook source directory")
+ ap.add_argument("--source", default=str(Path(__file__).resolve().parent.parent / "flows"))
  ap.add_argument("--version", default="v1")
  a = ap.parse_args()
  if not re.fullmatch(r"[A-Za-z0-9_-]+", a.version):

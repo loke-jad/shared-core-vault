@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { resetLocalDbForTests, sql } from "../src/lib/db";
 import { createTestUser } from "../src/lib/users";
@@ -49,20 +50,12 @@ describe("shared core vault", () => {
     for (const [name, expected] of Object.entries(release.manifest.files)) {
       expect(sha256(release.files[name])).toBe(expected);
     }
-    const md = await readFile("releases/v1/Core/knowledge/obsidian-agentic-second-brain.md", "utf8");
-    const flow = await readFile("releases/v1/_Attachments/flows/obsidian-agentic-second-brain.flow.json", "utf8");
-    expect(md).not.toMatch(/the owner|the organization|your own server/);
-    expect(flow).not.toMatch(/the owner|your own server|your own computers/);
-    const loop = await readFile("releases/v2/_Attachments/flows/heutagogy-v2-loop.flow.json", "utf8");
-    const pte = await readFile("releases/v2/_Attachments/flows/pte-optimization.flow.json", "utf8");
-    expect(loop).not.toMatch(/the owner/);
-    expect(pte).not.toMatch(/the owner/);
+    const identifying = spawnSync("python3", ["scripts/check_identifying_terms.py"], { encoding: "utf8" });
+    expect(identifying.status, identifying.stdout + identifying.stderr).toBe(0);
     const ptePage = await readFile("releases/v2/Core/pte-optimization/pte-optimization.md", "utf8");
     const pythonPage = await readFile("releases/v2/Core/heutagogy-v2/manual-coding-python.md", "utf8");
     expect(ptePage).toMatch(/91\.67%/);
-    expect(ptePage).not.toMatch(/the owner|the organization/);
     expect(pythonPage).toMatch(/python\.run/);
-    expect(pythonPage).not.toMatch(/the owner|the organization/);
     const consult = await (await call("manuals/consult?domain_key=coding/python&q=traceback", token)).json();
     expect(consult.cards[0].id).toBe("python.run");
     const bundle = await call("bundles/all-10-playbooks.flow.json", token);
