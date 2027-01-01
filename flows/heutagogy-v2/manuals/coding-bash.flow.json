@@ -18,8 +18,8 @@
       "type": "decision",
       "text": "Which group best matches the symptom?",
       "branches": [
-        "Group A: Lines lose spaces or backslashes; Values containing the separator get cut; inv",
-        "Group B: Counter or variable is empty after a loop; Output empty although the logic loo"
+        "Group A: Whitespace/backslash loss, delimiter cut, base error, spaces in files",
+        "Group B: Empty var after loop, empty output, unexpected EOF/quote"
       ]
     },
     {
@@ -172,5 +172,182 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "bash_start",
+      "to": "bash_budget",
+      "type": "next"
+    },
+    {
+      "from": "bash_budget",
+      "to": "bash_group",
+      "type": "next"
+    },
+    {
+      "from": "bash_group",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_return",
+      "to": "bash_end",
+      "type": "next"
+    },
+    {
+      "from": "bash_c0",
+      "to": "bash_f0",
+      "type": "next"
+    },
+    {
+      "from": "bash_f0",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c1",
+      "to": "bash_f1",
+      "type": "next"
+    },
+    {
+      "from": "bash_f1",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c2",
+      "to": "bash_f2",
+      "type": "next"
+    },
+    {
+      "from": "bash_f2",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c3",
+      "to": "bash_f3",
+      "type": "next"
+    },
+    {
+      "from": "bash_f3",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_bm25",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c4",
+      "to": "bash_f4",
+      "type": "next"
+    },
+    {
+      "from": "bash_f4",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c5",
+      "to": "bash_f5",
+      "type": "next"
+    },
+    {
+      "from": "bash_f5",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_c6",
+      "to": "bash_f6",
+      "type": "next"
+    },
+    {
+      "from": "bash_f6",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_bm25_b",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_group",
+      "to": "bash_symptom_a",
+      "type": "branch",
+      "label": "Group A: Whitespace/backslash loss, delimiter cut, base error, spaces in files"
+    },
+    {
+      "from": "bash_group",
+      "to": "bash_symptom_b",
+      "type": "branch",
+      "label": "Group B: Empty var after loop, empty output, unexpected EOF/quote"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_c0",
+      "type": "branch",
+      "label": "Lines lose spaces or backslashes"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_c1",
+      "type": "branch",
+      "label": "Values containing the separator get cut"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_c2",
+      "type": "branch",
+      "label": "invalid integer constant or value too great for base"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_c3",
+      "type": "branch",
+      "label": "File names with spaces break the loop"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    },
+    {
+      "from": "bash_symptom_a",
+      "to": "bash_return",
+      "type": "next"
+    },
+    {
+      "from": "bash_symptom_b",
+      "to": "bash_c4",
+      "type": "branch",
+      "label": "Counter or variable is empty after a loop"
+    },
+    {
+      "from": "bash_symptom_b",
+      "to": "bash_c5",
+      "type": "branch",
+      "label": "Output empty although the logic looks right"
+    },
+    {
+      "from": "bash_symptom_b",
+      "to": "bash_c6",
+      "type": "branch",
+      "label": "unexpected end of file or matching quote"
+    },
+    {
+      "from": "bash_symptom_b",
+      "to": "bash_bm25_b",
+      "type": "branch",
+      "label": "No matching symptom"
+    },
+    {
+      "from": "bash_symptom_b",
+      "to": "bash_return",
+      "type": "next"
+    }
+  ]
 }

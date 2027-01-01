@@ -99,5 +99,101 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "sports_betting_start",
+      "to": "sports_betting_budget",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_budget",
+      "to": "sports_betting_symptom",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_return",
+      "to": "sports_betting_end",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_c0",
+      "to": "sports_betting_f0",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_f0",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_c1",
+      "to": "sports_betting_f1",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_f1",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_c2",
+      "to": "sports_betting_f2",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_f2",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_c3",
+      "to": "sports_betting_f3",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_f3",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_bm25",
+      "to": "sports_betting_return",
+      "type": "next"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_c0",
+      "type": "branch",
+      "label": "Converted odds far from expected"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_c1",
+      "type": "branch",
+      "label": "Fair probability equals raw implied probability"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_c2",
+      "type": "branch",
+      "label": "EV sign or magnitude wrong"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_c3",
+      "type": "branch",
+      "label": "Kelly fraction off by a factor"
+    },
+    {
+      "from": "sports_betting_symptom",
+      "to": "sports_betting_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }

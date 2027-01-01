@@ -161,10 +161,51 @@
     },
     {
       "id": "s24",
-      "type": "step",
-      "text": "Pause writes if schema corrupted, apply a forward-fix revert migration or restore via PITR / backup snapshot, and redeploy prior Edge Function commit (https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)",
+      "type": "decision",
+      "text": "Which production failure needs recovery?",
+      "branches": [
+        "Schema corrupted",
+        "Logic bug",
+        "Edge Function regression",
+        "Other or mixed failure"
+      ],
       "parent": "s22",
       "branch": 1
+    },
+    {
+      "id": "s24a",
+      "type": "step",
+      "text": "Pause writes because the schema is corrupted",
+      "parent": "s24",
+      "branch": 0
+    },
+    {
+      "id": "s24b",
+      "type": "step",
+      "text": "Restore via PITR or the latest backup snapshot, then confirm the restored schema",
+      "parent": "s24",
+      "branch": 0
+    },
+    {
+      "id": "s24c",
+      "type": "step",
+      "text": "Apply a forward-fix revert migration for the logic bug and re-run the failing checks",
+      "parent": "s24",
+      "branch": 1
+    },
+    {
+      "id": "s24d",
+      "type": "step",
+      "text": "Redeploy the prior Edge Function commit and re-check function health",
+      "parent": "s24",
+      "branch": 2
+    },
+    {
+      "id": "s24e",
+      "type": "step",
+      "text": "Pause writes if needed, apply the matching recovery, and record the mixed failure",
+      "parent": "s24",
+      "branch": 3
     },
     {
       "id": "s25",
@@ -247,6 +288,76 @@
       "type": "next"
     },
     {
+      "from": "s8",
+      "to": "s11",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s10",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s20",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s23",
+      "to": "s26",
+      "type": "next"
+    },
+    {
+      "from": "s24",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s24a",
+      "to": "s24b",
+      "type": "next"
+    },
+    {
+      "from": "s24b",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s24c",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s24d",
+      "to": "s25",
+      "type": "next"
+    },
+    {
+      "from": "s24e",
+      "to": "s25",
+      "type": "next"
+    },
+    {
       "from": "s7",
       "to": "s8",
       "type": "branch",
@@ -259,9 +370,9 @@
       "label": "Fail (fix & retry)"
     },
     {
-      "from": "s9",
-      "to": "s10",
-      "type": "next"
+      "from": "s10",
+      "to": "s4",
+      "type": "loop"
     },
     {
       "from": "s11",
@@ -294,9 +405,9 @@
       "label": "Fail (patch & retest)"
     },
     {
-      "from": "s18",
-      "to": "s19",
-      "type": "next"
+      "from": "s19",
+      "to": "s15",
+      "type": "loop"
     },
     {
       "from": "s22",
@@ -312,18 +423,27 @@
     },
     {
       "from": "s24",
-      "to": "s25",
-      "type": "next"
+      "to": "s24a",
+      "type": "branch",
+      "label": "Schema corrupted"
     },
     {
-      "from": "s10",
-      "to": "s4",
-      "type": "loop"
+      "from": "s24",
+      "to": "s24c",
+      "type": "branch",
+      "label": "Logic bug"
     },
     {
-      "from": "s19",
-      "to": "s15",
-      "type": "loop"
+      "from": "s24",
+      "to": "s24d",
+      "type": "branch",
+      "label": "Edge Function regression"
+    },
+    {
+      "from": "s24",
+      "to": "s24e",
+      "type": "branch",
+      "label": "Other or mixed failure"
     },
     {
       "from": "s25",

@@ -68,7 +68,7 @@
     {
       "id": "s9",
       "type": "step",
-      "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; temporarily thaw only when applying for credit (https://www.usa.gov/credit-freeze | https://www.equifax.com/personal/credit-report-services/credit-freeze/ | https://www.experian.com/freeze/center.html | https://www.transunion.com/credit-freeze)",
+      "text": "Place a free Security Freeze at Equifax, Experian, and TransUnion to block unauthorized credit pulls; thaw only when applying for credit.",
       "parent": "s8",
       "branch": 0
     },
@@ -210,6 +210,76 @@
       "type": "next"
     },
     {
+      "from": "s3",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s4",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s5",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s6",
+      "to": "s7",
+      "type": "next"
+    },
+    {
+      "from": "s9",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s10",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s14",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s21",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
       "from": "s2",
       "to": "s3",
       "type": "parallel",
@@ -282,25 +352,10 @@
       "label": "Missing document or freeze gap"
     },
     {
-      "from": "s18",
-      "to": "s19",
-      "type": "next"
-    },
-    {
       "from": "s16",
       "to": "s20",
       "type": "branch",
       "label": "Suspected identity theft or lost ID"
-    },
-    {
-      "from": "s20",
-      "to": "s21",
-      "type": "next"
-    },
-    {
-      "from": "s21",
-      "to": "s22",
-      "type": "next"
     },
     {
       "from": "s19",

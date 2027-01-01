@@ -118,14 +118,14 @@
     {
       "id": "s17",
       "type": "step",
-      "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and explicitly share target databases via Connections (https://developers.notion.com/docs/create-a-notion-integration | https://developers.notion.com/guides/get-started/internal-integrations | https://developers.notion.com/docs/authorization)",
+      "text": "Register an Internal Integration, scope minimum capabilities (Read/Update/Insert), store the secret token in a vault, and share target databases via Connections.",
       "parent": "s15",
       "branch": 1
     },
     {
       "id": "s18",
       "type": "step",
-      "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 `X-Notion-Signature` header on every delivery, and enqueue idempotent workers for 3 req/s API rate limits (https://developers.notion.com/reference/webhooks | https://developers.notion.com/reference/webhooks-events-delivery)",
+      "text": "Subscribe to Notion Webhook events, verify the HMAC-SHA256 X-Notion-Signature header, pin the Notion-Version header, and implement 429 Retry-After backoff.",
       "parent": "s15",
       "branch": 2
     },
@@ -264,6 +264,66 @@
       "type": "next"
     },
     {
+      "from": "s6",
+      "to": "s9",
+      "type": "next"
+    },
+    {
+      "from": "s7",
+      "to": "s8",
+      "type": "next"
+    },
+    {
+      "from": "s11",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s12",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "next"
+    },
+    {
+      "from": "s16",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s17",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s18",
+      "to": "s19",
+      "type": "next"
+    },
+    {
+      "from": "s20",
+      "to": "s23",
+      "type": "next"
+    },
+    {
+      "from": "s21",
+      "to": "s22",
+      "type": "next"
+    },
+    {
+      "from": "s25",
+      "to": "s28",
+      "type": "next"
+    },
+    {
+      "from": "s26",
+      "to": "s27",
+      "type": "next"
+    },
+    {
       "from": "s5",
       "to": "s6",
       "type": "branch",
@@ -276,9 +336,9 @@
       "label": "Leak found (tighten)"
     },
     {
-      "from": "s7",
-      "to": "s8",
-      "type": "next"
+      "from": "s8",
+      "to": "s4",
+      "type": "loop"
     },
     {
       "from": "s10",
@@ -329,9 +389,9 @@
       "label": "Fail (debug & retry)"
     },
     {
-      "from": "s21",
-      "to": "s22",
-      "type": "next"
+      "from": "s22",
+      "to": "s15",
+      "type": "loop"
     },
     {
       "from": "s24",
@@ -344,21 +404,6 @@
       "to": "s26",
       "type": "branch",
       "label": "Clutter or broken export"
-    },
-    {
-      "from": "s26",
-      "to": "s27",
-      "type": "next"
-    },
-    {
-      "from": "s8",
-      "to": "s4",
-      "type": "loop"
-    },
-    {
-      "from": "s22",
-      "to": "s15",
-      "type": "loop"
     },
     {
       "from": "s27",

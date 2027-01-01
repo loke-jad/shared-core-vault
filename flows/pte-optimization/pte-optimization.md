@@ -2,7 +2,7 @@
 
 Readable companion to pte-optimization.flow.json. Import that whole file into Flow Builder by pasting it into the step box and pressing Enter. It is one flow-set/1 containing 7 flows.
 
-The first six flows record executed work from the upstream evaluation tree: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Next: Strix Halo plan**, is a separate future proposal taken from pte-plan.md. The historical flows never link to it.
+The first six flows record executed work from the upstream evaluation tree: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Proposal (archived): Strix Halo plan**, is a separate archived proposal, not a runnable flow. The historical flows never link to it.
 
 The decisions below group variants that were tried and show each outcome. They are a way of displaying the experimental history; they are not all single if-statements in the scripts.
 

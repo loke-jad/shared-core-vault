@@ -117,7 +117,119 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "python_start",
+          "to": "python_budget",
+          "type": "next"
+        },
+        {
+          "from": "python_budget",
+          "to": "python_symptom",
+          "type": "next"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_return",
+          "to": "python_end",
+          "type": "next"
+        },
+        {
+          "from": "python_c0",
+          "to": "python_f0",
+          "type": "next"
+        },
+        {
+          "from": "python_f0",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_c1",
+          "to": "python_f1",
+          "type": "next"
+        },
+        {
+          "from": "python_f1",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_c2",
+          "to": "python_f2",
+          "type": "next"
+        },
+        {
+          "from": "python_f2",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_c3",
+          "to": "python_f3",
+          "type": "next"
+        },
+        {
+          "from": "python_f3",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_c4",
+          "to": "python_f4",
+          "type": "next"
+        },
+        {
+          "from": "python_f4",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_bm25",
+          "to": "python_return",
+          "type": "next"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_c0",
+          "type": "branch",
+          "label": "Program crashes with a traceback"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_c1",
+          "type": "branch",
+          "label": "Nested structure loses or misplaces empty containers"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_c2",
+          "type": "branch",
+          "label": "TypeError about an unexpected keyword argument in sort"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_c3",
+          "type": "branch",
+          "label": "Division result off by one for negative numbers"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_c4",
+          "type": "branch",
+          "label": "AttributeError: 'NoneType' object has no attribute"
+        },
+        {
+          "from": "python_symptom",
+          "to": "python_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -235,7 +347,119 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "javascript_start",
+          "to": "javascript_budget",
+          "type": "next"
+        },
+        {
+          "from": "javascript_budget",
+          "to": "javascript_symptom",
+          "type": "next"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_return",
+          "to": "javascript_end",
+          "type": "next"
+        },
+        {
+          "from": "javascript_c0",
+          "to": "javascript_f0",
+          "type": "next"
+        },
+        {
+          "from": "javascript_f0",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_c1",
+          "to": "javascript_f1",
+          "type": "next"
+        },
+        {
+          "from": "javascript_f1",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_c2",
+          "to": "javascript_f2",
+          "type": "next"
+        },
+        {
+          "from": "javascript_f2",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_c3",
+          "to": "javascript_f3",
+          "type": "next"
+        },
+        {
+          "from": "javascript_f3",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_c4",
+          "to": "javascript_f4",
+          "type": "next"
+        },
+        {
+          "from": "javascript_f4",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_bm25",
+          "to": "javascript_return",
+          "type": "next"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_c0",
+          "type": "branch",
+          "label": "AssertionError with actual and expected"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_c1",
+          "type": "branch",
+          "label": "Numbers sorted as text, or input array changed"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_c2",
+          "type": "branch",
+          "label": "Strings with numbers sorted in dictionary order"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_c3",
+          "type": "branch",
+          "label": "Merging nested objects overwrites or shares references"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_c4",
+          "type": "branch",
+          "label": "ReferenceError: <name> is not defined"
+        },
+        {
+          "from": "javascript_symptom",
+          "to": "javascript_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -353,7 +577,119 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "c_start",
+          "to": "c_budget",
+          "type": "next"
+        },
+        {
+          "from": "c_budget",
+          "to": "c_symptom",
+          "type": "next"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_return",
+          "to": "c_end",
+          "type": "next"
+        },
+        {
+          "from": "c_c0",
+          "to": "c_f0",
+          "type": "next"
+        },
+        {
+          "from": "c_f0",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_c1",
+          "to": "c_f1",
+          "type": "next"
+        },
+        {
+          "from": "c_f1",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_c2",
+          "to": "c_f2",
+          "type": "next"
+        },
+        {
+          "from": "c_f2",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_c3",
+          "to": "c_f3",
+          "type": "next"
+        },
+        {
+          "from": "c_f3",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_c4",
+          "to": "c_f4",
+          "type": "next"
+        },
+        {
+          "from": "c_f4",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_bm25",
+          "to": "c_return",
+          "type": "next"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_c0",
+          "type": "branch",
+          "label": "warning: implicit declaration of function"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_c1",
+          "type": "branch",
+          "label": "Output truncated or garbage at the end"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_c2",
+          "type": "branch",
+          "label": "Empty fields disappear when splitting"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_c3",
+          "type": "branch",
+          "label": "Overflow value accepted as valid"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_c4",
+          "type": "branch",
+          "label": "Segmentation fault"
+        },
+        {
+          "from": "c_symptom",
+          "to": "c_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -375,8 +711,8 @@
           "type": "decision",
           "text": "Which group best matches the symptom?",
           "branches": [
-            "Group A: Lines lose spaces or backslashes; Values containing the separator get cut; inv",
-            "Group B: Counter or variable is empty after a loop; Output empty although the logic loo"
+            "Group A: Whitespace/backslash loss, delimiter cut, base error, spaces in files",
+            "Group B: Empty var after loop, empty output, unexpected EOF/quote"
           ]
         },
         {
@@ -529,7 +865,184 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "bash_start",
+          "to": "bash_budget",
+          "type": "next"
+        },
+        {
+          "from": "bash_budget",
+          "to": "bash_group",
+          "type": "next"
+        },
+        {
+          "from": "bash_group",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_return",
+          "to": "bash_end",
+          "type": "next"
+        },
+        {
+          "from": "bash_c0",
+          "to": "bash_f0",
+          "type": "next"
+        },
+        {
+          "from": "bash_f0",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c1",
+          "to": "bash_f1",
+          "type": "next"
+        },
+        {
+          "from": "bash_f1",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c2",
+          "to": "bash_f2",
+          "type": "next"
+        },
+        {
+          "from": "bash_f2",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c3",
+          "to": "bash_f3",
+          "type": "next"
+        },
+        {
+          "from": "bash_f3",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_bm25",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c4",
+          "to": "bash_f4",
+          "type": "next"
+        },
+        {
+          "from": "bash_f4",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c5",
+          "to": "bash_f5",
+          "type": "next"
+        },
+        {
+          "from": "bash_f5",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_c6",
+          "to": "bash_f6",
+          "type": "next"
+        },
+        {
+          "from": "bash_f6",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_bm25_b",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_group",
+          "to": "bash_symptom_a",
+          "type": "branch",
+          "label": "Group A: Whitespace/backslash loss, delimiter cut, base error, spaces in files"
+        },
+        {
+          "from": "bash_group",
+          "to": "bash_symptom_b",
+          "type": "branch",
+          "label": "Group B: Empty var after loop, empty output, unexpected EOF/quote"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_c0",
+          "type": "branch",
+          "label": "Lines lose spaces or backslashes"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_c1",
+          "type": "branch",
+          "label": "Values containing the separator get cut"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_c2",
+          "type": "branch",
+          "label": "invalid integer constant or value too great for base"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_c3",
+          "type": "branch",
+          "label": "File names with spaces break the loop"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        },
+        {
+          "from": "bash_symptom_a",
+          "to": "bash_return",
+          "type": "next"
+        },
+        {
+          "from": "bash_symptom_b",
+          "to": "bash_c4",
+          "type": "branch",
+          "label": "Counter or variable is empty after a loop"
+        },
+        {
+          "from": "bash_symptom_b",
+          "to": "bash_c5",
+          "type": "branch",
+          "label": "Output empty although the logic looks right"
+        },
+        {
+          "from": "bash_symptom_b",
+          "to": "bash_c6",
+          "type": "branch",
+          "label": "unexpected end of file or matching quote"
+        },
+        {
+          "from": "bash_symptom_b",
+          "to": "bash_bm25_b",
+          "type": "branch",
+          "label": "No matching symptom"
+        },
+        {
+          "from": "bash_symptom_b",
+          "to": "bash_return",
+          "type": "next"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -551,8 +1064,8 @@
           "type": "decision",
           "text": "Which group best matches the symptom?",
           "branches": [
-            "Group A: Checker reports a missing requirement; Proxy works but client scheme or addres",
-            "Group B: Schedule runs at the wrong time; A rule never matches; Verifier says output is"
+            "Group A: Missing requirement, proxy loses scheme/IP, unit fails to start",
+            "Group B: Wrong schedule time, rule never matches, invalid JSON output"
           ]
         },
         {
@@ -690,7 +1203,168 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "sysadmin_start",
+          "to": "sysadmin_budget",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_budget",
+          "to": "sysadmin_group",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_group",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_return",
+          "to": "sysadmin_end",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c0",
+          "to": "sysadmin_f0",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f0",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c1",
+          "to": "sysadmin_f1",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f1",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c2",
+          "to": "sysadmin_f2",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f2",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_bm25",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c3",
+          "to": "sysadmin_f3",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f3",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c4",
+          "to": "sysadmin_f4",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f4",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_c5",
+          "to": "sysadmin_f5",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_f5",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_bm25_b",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_group",
+          "to": "sysadmin_symptom_a",
+          "type": "branch",
+          "label": "Group A: Missing requirement, proxy loses scheme/IP, unit fails to start"
+        },
+        {
+          "from": "sysadmin_group",
+          "to": "sysadmin_symptom_b",
+          "type": "branch",
+          "label": "Group B: Wrong schedule time, rule never matches, invalid JSON output"
+        },
+        {
+          "from": "sysadmin_symptom_a",
+          "to": "sysadmin_c0",
+          "type": "branch",
+          "label": "Checker reports a missing requirement"
+        },
+        {
+          "from": "sysadmin_symptom_a",
+          "to": "sysadmin_c1",
+          "type": "branch",
+          "label": "Proxy works but client scheme or address is lost"
+        },
+        {
+          "from": "sysadmin_symptom_a",
+          "to": "sysadmin_c2",
+          "type": "branch",
+          "label": "Unit fails to start"
+        },
+        {
+          "from": "sysadmin_symptom_a",
+          "to": "sysadmin_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        },
+        {
+          "from": "sysadmin_symptom_a",
+          "to": "sysadmin_return",
+          "type": "next"
+        },
+        {
+          "from": "sysadmin_symptom_b",
+          "to": "sysadmin_c3",
+          "type": "branch",
+          "label": "Schedule runs at the wrong time"
+        },
+        {
+          "from": "sysadmin_symptom_b",
+          "to": "sysadmin_c4",
+          "type": "branch",
+          "label": "A rule never matches"
+        },
+        {
+          "from": "sysadmin_symptom_b",
+          "to": "sysadmin_c5",
+          "type": "branch",
+          "label": "Verifier says output is not valid JSON"
+        },
+        {
+          "from": "sysadmin_symptom_b",
+          "to": "sysadmin_bm25_b",
+          "type": "branch",
+          "label": "No matching symptom"
+        },
+        {
+          "from": "sysadmin_symptom_b",
+          "to": "sysadmin_return",
+          "type": "next"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -793,7 +1467,103 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "logic_start",
+          "to": "logic_budget",
+          "type": "next"
+        },
+        {
+          "from": "logic_budget",
+          "to": "logic_symptom",
+          "type": "next"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_return",
+          "to": "logic_end",
+          "type": "next"
+        },
+        {
+          "from": "logic_c0",
+          "to": "logic_f0",
+          "type": "next"
+        },
+        {
+          "from": "logic_f0",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_c1",
+          "to": "logic_f1",
+          "type": "next"
+        },
+        {
+          "from": "logic_f1",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_c2",
+          "to": "logic_f2",
+          "type": "next"
+        },
+        {
+          "from": "logic_f2",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_c3",
+          "to": "logic_f3",
+          "type": "next"
+        },
+        {
+          "from": "logic_f3",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_bm25",
+          "to": "logic_return",
+          "type": "next"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_c0",
+          "type": "branch",
+          "label": "Answer contradicts a clue"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_c1",
+          "type": "branch",
+          "label": "Order mismatch"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_c2",
+          "type": "branch",
+          "label": "Wrong liar or role identified"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_c3",
+          "type": "branch",
+          "label": "Could not parse valid JSON object from output"
+        },
+        {
+          "from": "logic_symptom",
+          "to": "logic_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -866,7 +1636,71 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "extrapolation_start",
+          "to": "extrapolation_budget",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_budget",
+          "to": "extrapolation_symptom",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_symptom",
+          "to": "extrapolation_return",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_return",
+          "to": "extrapolation_end",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_c0",
+          "to": "extrapolation_f0",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_f0",
+          "to": "extrapolation_return",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_c1",
+          "to": "extrapolation_f1",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_f1",
+          "to": "extrapolation_return",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_bm25",
+          "to": "extrapolation_return",
+          "type": "next"
+        },
+        {
+          "from": "extrapolation_symptom",
+          "to": "extrapolation_c0",
+          "type": "branch",
+          "label": "Verifier says the spec lacks substantive detail"
+        },
+        {
+          "from": "extrapolation_symptom",
+          "to": "extrapolation_c1",
+          "type": "branch",
+          "label": "Spec misses critical hazards"
+        },
+        {
+          "from": "extrapolation_symptom",
+          "to": "extrapolation_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -969,7 +1803,103 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "organization_start",
+          "to": "organization_budget",
+          "type": "next"
+        },
+        {
+          "from": "organization_budget",
+          "to": "organization_symptom",
+          "type": "next"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_return",
+          "to": "organization_end",
+          "type": "next"
+        },
+        {
+          "from": "organization_c0",
+          "to": "organization_f0",
+          "type": "next"
+        },
+        {
+          "from": "organization_f0",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_c1",
+          "to": "organization_f1",
+          "type": "next"
+        },
+        {
+          "from": "organization_f1",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_c2",
+          "to": "organization_f2",
+          "type": "next"
+        },
+        {
+          "from": "organization_f2",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_c3",
+          "to": "organization_f3",
+          "type": "next"
+        },
+        {
+          "from": "organization_f3",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_bm25",
+          "to": "organization_return",
+          "type": "next"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_c0",
+          "type": "branch",
+          "label": "Verifier reports a value out of bounds or a violated constraint"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_c1",
+          "type": "branch",
+          "label": "Dependency violation or cycle"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_c2",
+          "type": "branch",
+          "label": "Priority order mismatch"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_c3",
+          "type": "branch",
+          "label": "Expected JSON object"
+        },
+        {
+          "from": "organization_symptom",
+          "to": "organization_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     },
     {
       "format": "flow/2",
@@ -1072,7 +2002,103 @@
           "text": "Return to the caller"
         }
       ],
-      "edges": []
+      "edges": [
+        {
+          "from": "sports_betting_start",
+          "to": "sports_betting_budget",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_budget",
+          "to": "sports_betting_symptom",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_return",
+          "to": "sports_betting_end",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_c0",
+          "to": "sports_betting_f0",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_f0",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_c1",
+          "to": "sports_betting_f1",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_f1",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_c2",
+          "to": "sports_betting_f2",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_f2",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_c3",
+          "to": "sports_betting_f3",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_f3",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_bm25",
+          "to": "sports_betting_return",
+          "type": "next"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_c0",
+          "type": "branch",
+          "label": "Converted odds far from expected"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_c1",
+          "type": "branch",
+          "label": "Fair probability equals raw implied probability"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_c2",
+          "type": "branch",
+          "label": "EV sign or magnitude wrong"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_c3",
+          "type": "branch",
+          "label": "Kelly fraction off by a factor"
+        },
+        {
+          "from": "sports_betting_symptom",
+          "to": "sports_betting_bm25",
+          "type": "branch",
+          "label": "No matching symptom"
+        }
+      ]
     }
   ]
 }

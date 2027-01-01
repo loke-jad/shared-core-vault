@@ -69,5 +69,69 @@
       "text": "Return to the caller"
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "from": "extrapolation_start",
+      "to": "extrapolation_budget",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_budget",
+      "to": "extrapolation_symptom",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_symptom",
+      "to": "extrapolation_return",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_return",
+      "to": "extrapolation_end",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_c0",
+      "to": "extrapolation_f0",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_f0",
+      "to": "extrapolation_return",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_c1",
+      "to": "extrapolation_f1",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_f1",
+      "to": "extrapolation_return",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_bm25",
+      "to": "extrapolation_return",
+      "type": "next"
+    },
+    {
+      "from": "extrapolation_symptom",
+      "to": "extrapolation_c0",
+      "type": "branch",
+      "label": "Verifier says the spec lacks substantive detail"
+    },
+    {
+      "from": "extrapolation_symptom",
+      "to": "extrapolation_c1",
+      "type": "branch",
+      "label": "Spec misses critical hazards"
+    },
+    {
+      "from": "extrapolation_symptom",
+      "to": "extrapolation_bm25",
+      "type": "branch",
+      "label": "No matching symptom"
+    }
+  ]
 }

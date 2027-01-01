@@ -301,6 +301,76 @@
           "type": "next"
         },
         {
+          "from": "s4",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s5",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s8",
+          "to": "s11",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s10",
+          "type": "next"
+        },
+        {
+          "from": "s12",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s22",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s24",
+          "type": "next"
+        },
+        {
+          "from": "s27",
+          "to": "s30",
+          "type": "next"
+        },
+        {
+          "from": "s28",
+          "to": "s29",
+          "type": "next"
+        },
+        {
           "from": "s3",
           "to": "s4",
           "type": "parallel",
@@ -331,9 +401,9 @@
           "label": "Fail (fix & retry)"
         },
         {
-          "from": "s9",
-          "to": "s10",
-          "type": "next"
+          "from": "s10",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s11",
@@ -366,9 +436,9 @@
           "label": "No - fix regression"
         },
         {
-          "from": "s19",
-          "to": "s20",
-          "type": "next"
+          "from": "s20",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s21",
@@ -383,9 +453,9 @@
           "label": "Rejected"
         },
         {
-          "from": "s23",
-          "to": "s24",
-          "type": "next"
+          "from": "s24",
+          "to": "s15",
+          "type": "loop"
         },
         {
           "from": "s26",
@@ -398,26 +468,6 @@
           "to": "s28",
           "type": "branch",
           "label": "Degraded - halt & hotfix"
-        },
-        {
-          "from": "s28",
-          "to": "s29",
-          "type": "next"
-        },
-        {
-          "from": "s10",
-          "to": "s3",
-          "type": "loop"
-        },
-        {
-          "from": "s20",
-          "to": "s3",
-          "type": "loop"
-        },
-        {
-          "from": "s24",
-          "to": "s15",
-          "type": "loop"
         },
         {
           "from": "s29",
@@ -481,7 +531,7 @@
         {
           "id": "s8",
           "type": "parallel",
-          "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel",
+          "text": "Build campaign infrastructure, proof assets, and distribution kits in parallel; instrument tracking here rather than assuming UTMs already exist",
           "branches": [
             "Attribution & Funnel",
             "Landing Page & Proof",
@@ -747,6 +797,76 @@
           "type": "next"
         },
         {
+          "from": "s5",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s20",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s27",
+          "type": "next"
+        },
+        {
+          "from": "s25",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s29",
+          "to": "s32",
+          "type": "next"
+        },
+        {
+          "from": "s31",
+          "to": "s32",
+          "type": "next"
+        },
+        {
           "from": "s4",
           "to": "s5",
           "type": "branch",
@@ -759,9 +879,9 @@
           "label": "Unclear - sharpen copy"
         },
         {
-          "from": "s6",
-          "to": "s7",
-          "type": "next"
+          "from": "s7",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s8",
@@ -794,9 +914,9 @@
           "label": "Broken tracking or deliverability"
         },
         {
-          "from": "s14",
-          "to": "s15",
-          "type": "next"
+          "from": "s15",
+          "to": "s8",
+          "type": "loop"
         },
         {
           "from": "s17",
@@ -829,9 +949,9 @@
           "label": "Below target - diagnose"
         },
         {
-          "from": "s25",
-          "to": "s26",
-          "type": "next"
+          "from": "s26",
+          "to": "s22",
+          "type": "loop"
         },
         {
           "from": "s28",
@@ -850,21 +970,6 @@
           "to": "s31",
           "type": "branch",
           "label": "Kill channel"
-        },
-        {
-          "from": "s7",
-          "to": "s3",
-          "type": "loop"
-        },
-        {
-          "from": "s15",
-          "to": "s8",
-          "type": "loop"
-        },
-        {
-          "from": "s26",
-          "to": "s22",
-          "type": "loop"
         },
         {
           "from": "s30",
@@ -987,7 +1092,7 @@
           "type": "step",
           "parent": "s12",
           "branch": 2,
-          "text": "Wire progressive permission prompts, Push API/APNs/FCM, Web App Manifest, and native Share Sheets (https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest | https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps | https://developer.mozilla.org/en-US/docs/Web/API/Push_API)"
+          "text": "Wire progressive permission prompts, Push API/APNs/FCM, the Web App Manifest, and native Share Sheets."
         },
         {
           "id": "s16",
@@ -1044,7 +1149,7 @@
           "type": "step",
           "parent": "s22",
           "branch": 0,
-          "text": "Sign off surface readiness with compatibility matrix (min OS, browser, API schema version)"
+          "text": "Sign off surface readiness only if core CRUD, auth, offline, and error states match the compatibility matrix (min OS, browser, API schema)."
         },
         {
           "id": "s24",
@@ -1179,6 +1284,76 @@
           "type": "next"
         },
         {
+          "from": "s5",
+          "to": "s8",
+          "type": "next"
+        },
+        {
+          "from": "s6",
+          "to": "s7",
+          "type": "next"
+        },
+        {
+          "from": "s9",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s10",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "type": "next"
+        },
+        {
+          "from": "s13",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s14",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "type": "next"
+        },
+        {
+          "from": "s18",
+          "to": "s21",
+          "type": "next"
+        },
+        {
+          "from": "s19",
+          "to": "s20",
+          "type": "next"
+        },
+        {
+          "from": "s23",
+          "to": "s26",
+          "type": "next"
+        },
+        {
+          "from": "s24",
+          "to": "s25",
+          "type": "next"
+        },
+        {
+          "from": "s29",
+          "to": "s32",
+          "type": "next"
+        },
+        {
+          "from": "s30",
+          "to": "s31",
+          "type": "next"
+        },
+        {
           "from": "s4",
           "to": "s5",
           "type": "branch",
@@ -1191,9 +1366,9 @@
           "label": "Coupled - refactor core"
         },
         {
-          "from": "s6",
-          "to": "s7",
-          "type": "next"
+          "from": "s7",
+          "to": "s3",
+          "type": "loop"
         },
         {
           "from": "s8",
@@ -1244,9 +1419,9 @@
           "label": "Accessibility gaps found"
         },
         {
-          "from": "s19",
-          "to": "s20",
-          "type": "next"
+          "from": "s20",
+          "to": "s16",
+          "type": "loop"
         },
         {
           "from": "s22",
@@ -1261,9 +1436,9 @@
           "label": "Sync or link regressions"
         },
         {
-          "from": "s24",
-          "to": "s25",
-          "type": "next"
+          "from": "s25",
+          "to": "s21",
+          "type": "loop"
         },
         {
           "from": "s28",
@@ -1276,26 +1451,6 @@
           "to": "s30",
           "type": "branch",
           "label": "Surface-specific anomaly"
-        },
-        {
-          "from": "s30",
-          "to": "s31",
-          "type": "next"
-        },
-        {
-          "from": "s7",
-          "to": "s3",
-          "type": "loop"
-        },
-        {
-          "from": "s20",
-          "to": "s16",
-          "type": "loop"
-        },
-        {
-          "from": "s25",
-          "to": "s21",
-          "type": "loop"
         },
         {
           "from": "s31",
