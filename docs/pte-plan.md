@@ -1,6 +1,6 @@
 # 02-pte-tuning v2: Concrete Technical Plan (Page-Table Weight Switching at Scale)
 
-**Author:** Lumen (Critical Technical Reviewer / Architect, justadestination llc)  
+**Author:** technical reviewer  
 **Date:** December 21, 2026  
 **Baseline:** Qwen3-8B `G1_int8` + late-layer patch (`02-pte-tuning`, 91.67% 2-task exact match, 0.11–0.15 ms swap, 0.0 ms dequant, 12.17 GiB PSS)  
 **Primary Target Hardware:** 128 GB AMD Strix Halo (Ryzen AI Max+ 395, 256-bit LPDDR5X-8000, 256 GB/s theoretical / ~215 GB/s measured GPU MBW, RDNA 3.5 `gfx1151` 40 CU iGPU, Linux)  
@@ -21,7 +21,7 @@ All three candidate models named in the brief exist on Hugging Face as of Decemb
 | **128 GB Strix Halo Fit** | **Ideal (~64.3 GiB total at 64k ctx → +63.7 GiB headroom)** | **Dangerously tight** (111.3 GB before KV, PTE slots, OS → hits KFD thrash cliff) | **Impossible** (requires 512 GB+ server) |
 | **AA Intelligence Index v5.0.2** | **35.6** (FrontierCode 2.0: **28.2**, Terminal-Bench 4.1: **32.8**, AutomationBench: **70.2**) | 28.2 (FrontierCode 2.0: 27.1, Terminal-Bench 4.1: 24.2, AutomationBench: 55.9) | Frontier-class (server tier; 16B active decode) |
 | **Mainline `llama.cpp` Support** | **Yes** (merged, incl. PR #35206 NemoChonk recurrent rollback) | Yes (PR #27742 `qwen4exp`) | Yes (`unsloth` GGUFs) |
-| **License (for justadestination llc)** | **Mistral 5 Ecosystem Open-Weight License** (modified MIT: restricts only MaaS API or >$1B/yr revenue; **explicitly allows embedded end-user products/harnesses**) | **Qwen Community License 1.0** (clause 2 restricts commercial MaaS **and** any independent commercial **"AI Work Assistant"** for coding/productivity) | **MIT** (fully permissive) |
+| **License (for the organization)** | **Mistral 5 Ecosystem Open-Weight License** (modified MIT: restricts only MaaS API or >$1B/yr revenue; **explicitly allows embedded end-user products/harnesses**) | **Qwen Community License 1.0** (clause 2 restricts commercial MaaS **and** any independent commercial **"AI Work Assistant"** for coding/productivity) | **MIT** (fully permissive) |
 
 ### Why Mistral 5 Nano (`NemoChonk-Nano-95B-A7B-Preview`) Wins Critically
 
@@ -29,7 +29,7 @@ All three candidate models named in the brief exist on Hugging Face as of Decemb
 2. **Stronger Agentic Coding & Debugging Base:** On Artificial Analysis v5.0.2, Mistral 5 Nano beats Qwen3.8-Flash-Next by **+8.6 pts on Terminal-Bench 4.1 (32.8 vs. 24.2)** and **+14.3 pts on AutomationBench-AA (70.2 vs. 55.9)**—directly relevant to execution-verified Coder ↔ Debugger switching.
 3. **Native MXFP4 + Latent MoE + Shared Expert Geometry:** Mistral 5 Nano was trained with `experts_fake_quant: "mxfp4"` (`PackMxfp4RoutedExperts: true`), so keeping 85–88% of frozen routed experts in MXFP4 incurs **zero post-training re-quantization degradation**. Meanwhile, its 28 MoE layers each have a clean, compact **shared expert** (`w1/w2`, 25.17M params) plus a **512-way router** (1.57M params), and 2 late dense FFNs (`L69, L71`)—an almost tailor-made geometry for Upgrade #3.
 4. **Commercial License Safety:** Unlike Qwen Community License 1.0's "AI Work Assistant" commercial restriction, Mistral 5's license explicitly permits embedding the model in coding harnesses/products below $1B annual revenue.
-5. **Tier-2 Server Path:** If Loke later deploys a 512 GB+ server (or multi-GPU box), **DeepSeek-V4.1-Flash** (MIT, 890 B/tok FP4 KV, 16B active decode) is the clean scale-up target using the exact same shared-expert + router PTE slot architecture.
+5. **Tier-2 Server Path:** If the owner later deploys a 512 GB+ server (or multi-GPU box), **DeepSeek-V4.1-Flash** (MIT, 890 B/tok FP4 KV, 16B active decode) is the clean scale-up target using the exact same shared-expert + router PTE slot architecture.
 
 ---
 
@@ -192,7 +192,7 @@ Under Profile A, active bytes read per decode token = **4.54 GB/tok** (6.7B acti
 
 ## 4. Clean Integration Hook for Heretic / Abliteration
 
-Once Zee's Heretic/abliteration research finishes, it slots into this architecture through a single, clean contract without refactoring the runtime or retraining Generator/Critic from scratch:
+Once the researcher's Heretic/abliteration research finishes, it slots into this architecture through a single, clean contract without refactoring the runtime or retraining Generator/Critic from scratch:
 
 ### Integration Interface
 - **Dedicated Slot vs. Base Orthogonalization:**
@@ -200,7 +200,7 @@ Once Zee's Heretic/abliteration research finishes, it slots into this architectu
   - **Composed Roles (`Slot 4: Gen+Heretic`, `Slot 5: Crit+Heretic`, +1.21 GiB total):** If Heretic must be active *simultaneously* with Generator/Critic, compose the Heretic refusal-direction orthogonalization $P_perp = I - hat{r}hat{r}^T$ with the trained task delta $Delta W_{	ext{role}}$ **in FP32 before INT8 packing**:
     $$W_{	ext{role+heretic}} = P_perp (W_{	ext{base}} + Delta W_{	ext{role}}) quad 	ext{(or projected } Delta W_{	ext{role}} 	ext{ onto } ker(hat{r}^T)	ext{)}$$
     Projecting $Delta W_{	ext{role}}$ into the orthogonal complement of the refusal subspace prevents destructive interference between Heretic and GRPO task weights.
-- **Required Hook Contract (what Zee's research outputs):**
+- **Required Hook Contract (what the research outputs):**
   1. `heretic_manifest.json`: Target layer indices, exact refusal direction vectors $hat{r}_ell$ (or per-tensor orthogonalized FP32/BF16 deltas), and whether early layers (`L0..L29`) require base-level projection. *(If Heretic requires modifying `L10..L28` outside our 19-layer slot, we simply extend the swapped slot list or apply a separate read-only `base_heretic.gguf`—our memory budget has +63 GiB of slack.)*
   2. **Mandatory Eval Gate Before Merging Heretic Slot:**
      - General PPL shift vs. untouched Base: **≤ +1.5%**
@@ -259,5 +259,5 @@ Once Zee's Heretic/abliteration research finishes, it slots into this architectu
 | **Phase 0 (Box, 2–3 days)** | Validate dual-role Generator ↔ Critic state machine + Mode A vs. Mode B KV-coherence harness on existing Qwen3-8B `G1_int8` prototype | Deterministic < 0.15 ms flip, Mode A vs. B delta measured, 0.0 base restore diff |
 | **Phase 1 (Strix Halo, 3–4 days)** | Provision Linux Strix Halo (ROCm 7.x + Vulkan RADV, GTT 120 GiB, cgroup `memory.low`), load Mistral 5 Nano Profile A, implement static multi-slot descriptor swap in `llama.cpp` | ≥ 35 tok/s at 64k ctx, ≤ 68 GiB PSS+GTT, < 0.05 ms flip, 0 KFD warnings |
 | **Phase 2 (Cloud GPU + Local, 1 week)** | Build execution-verified coding/SQL/debugging trace pipeline; train Slot 1 (Generator) & Slot 2 (Critic) via RFT → GRPO + INT8 QAT; pack `slots_backing.bin` | Generator ≥ +5 pts pass@1, Gen→Crit→Repair ≥ +6 pts over single-pass, PPL ≤ +1.5% |
-| **Phase 3 (Integration, 2–3 days)** | Slot Zee's Heretic/abliteration output into Slot 3 (and composed Slots 4–5) via `heretic_manifest.json` | All safety/compliance + ≤ 1.0 pt coding regression gates pass |
-| **Phase 4 (Sign-off)** | Full benchmark report + reproducible scripts + optional Tier-2 DeepSeek-V4.1-Flash sizing if 512 GB server is greenlit | Written review + go/no-go verdict for Loke |
+| **Phase 3 (Integration, 2–3 days)** | Slot the researcher's Heretic/abliteration output into Slot 3 (and composed Slots 4–5) via `heretic_manifest.json` | All safety/compliance + ≤ 1.0 pt coding regression gates pass |
+| **Phase 4 (Sign-off)** | Full benchmark report + reproducible scripts + optional Tier-2 DeepSeek-V4.1-Flash sizing if 512 GB server is greenlit | Written review + go/no-go verdict for the owner |

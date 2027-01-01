@@ -1,6 +1,6 @@
 [
  {
-  "file": "/workspace/weird-silicon-eval/pte-optimization-flow/pte-optimization.flow.json",
+  "file": "flows/pte-optimization/pte-optimization.flow.json",
   "import_note": "Opened 7 flows. Tap the flow name to switch between them.",
   "flows_in_app": [
    "PTE 1 BF16 Adapters and MMU Switching",

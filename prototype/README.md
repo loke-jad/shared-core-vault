@@ -29,11 +29,11 @@ The server listens only on `127.0.0.1`. The add-user command stores a generated 
 
 The core is a versioned release verified against SHA-256 hashes at startup. Each user has a separate SQLite database. The bearer token determines which database is used. Annotations refer to stable playbook IDs and record the hash of the note when written. If a later release changes or removes that note, the annotation remains and is marked for review.
 
-To prepare another release from `/workspace/heutagogy-playbooks`, run `python3 build_core.py --version v2`. Existing releases cannot be overwritten by this builder. Switching releases requires restarting the server with `--release releases/v2` and the same state directory.
+To prepare another release from the playbook source directory, run `python3 build_core.py --version v2`. Existing releases cannot be overwritten by this builder. Switching releases requires restarting the server with `--release releases/v2` and the same state directory.
 
 ## Before offering this as a service
 
-- The playbooks are marked `staged` because they have not been reviewed for redistribution. The Obsidian guide retains references to Loke and their fleet.
+- The playbooks are marked `staged` because they have not been reviewed for redistribution. The Obsidian guide retains personal or infrastructure references.
 - Search is keyword-based; there are no embeddings.
 - This prototype has a REST API, but no MCP endpoint, web interface, user login system, TLS, or encryption at rest for personal data.
 - Do not expose this local server directly to the internet.

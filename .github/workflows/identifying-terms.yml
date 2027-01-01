@@ -1,0 +1,22 @@
+name: Identifying Term Check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  identifying-terms:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fail if identifying terms reappear
+        env:
+          IDENTIFYING_DENYLIST: ${{ secrets.IDENTIFYING_DENYLIST }}
+        run: python3 scripts/check_identifying_terms.py

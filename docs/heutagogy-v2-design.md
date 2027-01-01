@@ -1,6 +1,6 @@
 # Heutagogical PTE v2: principles, v1 audit, and code-level design
 
-**Author:** Lumen (critical reviewer) · **For:** Loke and Zee · **Date:** Dec 24, 2026 (PT)
+**Author:** technical reviewer · **For:** the owner and reviewers · **Date:** Dec 24, 2026 (PT)
 **Scope:** Qwen3-8B `G1_int8` closed-loop Learner PTE experiment (`base` / `critic_pte` / `learner_pte` slots), 15 GiB RAM, CPU only.
 **Status:** Design proposal only. I read the repo without changing it. The only file I created is this one.
 
@@ -9,7 +9,7 @@
 ## 0. Summary
 
 - **Round 2 of v1 has not finished, and it is not running.** `q4-runs/closed_loop_r2_eval_1024.json` has `"stage3_complete": false`. It stopped after **23 of 36** held-out tasks, and the file was last written at **07:17 PT today**. No closed-loop process is running. Of the 23 tasks done, **9 passed**. On the same 23 tasks, the earlier Regime #4 run at 1024 tokens, which had no `learner_pte`, scored **10**. So far the closed loop is **−1 task**: `js_04` and `c_01` were lost and `log_01` was gained. `learner_pte` was picked on **23 of 23** solve turns. 13 tasks are still undone: `sh_03`, `sh_04`, `sys_04`, `org_01`–`org_04`, `ext_03`, `ext_04`, `bet_01`–`bet_04`.
-- **The four failures Zee listed are real, and the code shows why.** Three more problems add to them:
+- **The four failures the reviewer listed are real, and the code shows why.** Three more problems add to them:
   1. **Coding repair got no help and failed every time.** `critic_pte` was picked for all 14 Round 2 repairs so far and fixed 5, none of them coding. In Round 1 it failed all 3 coding repairs.
   2. **Failed attempts teach nothing.** `curate_pass_memories()` keeps only memories from PASS turns, so every coding failure lesson was thrown away.
   3. **The Round 2 default is biased.** When the picker's JSON fails to parse, the fallback is `learner_pte`. That happened on 3 turns (`c_03`, `sh_01`, `sh_02`).
@@ -222,11 +222,11 @@ def buddy_hint(model, tok, views, gates, task, failing_output, verifier_error,
 
 **Trace harvesting from buddy-assisted repairs.** When a buddy-assisted repair passes, harvest it, but record `assisted_rung`. During training, down-weight assisted traces or rewrite them: the `distilled_solve` form pairs the *clean* direct prompt with the verified output, so the manual and buddy text never appear in training prompts. v1 already builds `direct_prompt_clean = bhm.make_direct_prompt(t, None, None)`, so reuse that.
 
-**Optional frontier mentor (only if Loke wants it).** A stronger external model could review Round 1 practice failures offline and produce hint text. Conditions:
+**Optional frontier mentor (only if the owner wants it).** A stronger external model could review Round 1 practice failures offline and produce hint text. Conditions:
 - It sees **practice tasks only**.
 - Its outputs pass the §4 leakage check.
 - It is never called during Round 2.
-- Nothing is sent anywhere without Loke's explicit approval, because this would mean contacting an outside service.
+- Nothing is sent anywhere without the owner's explicit approval, because this would mean contacting an outside service.
 
 Default: **off**. The local `critic_pte` buddy is enough to test the idea.
 
@@ -428,7 +428,7 @@ run_probe_for_ledger(held_back_variants)
 3. **Curriculum, variants and balanced sampling (§3.E).** Fixes the 1/25 coding starvation. Retrain `learner_pte` as `learner_pte_v2` in a **new** backing file, and keep the v1 file untouched.
 4. **Manual (§3.A) and buddy (§3.B)** in practice only, with fading.
 5. **Double-loop reflection notes** and the strategy note.
-6. Optional: per-domain micro-slots, the open-book eval arm, the frontier mentor (only with Loke's approval).
+6. Optional: per-domain micro-slots, the open-book eval arm, the frontier mentor (only with the owner's approval).
 
 ### Ablations
 Run each arm on the same 36 eval tasks with the same decoding, caps and turn limit. Because greedy decoding is deterministic, a single run per arm is repeatable on this box. Run-to-run differences seen earlier (for example `org_02` and `bet_01` flipping between the 240 and 1024 runs) came from changed prompts or caps, so keep prompts identical across arms except for the feature under test.

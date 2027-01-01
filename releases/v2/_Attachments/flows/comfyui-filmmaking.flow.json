@@ -126,7 +126,7 @@
     {
       "id": "s17",
       "type": "decision",
-      "text": "Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (Hetzner/GCP)?",
+      "text": "Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (rented GPU)?",
       "branches": [
         "Local 12-24GB VRAM",
         "Cloud Burst 48-80GB VRAM"

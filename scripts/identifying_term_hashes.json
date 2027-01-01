@@ -1,0 +1,17 @@
+{
+  "algorithm": "sha256",
+  "salt": "shared-core-vault-identifying-terms-v1",
+  "note": "Hashes of lowercase identifying terms. The plaintext terms are not stored here.",
+  "hashes": [
+    "0405483e5ab374332ea1542a640f2c36034de48532698e5b5effe568324ee70c",
+    "0520b50f856f112c0e29f82210a303765bed461c7391c5a8a8b5ca67ef929cce",
+    "090ee5a1bf5c36e5edc433925a8de8949070ffecc9dfcfea53a664913b590c21",
+    "2baae35e321edaf2d9533cdea3f771199e713782eae02dc384e954f3e900f49c",
+    "3d4ef2d004cdd6340ef1415f6f5b2a1d35c804acc2eb0ac702f27334f7594f6a",
+    "48c961ef13544ec1c046b9d1f71bbebd48d187710c0d512f40c35d22faf146ce",
+    "604cbd00ae55ca6f6964fae0ed68d3e8e49853f3f0031b8cb30599b3c49f8d80",
+    "81e944aadf1b2e8e04d965d047bf2a20ba180b39aba772041e5dfa9b9c78e66e",
+    "9c6edb866e643cc1fbfb5ba3421bca3231752c6b478c3dfdb6402206378aab09",
+    "b6bf1750641b97215e61f068b913f0ac6cc3323eb8800a53b0e77b7f05ad5bb9"
+  ]
+}

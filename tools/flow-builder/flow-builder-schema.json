@@ -1,5 +1,5 @@
 {
-  "$comment": "Machine-readable summary of the Flow Builder import format, extracted from flow-builder.html by Lumen. Import reads only the fields marked read_on_import.",
+  "$comment": "Machine-readable summary of the Flow Builder import format, extracted from flow-builder.html. Import reads only the fields marked read_on_import.",
   "accepted_top_level": [
     {
       "format": "flow/2",

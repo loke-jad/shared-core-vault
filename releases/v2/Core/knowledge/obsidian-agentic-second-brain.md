@@ -26,7 +26,7 @@ Obsidian in late 2026 is a much better base for an agent-operated second brain t
 - **The MCP landscape changed.** *MCP Tools for Obsidian* (`jacksteamdev/obsidian-mcp-tools`) is **archived**. **Local REST API** now ships a **built-in MCP server**. Headless, file-level servers such as **MCPVault** and local hybrid search such as **qmd** cover servers that never run the GUI.
 - **Mobile capture improved.** 1.16 (December 2026) added a native phone interface, and Quick Capture and Voice Capture are on iOS and Android.
 
-**Recommended stack for a mixed fleet (desktops, phones, and servers):** a Git-backed canonical vault with a private remote on a server you control; **Self-hosted LiveSync** (CouchDB on that server, end-to-end encrypted) for desktop and phone, with the **LiveSync CLI** on servers; **MCPVault + qmd** as the headless agent interface; an `AGENTS.md` contract plus the official Obsidian skills; and an agent-staging → review → promote loop. Local REST API's MCP server is an optional bridge on an always-on desktop.
+**Recommended stack for a mixed set of devices (desktops, phones, and servers):** a Git-backed canonical vault with a private remote on a server you control; **Self-hosted LiveSync** (CouchDB on that server, end-to-end encrypted) for desktop and phone, with the **LiveSync CLI** on servers; **MCPVault + qmd** as the headless agent interface; an `AGENTS.md` contract plus the official Obsidian skills; and an agent-staging → review → promote loop. Local REST API's MCP server is an optional bridge on an always-on desktop.
 
 ---
 
@@ -97,7 +97,7 @@ Sources: [Bases](https://obsidian.md/help/bases), [Dataview](https://github.com/
 
 ---
 
-## 3. Sync across desktop, phone and headless fleet
+## 3. Sync across desktop, phone and headless servers
 
 | | Obsidian Sync | Self-hosted LiveSync | Git (obsidian-git + server timers) | Syncthing | Hybrid (Git + LiveSync or Sync) |
 |---|---|---|---|---|---|

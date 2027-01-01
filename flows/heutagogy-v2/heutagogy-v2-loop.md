@@ -1,6 +1,6 @@
 # Heutagogy v2 closed loop (readable companion)
 
-Companion to heutagogy-v2-loop.flow.json. The JSON is the exact Flow Builder format (flow-set/1 holding six flow/2 flows). This document describes the same pipeline in reading order. Source design: ../lumen-heutagogy-v2-design.md.
+Companion to heutagogy-v2-loop.flow.json. The JSON is the exact Flow Builder format (flow-set/1 holding six flow/2 flows). This document describes the same pipeline in reading order. Source design: ../heutagogy-v2-design.md.
 
 ## How to open it in Flow Builder
 

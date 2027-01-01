@@ -1,7 +1,7 @@
 # Flow Builder JSON schema (extracted from flow-builder.html)
 
-Source: /workspace/weird-silicon-eval/flow-builder.html (80,969 bytes, mtime Dec 24 2026 12:08 PT). I only read it.
-Method: I read the inline script (functions make, resolve, insert, wires, check, output, input, load) and then tested behaviour in headless Chrome. The tests ran against a scratch copy (/tmp/lumen-fb-copy.html), importing JSON through the step box the same way a user would ("Paste it back into the step box to reload it") and reading the Export tab and the Check tab. The probe script is tools/probe.mjs.
+Source: tools/flow-builder/flow-builder.html (80,969 bytes, mtime Dec 24 2026 12:08 PT). I only read it.
+Method: I read the inline script (functions make, resolve, insert, wires, check, output, input, load) and then tested behaviour in headless Chrome. The tests ran against a scratch copy (/tmp/flow-builder-copy.html), importing JSON through the step box the same way a user would ("Paste it back into the step box to reload it") and reading the Export tab and the Check tab. The probe script is tools/probe.mjs.
 
 ## 1. Two JSON shapes exist, and only one can be imported
 

@@ -57,7 +57,7 @@
         {
           "id": "t9",
           "type": "trigger",
-          "text": "When starting from the upstream weird-silicon 02-pte-tuning baseline (063d4e43)"
+          "text": "When starting from the upstream 02-pte-tuning baseline (063d4e43)"
         },
         {
           "id": "s10",
@@ -845,7 +845,7 @@
         {
           "id": "t124",
           "type": "trigger",
-          "text": "FUTURE PLAN ONLY, not executed: proposed next steps from lumen-pte-plan.md"
+          "text": "FUTURE PLAN ONLY, not executed: proposed next steps from pte-plan.md"
         },
         {
           "id": "s125",
@@ -855,7 +855,7 @@
         {
           "id": "d129",
           "type": "decision",
-          "text": "Planned model choice as written in lumen-pte-plan.md?",
+          "text": "Planned model choice as written in pte-plan.md?",
           "branches": [
             "Mistral 5 Nano",
             "Qwen 3.8 Flash Next",

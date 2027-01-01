@@ -2,7 +2,7 @@
 
 Readable companion to pte-optimization.flow.json. Import that whole file into Flow Builder by pasting it into the step box and pressing Enter. It is one flow-set/1 containing 7 flows.
 
-The first six flows record executed work from /workspace/weird-silicon-eval: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Proposal (archived): Strix Halo plan**, is a separate archived proposal, not a runnable flow. The historical flows never link to it.
+The first six flows record executed work from the upstream evaluation tree: work/02-pte-tuning, pte-tuning-notes.md, pte-runs and q4-runs. The last flow, **Proposal (archived): Strix Halo plan**, is a separate archived proposal, not a runnable flow. The historical flows never link to it.
 
 The decisions below group variants that were tried and show each outcome. They are a way of displaying the experimental history; they are not all single if-statements in the scripts.
 
@@ -68,7 +68,7 @@ The original backing file remained read-only. Its recorded SHA-256 is b39561f797
 
 ### PTE 1 BF16 Adapters and MMU Switching (21 nodes)
 
-- **Start:** When starting from the upstream weird-silicon 02-pte-tuning baseline (063d4e43) `t9`
+- **Start:** When starting from the upstream 02-pte-tuning baseline (063d4e43) `t9`
 - Upstream repo run, recorded in metrics.json: original BF16 PTE adapters were trained on an RTX 3090 24 GiB and the C demo ran on AMD EPYC 7642; local experiments came later on an 8-vCPU CPU box. `s10`
 - build_datasets.py writes sql_train.json and math_train.json (320 each), sql_test.json and math_test.json (64 each); general_calib.json and general_eval.json hold 24 passages each. `s11`
 - inspect_geometry.py recorded Qwen3-8B gate_proj geometry: 12,288 x 4,096 BF16 = 96 MiB = 24,576 pages of 4 KiB, 2 pages per row. `s12`
@@ -242,9 +242,9 @@ The original backing file remained read-only. Its recorded SHA-256 is b39561f797
 
 ### Next: Strix Halo plan (16 nodes)
 
-- **Start:** FUTURE PLAN ONLY, not executed: proposed next steps from lumen-pte-plan.md `t124`
+- **Start:** FUTURE PLAN ONLY, not executed: proposed next steps from pte-plan.md `t124`
 - Planned: use 128 GB AMD Strix Halo (Ryzen AI Max+ 395). The plan selects Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview), 53.38 GB in 4-bit, about 64.3 GiB total at 64k context. `s125`
-- **Decision:** Planned model choice as written in lumen-pte-plan.md? `d129`
+- **Decision:** Planned model choice as written in pte-plan.md? `d129`
   - *Mistral 5 Nano*
     - Planned primary model: 95.2B total, 6.7B active parameters. `s126`
   - *Qwen 3.8 Flash Next*

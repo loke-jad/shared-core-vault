@@ -6,12 +6,20 @@ const root = path.resolve("releases/v2");
 const source = path.resolve("flows");
 
 function scrubCoreText(text) {
-  return text
-    .replaceAll("Loke's", "the owner's")
-    .replaceAll("Loke", "the owner")
-    .replaceAll("justadestination llc", "the organization")
-    .replaceAll("justadestination", "the organization")
-    .replaceAll("\u0000", "\\0");
+  let out = text.replaceAll("\u0000", "\\0");
+  const raw = process.env.IDENTIFYING_SCRUB_MAP;
+  if (!raw) return out;
+  const pairs = JSON.parse(raw);
+  if (!Array.isArray(pairs)) {
+    throw new Error("IDENTIFYING_SCRUB_MAP must be a JSON array of [from, to] pairs");
+  }
+  for (const pair of pairs) {
+    if (!Array.isArray(pair) || pair.length !== 2) {
+      throw new Error("IDENTIFYING_SCRUB_MAP entries must be [from, to] pairs");
+    }
+    out = out.replaceAll(String(pair[0]), String(pair[1]));
+  }
+  return out;
 }
 
 const additions = [

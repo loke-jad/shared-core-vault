@@ -1,6 +1,6 @@
 # Zero-leakage audit of the heutagogy v2 drafts
 
-Date: Dec 24, 2026 (PT). Auditor: Lumen.
+Date: Dec 24, 2026 (PT). Auditor: technical reviewer.
 Script: check_leakage.py. Raw result: exit code 0, 31 files, 36 EVAL_TASKS, 0 unresolved hits.
 
 ## Method
@@ -67,7 +67,7 @@ Every remaining hit was inspected. All of them are generic vocabulary, and none 
 
 ## Reproduce
 
-    cd /workspace/weird-silicon-eval/heutagogy-v2-drafts
+    cd flows/heutagogy-v2
     python3 check_leakage.py --json /tmp/leak.json
 
 Exit code 0 means no unresolved hits.

@@ -187,13 +187,13 @@ Audio sells 50%+ of perceived realism. **Never bolt audio on as an afterthought.
 - **Frame Rate Cadence:** Keep narrative cinema at **24 fps** (natural motion blur). Use RIFE ([ComfyUI-Frame-Interpolation](https://github.com/Fannovel16/ComfyUI-Frame-Interpolation)) only to convert 16 fps native Wan outputs cleanly to 24 fps—avoid 60 fps soap-opera interpolation.
 - **Unifying AI Shots:** Export lossless/ProRes via [ComfyUI-VideoHelperSuite](https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite), then apply temporal deflicker, shot-to-shot color matching, and a single **35mm film grain overlay** across the whole timeline in DaVinci Resolve.
 
-### Hardware & VRAM Optimization Tiers (Home Fleet + Cloud Burst)
+### Hardware & VRAM Optimization Tiers (Local GPU + Cloud Burst)
 
 | Tier | VRAM | Recommended Models & Quantization | Must-Have Speedups | Best Role in Movie |
 |---|---|---|---|---|
 | **Entry Local** | 12–16 GB | Wan 2.2 5B TI2V (FP8/GGUF Q4–Q6), LTX-2.5 Distilled, FramePack, Flux.1 Kontext (GGUF) | [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF), VAE tiling, block-swapping | Keyframes, previs, FramePack extensions, audio (MMAudio, ACE-Step, Chatterbox) |
 | **Prosumer Local** | 24 GB (3090/4090) | Wan 2.2 14B I2V/FLF2V (GGUF Q6–Q8 or FP8), Wan VACE, InfiniteTalk, SeedVR2 / FlashVSR | [SageAttention](https://github.com/thu-ml/SageAttention), TeaCache, [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) block-swap, `torch.compile` | Full end-to-end 5–10 min movie via overnight headless API batches |
-| **Cloud Burst (Hetzner / GCP)** | 48–80 GB (A100/H100/L40S) | Full BF16/FP8 Wan 2.2 14B MoE, LTX-2.5 DFR 4K, multi-shot parallel workers + [Partner API Nodes](https://docs.comfy.org/tutorials/partner-nodes/overview) | Multi-GPU batch queue, zero block-swapping overhead | Heavy LoRA training, fast 720p/1080p batch renders, SeedVR2 4K upscale sprint |
+| **Cloud Burst (rented GPU)** | 48–80 GB (A100/H100/L40S) | Full BF16/FP8 Wan 2.2 14B MoE, LTX-2.5 DFR 4K, multi-shot parallel workers + [Partner API Nodes](https://docs.comfy.org/tutorials/partner-nodes/overview) | Multi-GPU batch queue, zero block-swapping overhead | Heavy LoRA training, fast 720p/1080p batch renders, SeedVR2 4K upscale sprint |
 
 ---
 
@@ -219,7 +219,7 @@ Audio sells 50%+ of perceived realism. **Never bolt audio on as an afterthought.
 | `s15a` | step | Export frame-accurate EDL/CSV shot sheet listing exact duration, keyframe paths, audio stems, and model lane per shot |
 | `s15b` | goto | Trim dead air, replace weak keyframes, or reorder beats in the animatic before rendering video (max 3 rounds) |
 | `s16` | step | Update ComfyUI and install Manager, VideoHelperSuite, KJNodes, WanVideoWrapper, LTXVideo, GGUF, Frame-Interpolation, and Impact Pack (https://github.com/Comfy-Org/ComfyUI-Manager) |
-| `s17` | decision | Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (Hetzner/GCP)? |
+| `s17` | decision | Which compute tier is running this batch: local 12-24GB GPU or 48-80GB cloud burst (rented GPU)? |
 | `s18` | step | Enable GGUF Q4-Q8 or FP8 weights, SageAttention, TeaCache, VAE tiling, and block-swapping for Wan 2.2 5B/14B or LTX-2.5 distilled (https://github.com/city96/ComfyUI-GGUF) |
 | `s19` | step | Provision 48-80GB GPU for full BF16/FP8 Wan 2.2 14B MoE, LTX-2.5 DFR, and optional ComfyUI Partner API nodes on hero physics shots (https://docs.comfy.org/tutorials/partner-nodes/overview) |
 | `s20` | step | Export API-format JSON workflow templates and queue shots headlessly via ComfyUI server API with seed and metadata logging (https://docs.comfy.org/development/comfyui-server/comms_overview) |

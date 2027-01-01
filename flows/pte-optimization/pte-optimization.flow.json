@@ -1620,7 +1620,7 @@
         {
           "id": "d129",
           "type": "decision",
-          "text": "Planned model choice as written in lumen-pte-plan.md?",
+          "text": "Planned model choice as written in pte-plan.md?",
           "branches": [
             "Mistral 5 Nano",
             "Qwen 3.8 Flash Next",
